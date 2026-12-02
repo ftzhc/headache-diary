@@ -21,6 +21,12 @@ const CONFIG = {
     logo: "logo.png",   // タイトルの左と印刷物に出すロゴ画像（"" にすると表示しません）
   },
 
+  /* ■ キャラクターの画像（"" にすると表示しません。せりふは下の「画面の文言」にあります） */
+  characters: {
+    koala: "chara-koala.jpg",     // 記録画面のいちばん上
+    doctor: "chara-doctor.jpg",   // 「医師に見せる」画面のいちばん上
+  },
+
   /* ■ アプリの基本設定 */
   app: {
     title: "頭痛ダイアリー",
@@ -144,6 +150,9 @@ const CONFIG = {
     recordedBadge: "記録あり",
     notRecordedBadge: "まだ記録なし",
     autosave: "入力は自動で保存されます。あとから直すこともできます。",
+    charaToday: "今日の頭痛を記録しましょう。タップするだけで、自動で保存されます。",
+    charaTodayDone: "今日の記録ができています。あとから直すこともできます。",
+    charaPast: "過ぎた日の記録も、ここで入力したり直したりできます。",
     quickNoneToday: "今日は頭痛なし",
     quickNoneDay: "この日は頭痛なし",
     quickNoneSub: "午前・午後・夜をすべて「なし」にします",
@@ -214,6 +223,7 @@ const CONFIG = {
     legendImpact: "支障",
     legendEffect: "効き目",
     legendMensSymbol: "●＝生理",
+    moreDoses: "ほか{n}回",   // 印刷で、1日の薬が3回以上のとき2行目の後ろに付ける
 
     /* 設定とデータ */
     settingsTitle: "設定とデータ",
@@ -333,7 +343,7 @@ const CONFIG = {
   --gray:#595959;   /* 補助の文字 */
   --line:#D9D9D9;   /* 区切り線 */
   --primary:var(--navy);--primary-dark:var(--navy);--primary-light:var(--cl);
-  --bg:#ffffff;--card:#ffffff;--tint:#F5FBFD;--text:var(--ink);--muted:var(--gray);--border:#BFC5CC;
+  --bg:#ffffff;--card:#ffffff;--tint:#F5FBFD;--text:var(--ink);--muted:var(--gray);--border:#BFC5CC;--field:#868E96;
   /* 痛みの強さ：なし → 軽い → 中くらい → 強い（色が濃いほど強い） */
   --p0-bg:#EFEFEF;--p0-fg:#595959;
   --p1-bg:#B0EAF3;--p1-fg:#1F2E5C;
@@ -348,7 +358,7 @@ const CONFIG = {
 @font-face{font-family:"ClinicGothic";src:local("Yu Gothic Medium"),local("YuGothic-Medium"),local("YuGothic Medium");font-weight:400}
 @font-face{font-family:"ClinicGothic";src:local("Yu Gothic Bold"),local("YuGothic-Bold"),local("YuGothic Bold");font-weight:700}
 *{box-sizing:border-box}
-html{font-size:17px;-webkit-text-size-adjust:100%;background:var(--bg)}
+html{font-size:17px;-webkit-text-size-adjust:100%;background:var(--bg);scroll-padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px)}
 body{margin:0;font-family:"ClinicGothic","游ゴシック体",YuGothic,"游ゴシック","Yu Gothic","Hiragino Sans","Hiragino Kaku Gothic ProN",Meiryo,"Noto Sans JP","Noto Sans CJK JP",sans-serif;color:var(--text);background:var(--bg);line-height:1.5;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);overflow-wrap:anywhere}
 button,input,textarea,select{font:inherit;color:inherit}
 button{touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,.08);cursor:pointer;user-select:none;-webkit-user-select:none}
@@ -401,19 +411,24 @@ li{margin:.25em 0}
 /* 選択ボタン（セグメント・チップ） */
 .seg{display:grid;gap:6px}
 .seg.c2{grid-template-columns:repeat(2,1fr)}
-.seg.c3{grid-template-columns:repeat(3,1fr)}
-.seg.c4{grid-template-columns:repeat(4,1fr)}
-.seg .btn{padding:6px 4px;flex-direction:column;gap:1px;min-height:50px}
-.seg .btn .sub{font-size:.88rem;color:var(--muted);font-weight:400;line-height:1.2}
+.seg.c2 .btn:only-child{grid-column:1 / -1}
+.seg.c3{grid-template-columns:repeat(3,auto)}
+.seg.c4{grid-template-columns:repeat(4,minmax(max-content,1fr))}
+.seg .btn{padding:14px 4px;flex-direction:column;gap:1px;min-height:54px}
+.seg .btn .sub{font-size:.95rem;color:var(--muted);font-weight:400;line-height:1.2}
 .seg .btn .big{font-size:1.35rem;line-height:1.1;display:block}
-.btn[aria-pressed="true"]{border-color:var(--navy);border-width:2.5px;background:var(--cl);color:var(--navy);font-weight:700;box-shadow:inset 0 0 0 1px var(--navy)}
-.seg .btn[aria-pressed="true"]::before{content:"✓";position:absolute;top:2px;left:6px;font-size:.8rem;line-height:1;font-weight:700}
+.seg.effects{grid-template-columns:1fr}
+.seg.effects .btn{flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 40px 8px 14px;min-height:48px;text-align:left}
+.seg.effects .btn .lab{display:flex;align-items:center;gap:10px}
+.seg.effects .btn[aria-pressed="true"]::before{top:50%;left:auto;right:14px;transform:translateY(-50%);font-size:1rem}
+.btn[aria-pressed="true"]{border-color:var(--navy);background:var(--cl);color:var(--navy);font-weight:700;box-shadow:inset 0 0 0 2px var(--navy)}
+.seg .btn[aria-pressed="true"]::before{content:"✓";position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:.8rem;line-height:1;font-weight:700}
 .btn.lvl.p0[aria-pressed="true"]{background:var(--p0-bg);color:var(--p0-fg)}
 .btn.lvl.p1[aria-pressed="true"]{background:var(--p1-bg);color:var(--p1-fg)}
 .btn.lvl.p2[aria-pressed="true"]{background:var(--p2-bg);color:var(--p2-fg)}
-.btn.lvl.p3[aria-pressed="true"]{background:var(--p3-bg);color:var(--p3-fg);border-color:var(--deep);box-shadow:inset 0 0 0 1px var(--deep)}
+.btn.lvl.p3[aria-pressed="true"]{background:var(--p3-bg);color:var(--p3-fg);border-color:var(--deep);box-shadow:inset 0 0 0 2px var(--deep)}
 .quick{margin:4px 0 10px;flex-direction:column;gap:2px}
-.quick .sub{display:block;font-size:.9rem;font-weight:400;color:var(--muted)}
+.quick .sub{display:block;font-size:.95rem;font-weight:400;color:var(--muted)}
 .quick[aria-pressed="true"] .sub{color:var(--primary-dark)}
 .slot{margin:10px 0 4px}
 .slot .slot-label{font-weight:700;margin-bottom:4px}
@@ -421,7 +436,7 @@ li{margin:.25em 0}
 .legend-pain b{color:var(--text)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--border);background:#fff;font-size:1rem;line-height:1.25;color:var(--text)}
-.chip[aria-pressed="true"]{border-color:var(--navy);background:var(--cl);color:var(--navy);font-weight:700;border-width:2.5px}
+.chip[aria-pressed="true"]{border-color:var(--navy);background:var(--cl);color:var(--navy);font-weight:700;box-shadow:inset 0 0 0 2px var(--navy)}
 .chip.add{border-color:var(--primary);color:var(--primary-dark);font-weight:700}
 .chip.ghost{border-style:dashed;color:var(--muted)}
 .chip.small{min-height:44px;padding:4px 12px;font-size:.95rem}
@@ -433,17 +448,17 @@ li{margin:.25em 0}
 .datebar .date-text{font-weight:700;font-size:1.12rem;color:var(--navy)}
 .nav-day{padding:4px 0;flex-direction:column;gap:0;min-height:52px;white-space:nowrap}
 .nav-day span[aria-hidden]{font-size:1.5rem;line-height:1}
-.nav-day .tiny{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.nav-day .tiny{font-size:.88rem;color:var(--muted);white-space:nowrap}
 .badges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:2px}
 .badge{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.85rem;font-weight:700;line-height:1.5}
 .badge.today{background:var(--navy);color:#fff}
 .badge.done{background:var(--ok-bg);color:var(--ok)}
 .badge.none{background:#EFEFEF;color:var(--muted)}
-input[type=time],input[type=date],input[type=text]{min-height:46px;border:1.5px solid var(--border);border-radius:10px;padding:6px 10px;font-size:1rem;background:#fff;max-width:100%;-webkit-appearance:none;appearance:none}
+input[type=time],input[type=date],input[type=text]{min-height:46px;border:1.5px solid var(--field);border-radius:10px;padding:6px 10px;font-size:1rem;background:#fff;max-width:100%;-webkit-appearance:none;appearance:none}
 input[type=text]{flex:1 1 160px}
 input[type=time],input[type=date]{min-width:8.5em}
 input::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
-textarea{width:100%;min-height:84px;border:1.5px solid var(--border);border-radius:10px;padding:10px;font-size:1rem;line-height:1.5;resize:vertical;background:#fff}
+textarea{width:100%;min-height:84px;border:1.5px solid var(--field);border-radius:10px;padding:10px;font-size:1rem;line-height:1.5;resize:vertical;background:#fff}
 
 /* 薬 */
 .med{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--tint)}
@@ -453,6 +468,13 @@ textarea{width:100%;min-height:84px;border:1.5px solid var(--border);border-radi
 .med .row .seg{flex:1 1 240px}
 .newmed{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .newmed .btn{flex:0 0 auto}
+
+/* キャラクターと吹き出し */
+.chara-row{display:flex;align-items:center;gap:14px;margin:12px 0 4px}
+.chara-row .chara{flex:none;display:block;height:76px;width:auto}
+.chara-row .chara.doctor{height:84px}
+.bubble{position:relative;flex:1 1 auto;min-width:0;margin:0;background:var(--cl);color:var(--ink);border-radius:14px;padding:10px 14px;line-height:1.5}
+.bubble::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:0;border-right:9px solid var(--cl)}
 
 /* 折りたたみ */
 .collapse-head{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:4px 0;min-height:44px;text-align:left}
@@ -479,7 +501,7 @@ textarea{width:100%;min-height:84px;border:1.5px solid var(--border);border-radi
 .sym.p2{background:var(--p2-bg);color:var(--p2-fg)}
 .sym.p3{background:var(--p3-bg);color:var(--p3-fg)}
 .cal-cell .marks{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
-.mark{font-size:.7rem;line-height:1.25;border-radius:4px;padding:0 3px;font-weight:700;white-space:nowrap;border:1px solid transparent}
+.mark{font-size:.7rem;line-height:1.25;border-radius:4px;padding:0 3px;margin:0;font-weight:700;white-space:nowrap;border:1px solid transparent}
 .mark.med{background:var(--med-bg);color:var(--med-fg);border-color:var(--navy)}
 .mark.mens{background:var(--mens-bg);color:var(--mens-fg);border-color:var(--danger-line)}
 .legend{font-size:.95rem;color:var(--muted);margin-top:10px;display:grid;gap:6px}
@@ -495,7 +517,7 @@ textarea{width:100%;min-height:84px;border:1.5px solid var(--border);border-radi
 .stat .v small{font-size:.9rem;font-weight:400}
 .stat .note{font-size:.95rem;color:var(--muted)}
 .medlist{margin:6px 0 0;padding:0;list-style:none}
-.medlist li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
+.medlist li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .medlist li:last-child{border-bottom:0}
 .medlist .n{font-weight:700}
 .doctor-note{margin-top:10px;padding:10px 12px;background:var(--tint);border-radius:8px;font-size:.95rem}
@@ -506,7 +528,7 @@ textarea{width:100%;min-height:84px;border:1.5px solid var(--border);border-radi
 .doc th,.doc td{border:1px solid var(--line);padding:4px 3px;text-align:center;vertical-align:middle;overflow-wrap:anywhere;word-break:break-all}
 .doc th{background:var(--cl);color:var(--navy);font-weight:700;line-height:1.2}
 .doc td.l{text-align:left}
-.doc td.day{font-weight:600;line-height:1.2}
+.doc td.day{font-weight:600;line-height:1.2;white-space:nowrap}
 .doc td.day small{font-weight:400;color:var(--muted);margin-left:1px;display:block;font-size:.8rem}
 .doc tr.sun td.day{color:var(--red)}.doc tr.sat td.day{color:var(--navy)}
 .doc tr.future td{color:var(--muted);background:#FAFAFA}
@@ -520,13 +542,13 @@ textarea{width:100%;min-height:84px;border:1.5px solid var(--border);border-radi
 
 /* 設定 */
 .status-list{margin:0;padding:0;list-style:none}
-.status-list li{padding:6px 0;border-bottom:1px solid var(--border)}
+.status-list li{padding:6px 0;border-bottom:1px solid var(--line)}
 .status-list li:last-child{border-bottom:0}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;min-height:52px;text-align:left}
 .switch .state{font-weight:700;color:var(--muted)}
 .switch[aria-checked="true"] .state{color:var(--navy)}
 .candlist{list-style:none;margin:0;padding:0}
-.candlist li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+.candlist li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 .candlist li:last-child{border-bottom:0}
 .filebtn input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .filebtn{position:relative;overflow:hidden}
@@ -544,8 +566,8 @@ textarea{width:100%;min-height:84px;border:1.5px solid var(--border);border-radi
 /* 下のナビ */
 .nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
 .nav .container{display:flex;padding:0}
-.nav button{flex:1;min-height:var(--nav-h);border:0;background:none;color:var(--muted);font-size:clamp(13px,3.8vw,16px);font-weight:600;border-top:3px solid transparent;padding:4px 2px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2}
-.nav button[aria-current="page"]{color:var(--navy);border-top-color:var(--cyan)}
+.nav button{flex:1;min-height:var(--nav-h);border:0;background:none;color:var(--muted);font-size:clamp(13px,3.8vw,16px);font-weight:600;border-top:3px solid transparent;padding:4px 0 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2}
+.nav button[aria-current="page"]{color:var(--navy);border-top-color:var(--navy);background:var(--cl)}
 .nav svg{width:22px;height:22px;flex:none}
 
 /* モーダル・トースト */
@@ -555,11 +577,13 @@ textarea{width:100%;min-height:84px;border:1.5px solid var(--border);border-radi
 .modal h3{font-size:1.1rem;margin:0 0 10px}
 .modal .btn-row{flex-direction:column}
 .modal .btn-row .btn{width:100%}
-.modal .hint{font-size:.88rem;color:var(--muted);margin:-4px 0 6px}
+.modal .hint{font-size:.95rem;color:var(--muted);margin:-4px 0 6px}
 .toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:999px;font-size:.95rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;max-width:92vw;text-align:center}
 .toast.show{opacity:.95}
 
 @media (min-width:600px){
+  .seg.effects{grid-template-columns:repeat(3,1fr)}
+  .seg.effects .btn{justify-content:center;padding:8px 34px 8px 10px}
   .stats{grid-template-columns:repeat(3,1fr)}
   .cal-cell{min-height:72px}
   .doc{font-size:.95rem}
@@ -568,25 +592,28 @@ textarea{width:100%;min-height:84px;border:1.5px solid var(--border);border-radi
 }
 @media (max-width:359px){
   .seg.c4{gap:4px}
-  .seg.c4 .btn{padding:6px 0;font-size:.95rem}
+  .seg.c4 .btn{padding:14px 2px;font-size:.95rem}
+  .doc th,.doc td.day,.doc td.mens{padding-left:0;padding-right:0}
   .cal-cell .mark{padding:0 1px;font-size:.66rem}
   .datebar,.monthbar{grid-template-columns:56px 1fr 56px}
 }
 
 /* 印刷（A4 縦 1枚） */
-#print-sheet{display:none}
+#print-sheet{display:none;font-size:10pt;line-height:1.3;color:#000}
+#print-sheet.measure{display:block;position:fixed;left:-300mm;top:0;width:190mm;visibility:hidden}
 @media print{
   @page{size:A4 portrait;margin:10mm}
   html{font-size:10pt;background:#fff}
   body{background:#fff;padding:0!important;color:#000;line-height:1.3}
   #app,#modal,#toast,.nav{display:none!important}
   #print-sheet{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/* ここから下は印刷シート（#print-sheet）の中だけで使うクラス */
   .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1pt solid var(--navy);padding-bottom:1.5mm;gap:4mm}
   .ph .t{font-size:14pt;font-weight:700;color:var(--navy)}
   .ph .t span{font-size:11pt;font-weight:400;margin-left:3mm;color:#000}
-  .ph .c{font-size:8.5pt;text-align:right;color:var(--gray);line-height:1.35}
-  .ph .c .cn{display:flex;align-items:center;justify-content:flex-end;gap:1.5mm}
-  .ph .c img{width:6.5mm;height:6.5mm;display:block}
+  .ph .c{font-size:8.5pt;text-align:right;color:var(--gray);line-height:1.35;display:flex;align-items:center;justify-content:flex-end;gap:1.5mm}
+  .ph .c img{width:6.5mm;height:6.5mm;display:block;flex:none}
   .blanks{font-size:10pt;margin:2mm 0 2mm;display:flex;align-items:flex-end;gap:5mm;flex-wrap:wrap}
   .blanks .line{display:inline-block;border-bottom:1pt solid #000;width:58mm;height:7mm;vertical-align:bottom;margin-left:1.5mm}
   .blanks .line.short{width:36mm}
@@ -603,6 +630,9 @@ textarea{width:100%;min-height:84px;border:1.5px solid var(--border);border-radi
   .pt td.p3{background:#96A3D6;font-weight:700}
   .pt td.mens{color:var(--red)}
   .pt .cell{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:break-all}
+  .pt .dose{display:flex;white-space:nowrap}
+  .pt .dose .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .pt .dose .more{flex:none;margin-left:1.5mm}
   .pt tr{page-break-inside:avoid;break-inside:avoid}
   .ps{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5mm;margin-top:2.5mm;font-size:9pt}
   .ps .box{border:0.5pt solid var(--gray);padding:1mm 1.5mm;border-radius:1mm}
@@ -613,14 +643,13 @@ textarea{width:100%;min-height:84px;border:1.5px solid var(--border);border-radi
   .ps .box.wide b{margin-right:2mm}
   .pl{font-size:7.5pt;margin-top:2mm;line-height:1.4}
   .pn{font-size:7.5pt;margin-top:1.5mm;border-top:0.5pt solid var(--gray);padding-top:1mm;display:flex;justify-content:space-between;gap:4mm}
-}
 </style>
 </head>
 <body>
 <div id="app">
   <header class="app-header">
     <div class="container">
-      <div class="brand"><img id="brandLogo" class="logo" src="logo.png" alt="" width="44" height="44"><h1><span id="appTitle">頭痛ダイアリー</span><span class="clinic" id="clinicName"></span></h1></div>
+      <div class="brand"><img id="brandLogo" class="logo" alt="" width="44" height="44"><h1><span id="appTitle">頭痛ダイアリー</span><span class="clinic" id="clinicName"></span></h1></div>
       <span class="privacy" id="privacyBadge"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="privacyText"></span></span>
     </div>
   </header>
@@ -911,6 +940,12 @@ function chip(o) {
   const pressed = !!o.pressed;
   return '<button type="button" class="chip ' + (o.cls || '') + '" aria-pressed="' + pressed + '" data-action="' + o.action + '" ' + (o.attrs || '') + '>' + (pressed ? '✓ ' : '') + o.label + '</button>';
 }
+function charaRow(kind, text) {
+  const src = C.characters && C.characters[kind];
+  if (!src) return '';
+  const size = kind === 'doctor' ? 'width="57" height="84"' : 'width="81" height="76"';
+  return '<div class="chara-row"><img class="chara ' + kind + '" src="' + esc(src) + '" alt="" ' + size + '><p class="bubble">' + esc(text) + '</p></div>';
+}
 function noticesHtml() {
   let h = '';
   if (N.disclaimer) h += '<div class="notice">' + esc(N.disclaimer) + '</div>';
@@ -929,11 +964,15 @@ function reminderCard() {
     + '<div class="btn-row"><button type="button" class="btn primary" data-action="reminder-now">' + esc(T.reminderNow) + '</button>'
     + '<button type="button" class="btn" data-action="reminder-later">' + esc(T.reminderLater) + '</button></div></section>';
 }
-function medsText(day) {
-  return day.meds.map(m => {
+function medsCell(day, forPrint) {
+  const items = day.meds.map(m => {
     const e = effectOf(m.effect);
     return (m.time ? shortTime(m.time) + ' ' : '') + esc(m.name) + (e ? ' ' + e.symbol : '');
-  }).join('<br>');
+  });
+  if (!forPrint) return '<div class="cell">' + items.join('<br>') + '</div>';
+  const shown = items.slice(0, 2), rest = items.length - shown.length;
+  return shown.map((t, i) => '<div class="dose"><span class="nm">' + t + '</span>'
+    + (rest > 0 && i === shown.length - 1 ? '<span class="more">' + esc(fmt(T.moreDoses, { n: rest })) + '</span>' : '') + '</div>').join('');
 }
 function memoText(day) {
   const parts = [];
@@ -946,7 +985,7 @@ function memoText(day) {
   if (day.memo && day.memo.trim()) parts.push(esc(day.memo.trim()));
   return parts.join('／');
 }
-function tableRows(ym) {
+function tableRows(ym, forPrint) {
   const p = ym.split('-').map(Number);
   const n = daysInMonth(p[0], p[1]);
   const today = todayStr();
@@ -963,7 +1002,7 @@ function tableRows(ym) {
     }).join('');
     const imp = day && day.impact != null ? impactOf(day.impact).short : '';
     rows += '<tr class="' + cls + '"><td class="day">' + d + '<small>' + WD[dow] + '</small></td>' + pain
-      + '<td class="l"><div class="cell">' + (day ? medsText(day) : '') + '</div></td>'
+      + '<td class="l">' + (day ? medsCell(day, forPrint) : '') + '</td>'
       + '<td class="mens">' + (day && day.menstruation ? '●' : '') + '</td>'
       + '<td>' + imp + '</td>'
       + '<td class="l"><div class="cell">' + (day ? memoText(day) : '') + '</div></td></tr>';
@@ -1014,7 +1053,8 @@ function viewRecord(date) {
   const day = stored || emptyDay();
   const allNone = SLOTS.every(s => day.pain[s.id] === 0);
   const optOpen = ui.optionalTouched ? ui.optionalOpen : hasOptional(day);
-  let h = '';
+  const koala = charaRow('koala', isToday ? (stored ? T.charaTodayDone : T.charaToday) : T.charaPast);
+  let h = koala;
   if (reminderDue()) h += reminderCard();
 
   // 日付
@@ -1027,7 +1067,7 @@ function viewRecord(date) {
     + '</div><div class="btn-row">'
     + (isToday ? '' : '<button type="button" class="btn small" data-action="date-today">' + esc(T.goToday) + '</button>')
     + '<div class="field"><label for="datePick">' + esc(T.pickDate) + '</label><input id="datePick" type="date" value="' + date + '" max="' + today + '" data-change="date-pick"></div>'
-    + '</div><p class="help">' + esc(T.autosave) + '</p></section>';
+    + '</div>' + (koala ? '' : '<p class="help">' + esc(T.autosave) + '</p>') + '</section>';
 
   // 1. 痛みの強さ
   h += '<section class="card"><h2>' + esc(T.painTitle) + '</h2>'
@@ -1082,7 +1122,7 @@ function medRow(m, i, isToday) {
     + '<div class="row"><label class="lbl" for="medtime-' + i + '">' + esc(T.medsTime) + '</label><input id="medtime-' + i + '" type="time" value="' + esc(m.time) + '" data-change="med-time" data-index="' + i + '">'
     + (isToday ? '<button type="button" class="chip small" data-action="med-time-now" data-index="' + i + '">' + esc(T.now) + '</button>' : '')
     + O.quickTimes.map(q => '<button type="button" class="chip small" data-action="med-time-set" data-index="' + i + '" data-time="' + q.time + '">' + esc(q.label) + ' ' + shortTime(q.time) + '</button>').join('')
-    + '</div><div class="row"><span class="lbl">' + esc(T.medsEffect) + '</span><div class="seg c3" role="group" aria-label="' + esc(m.name) + ' の' + esc(T.medsEffect) + '">'
+    + '</div><div class="row"><span class="lbl">' + esc(T.medsEffect) + '</span><div class="seg effects" role="group" aria-label="' + esc(m.name) + ' の' + esc(T.medsEffect) + '">'
     + O.effects.map(e => btn({ pressed: m.effect === e.id, action: 'med-effect', attrs: 'data-index="' + i + '" data-effect="' + e.id + '"', label: '<span class="big" aria-hidden="true">' + e.symbol + '</span>' + esc(e.label) })).join('')
     + '</div></div><p class="help small" style="margin:6px 0 0">' + esc(T.medsEffectHint) + '</p></div>';
 }
@@ -1105,8 +1145,8 @@ function viewMonth(ym) {
     const lvl = mp == null ? null : levelOf(mp);
     const future = key > today;
     const hasMed = !!(day && day.meds.length), mens = !!(day && day.menstruation);
-    const label = [p[1] + '月' + d + '日（' + WD[dow] + '）', lvl ? lvl.label : (day ? '' : T.notRecordedBadge), hasMed ? T.legendMed : '', mens ? T.legendMens : ''].filter(Boolean).join('、');
-    cells.push('<button type="button" class="cal-cell' + (key === today ? ' today' : '') + (future ? ' future' : '') + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '') + '" data-action="cal-day" data-date="' + key + '" ' + (future ? 'disabled' : '') + ' aria-label="' + esc(label) + '">'
+    const label = [key === today ? T.todayBadge : '', p[1] + '月' + d + '日（' + WD[dow] + '）', lvl ? lvl.label : (day ? '' : T.notRecordedBadge), hasMed ? T.legendMed : '', mens ? T.legendMens : ''].filter(Boolean).join('、');
+    cells.push('<button type="button" class="cal-cell' + (key === today ? ' today' : '') + (future ? ' future' : '') + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '') + '" data-action="cal-day" data-date="' + key + '" ' + (future ? 'disabled' : '') + (key === today ? ' aria-current="date"' : '') + ' aria-label="' + esc(label) + '">'
       + '<span class="d" aria-hidden="true">' + d + '</span>'
       + (lvl ? '<span class="sym ' + lvl.cls + '" aria-hidden="true">' + esc(lvl.symbol) + '</span>' : '')
       + '<span class="marks" aria-hidden="true">' + (hasMed ? '<span class="mark med">' + esc(T.markMed) + '</span>' : '') + (mens ? '<span class="mark mens">' + esc(T.markMens) + '</span>' : '') + '</span></button>');
@@ -1129,9 +1169,9 @@ function viewMonth(ym) {
 /* ---------- 画面：医師に見せる ---------- */
 function viewDoctor(ym) {
   const st = monthStats(ym);
-  let h = '<section class="card"><h2>' + esc(T.doctorTitle) + '</h2><p class="help">' + esc(T.doctorIntro) + '</p>' + monthBar(ym)
+  let h = '<section class="card"><h2>' + esc(T.doctorTitle) + '</h2>' + (charaRow('doctor', T.doctorIntro) || '<p class="help">' + esc(T.doctorIntro) + '</p>') + monthBar(ym)
     + statsHtml(st, true)
-    + '<div class="table-wrap"><table class="doc"><colgroup><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:27%"><col style="width:6%"><col style="width:8%"><col></colgroup>' + tableHead() + '<tbody>' + tableRows(ym) + '</tbody></table></div>'
+    + '<div class="table-wrap"><table class="doc"><colgroup><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:25%"><col style="width:8%"><col style="width:8%"><col></colgroup>' + tableHead() + '<tbody>' + tableRows(ym) + '</tbody></table></div>'
     + '<p class="help small">' + legendText() + '</p>'
     + '<div class="btn-row"><button type="button" class="btn primary block" data-action="print">' + esc(T.printBtn) + '</button></div>'
     + '<p class="help small" style="margin-top:8px">' + esc(T.printHint) + '</p>'
@@ -1145,10 +1185,10 @@ function buildPrintSheet(ym) {
   const u = esc(T.dayUnit);
   const byMed = st.byMed.length ? st.byMed.map(m => '<b>' + esc(m.name) + '</b>' + m.days + u).join('　') : esc(T.statByMedNone);
   $('#print-sheet').innerHTML =
-    '<div class="ph"><div class="t">' + esc(C.app.title) + '<span>' + fmtMonth(ym) + '</span></div><div class="c"><div class="cn">' + (C.clinic.logo ? '<img src="' + esc(C.clinic.logo) + '" alt="">' : '') + '<span>' + esc(C.clinic.name) + '</span></div><div>' + esc(T.printedOn) + '：' + fmtIsoDate(new Date().toISOString()) + '</div></div></div>'
+    '<div class="ph"><div class="t">' + esc(C.app.title) + '<span>' + fmtMonth(ym) + '</span></div><div class="c">' + (C.clinic.logo ? '<img src="' + esc(C.clinic.logo) + '" alt="">' : '') + '<div><div>' + esc(C.clinic.name) + '</div><div>' + esc(T.printedOn) + '：' + fmtIsoDate(new Date().toISOString()) + '</div></div></div></div>'
     + '<div class="blanks"><span>' + esc(T.nameBlank) + '：<span class="line"></span></span><span>' + esc(T.idBlank) + '：<span class="line short"></span></span><span class="hint">' + esc(T.printBlankHint) + '</span></div>'
     + '<table class="pt"><colgroup><col style="width:12mm"><col style="width:9mm"><col style="width:9mm"><col style="width:9mm"><col style="width:54mm"><col style="width:8mm"><col style="width:9mm"><col></colgroup>'
-    + tableHead() + '<tbody>' + tableRows(ym) + '</tbody></table>'
+    + tableHead() + '<tbody>' + tableRows(ym, true) + '</tbody></table>'
     + '<div class="ps">'
     + '<div class="box"><div class="k">' + esc(T.statRecorded) + '</div><div class="v">' + st.recorded + '<small>／' + st.daysInMonth + u + '</small></div></div>'
     + '<div class="box"><div class="k">' + esc(T.statHeadache) + '</div><div class="v">' + st.headache + '<small>' + u + '</small></div></div>'
@@ -1159,6 +1199,18 @@ function buildPrintSheet(ym) {
     + '</div>'
     + '<div class="pl">' + legendText() + '</div>'
     + '<div class="pn"><span>' + esc(N.disclaimer) + '</span><span>' + esc(N.privacy) + '</span></div>';
+}
+
+/* 印刷する月（記録画面では、開いている日の月） */
+function printMonth() { return route.view === 'record' ? route.date.slice(0, 7) : route.month; }
+/* 記録が多い月でも A4 1枚に収まるよう、はみ出す分だけ全体を少し縮める（印刷の直前にだけ計算） */
+function fitPrintSheet() {
+  const el = $('#print-sheet');
+  el.style.zoom = '';
+  el.classList.add('measure');
+  const h = el.offsetHeight, max = 270 * 96 / 25.4;   // 印刷できる高さ 277mm に少し余裕を持たせる
+  el.classList.remove('measure');
+  if (h > max) el.style.zoom = String(Math.floor(max / h * 1000) / 1000);
 }
 
 /* ---------- 画面：設定とデータ ---------- */
@@ -1236,8 +1288,18 @@ function renderBanners() {
   if (!DEMO && !storageOk) h += '<div class="banner error"><div class="container"><span>' + esc(T.storageErrorBanner) + '</span></div></div>';
   $('#banners').innerHTML = h;
 }
+function focusKey() {
+  const el = document.activeElement;
+  if (!el || !el.matches || !el.matches('button[data-action]') || !el.closest('#app')) return '';
+  let sel = 'button[data-action="' + el.dataset.action + '"]';
+  ['slot', 'value', 'index', 'name', 'date', 'effect', 'time', 'view'].forEach(k => {
+    if (el.dataset[k] != null) sel += '[data-' + k + '="' + String(el.dataset[k]).replace(/["\\]/g, '\\$&') + '"]';
+  });
+  return sel;
+}
 function render() {
   flushMemo();
+  const fk = focusKey();
   if (route.view === 'record' && route.date !== lastDate) { ui.optionalTouched = false; ui.newMedOpen = false; ui.newMedDraft = ''; lastDate = route.date; }
   renderNav();
   renderBanners();
@@ -1248,8 +1310,9 @@ function render() {
   else if (route.view === 'settings') html = viewSettings();
   else if (route.view === 'help') html = viewHelp();
   $('#view').innerHTML = html;
+  if (fk) { const t = document.querySelector('#app ' + fk); if (t && !t.disabled && t !== document.activeElement) { try { t.focus({ preventScroll: true }); } catch (e) {} } }
   if (route.view !== lastView) { window.scrollTo(0, 0); lastView = route.view; }
-  buildPrintSheet(route.view === 'record' ? route.date.slice(0, 7) : route.month);
+  buildPrintSheet(printMonth());
 }
 
 /* ---------- トースト・モーダル ---------- */
@@ -1267,16 +1330,29 @@ function savedToast() {
   lastSavedToast = now;
   toast(T.saved, 1200);
 }
-let modalButtons = null;
+let modalButtons = null, modalOpenedAt = 0, modalReturn = null;
 function showModal(o) {
   modalButtons = o.buttons;
+  modalOpenedAt = Date.now();
+  modalReturn = document.activeElement;
   $('#modal').innerHTML = '<div class="modal-bg" data-action="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">'
     + '<h3 id="modalTitle">' + o.title + '</h3><div class="modal-body">' + o.body + '</div>'
     + '<div class="btn-row">' + o.buttons.map((b, i) => (b.hint ? '<p class="hint">' + esc(b.hint) + '</p>' : '') + '<button type="button" class="btn ' + (b.cls || '') + '" data-action="modal-btn" data-i="' + i + '">' + esc(b.label) + '</button>').join('') + '</div></div></div>';
-  const first = $('#modal .btn');
-  if (first) first.focus();
+  const app = $('#app');
+  if (app) app.inert = true;
+  const btns = document.querySelectorAll('#modal .btn');
+  const safe = btns[o.buttons.findIndex(b => !b.onClick)] || btns[btns.length - 1];
+  if (safe) safe.focus();
 }
-function closeModal() { $('#modal').innerHTML = ''; modalButtons = null; }
+function closeModal() {
+  $('#modal').innerHTML = '';
+  modalButtons = null;
+  const app = $('#app');
+  if (app) app.inert = false;
+  const back = modalReturn;
+  modalReturn = null;
+  if (back && back.matches && back.matches('button') && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (e) {} }
+}
 
 /* ---------- 書き出し・読み込み ---------- */
 function payload() {
@@ -1331,7 +1407,7 @@ function importText(text) {
   let obj = null;
   try { obj = JSON.parse(String(text || '').trim()); } catch (e) { obj = null; }
   if (!obj || typeof obj !== 'object' || !obj.days || typeof obj.days !== 'object') { toast(T.importInvalid, 3500); return; }
-  const norm = normalize(obj, true);
+  const norm = normalize(obj, !Array.isArray(obj.meds));
   const keys = Object.keys(norm.days).sort();
   if (!keys.length) { toast(T.importEmpty, 3500); return; }
   showModal({
@@ -1339,6 +1415,7 @@ function importText(text) {
     body: '<p>' + esc(fmt(T.importConfirmBody, { n: keys.length, from: fmtDate(keys[0]), to: fmtDate(keys[keys.length - 1]) })) + '</p>',
     buttons: [
       { label: T.importMerge, cls: 'primary', hint: T.importMergeHint, onClick() {
+        if (!Object.keys(data.days).length) data.settings.hiddenMeds = norm.settings.hiddenMeds;
         Object.keys(norm.days).forEach(k => { data.days[k] = norm.days[k]; });
         norm.meds.forEach(nm => { if (data.meds.indexOf(nm) < 0 && presetMeds().indexOf(nm) < 0) data.meds.push(nm); });
         ui.pasteOpen = false; save(); render(); toast(T.imported);
@@ -1456,7 +1533,7 @@ const actions = {
   'month-now'() { go(route.view, todayStr().slice(0, 7)); },
   'cal-day'(el) { go('record', el.dataset.date); },
   'to-doctor'() { go('doctor', route.month); },
-  print() { buildPrintSheet(route.month); window.print(); },
+  print() { buildPrintSheet(printMonth()); fitPrintSheet(); window.print(); },
   'export-file'() { exportFile(); },
   'export-share'() { exportShare(); },
   'export-copy'() { exportCopy(); },
@@ -1485,8 +1562,13 @@ const actions = {
   'reminder-later'() { data.settings.lastReminderAt = new Date().toISOString(); save(); render(); },
   'reminder-now'() { exportFile(); },
   'demo-exit'() { location.href = location.pathname; },
-  'modal-btn'(el) { const b = modalButtons && modalButtons[Number(el.dataset.i)]; closeModal(); if (b && b.onClick) b.onClick(); },
-  'modal-bg'(el, e) { if (e.target === el) closeModal(); },
+  'modal-btn'(el) {
+    if (Date.now() - modalOpenedAt < 500) return;   // 開いた直後の二度押し・押しっぱなしでは実行しない
+    const b = modalButtons && modalButtons[Number(el.dataset.i)];
+    closeModal();
+    if (b && b.onClick) b.onClick();
+  },
+  'modal-bg'(el, e) { if (Date.now() - modalOpenedAt < 500) return; if (e.target === el) closeModal(); },
 };
 
 document.addEventListener('click', e => {
@@ -1512,7 +1594,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && modalButtons) closeModal();
   if (e.key === 'Enter' && e.target && e.target.id === 'newMedName') { e.preventDefault(); actions['med-new-add'](); }
 });
-window.addEventListener('beforeprint', () => buildPrintSheet(route.month));
+window.addEventListener('beforeprint', () => { buildPrintSheet(printMonth()); fitPrintSheet(); });
 window.addEventListener('pagehide', flushMemo);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushMemo(); });
 
@@ -1522,7 +1604,7 @@ function init() {
   $('#appTitle').textContent = C.app.title;
   $('#clinicName').textContent = C.clinic.name;
   const logo = $('#brandLogo');
-  if (logo) { if (!C.clinic.logo) logo.remove(); else if (logo.getAttribute('src') !== C.clinic.logo) logo.setAttribute('src', C.clinic.logo); }
+  if (logo) { if (C.clinic.logo) logo.setAttribute('src', C.clinic.logo); else logo.remove(); }
   $('#privacyText').textContent = T.privacyBadge;
   $('#privacyBadge').setAttribute('title', N.privacy);
   storageOk = DEMO ? true : storageAvailable();
