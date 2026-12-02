@@ -2,8 +2,8 @@
    方針：いつもネットワーク優先（最新の index.html を取りに行く）。
          電波がないときだけ、前回取得したものを表示する。
    データは localStorage にあり、この SW は記録をどこにも送りません。 */
-const CACHE = 'headache-diary-v1';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-180.png'];
+const CACHE = 'headache-diary-v2';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-180.png', './logo.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
