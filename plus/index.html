@@ -335,10 +335,10 @@ const CONFIG = {
        tableNote＝日数の表で、その種類の行に添える説明（なくてもよい）。 */
     medClasses: [
       { id: "gepant",  label: "ゲパント",       limitDays: 0,  cautionDays: 0,  countTowardMoh: false, acute: true,
-        tableNote: "日数の目安は決まっていません。予防のために決まって飲む分は、記録しなくてよいです。",
+        tableNote: "日数の目安は決まっていません。何日飲んでもよいという意味ではありません。予防のために決まって飲む分は、記録しなくてよいです。",
         keywords: ["ナルティーク", "リメゲパント", "ゲパント"] },
       { id: "ditan",   label: "ラスミジタン",   limitDays: 10, cautionDays: 8,  countTowardMoh: true,  acute: true,
-        tableNote: "トリプタンと同じ目安で数えています。",
+        tableNote: "片頭痛のときに使う薬です。トリプタンと同じ目安で数えています。",
         keywords: ["レイボー", "ラスミジタン"] },
       { id: "triptan", label: "トリプタン",     limitDays: 10, cautionDays: 8,  countTowardMoh: true,  acute: true,
         tableNote: "片頭痛のときに使う薬です。",
@@ -350,8 +350,8 @@ const CONFIG = {
       { id: "combo",   label: "市販の頭痛薬・複合鎮痛薬", limitDays: 10, cautionDays: 8, countTowardMoh: true, acute: true,
         tableNote: "複合鎮痛薬は、痛み止めにカフェインなどを合わせた薬です。",
         keywords: ["市販", "イブ", "EVE", "バファリン", "ノーシン", "セデス", "ナロン", "エキセドリン", "サリドン", "ロキソニンSプレミアム", "ロキソニンプレミアム", "SG配合", "SG顆粒", "複合", "配合"] },
-      { id: "simple",  label: "痛み止め（アセトアミノフェン・NSAIDs）", limitDays: 15, cautionDays: 10, countTowardMoh: true, acute: true,
-        tableNote: "アセトアミノフェン（商品名：カロナール）、ロキソプロフェン（商品名：ロキソニン）などです。",
+      { id: "simple",  label: "痛み止め（成分が1つのもの）", limitDays: 15, cautionDays: 10, countTowardMoh: true, acute: true,
+        tableNote: "カフェインなどを合わせていない、成分が1つの痛み止めです。",
         keywords: ["カロナール", "CALONAL", "アセトアミノフェン", "タイレノール", "TYLENOL", "ロキソニン", "LOXONIN", "ロキソプロフェン", "イブプロフェン", "ブルフェン", "リングルアイビー", "ボルタレン", "ジクロフェナク", "ナイキサン", "ナプロキセン", "セレコックス", "セレコキシブ", "アスピリン", "ポンタール", "メフェナム酸", "インドメタシン", "インテバン"] },
       { id: "kampo",   label: "漢方薬",         limitDays: 0,  cautionDays: 0,  countTowardMoh: false, acute: false,
         keywords: ["呉茱萸湯", "ごしゅゆとう", "五苓散", "ごれいさん", "葛根湯", "かっこんとう", "釣藤散", "ちょうとうさん", "川芎茶調散", "漢方", "かんぽう"] },
@@ -431,7 +431,7 @@ const CONFIG = {
       intro: "記録をもとに、ふだんの生活で工夫できることをまとめました。",
       introEmpty: "記録がたまると、あなたの記録に合ったアドバイスが、ここに出ます。",   // まだ1日も記録がないときの一文
       introNote: "記録を数えた結果と、一般的な情報です。診断や、治療の指示ではありません。",   // 画面のいちばん上にいつも出す一文（"" にすると出しません）
-      topNotice: "突然の激しい頭痛や、いつもとちがう頭痛のときは、すぐに医療機関を受診してください。",   // 画面の上のほうに、いつも赤い枠で出す注意（"" にすると出しません）
+      topNotice: "突然の激しい頭痛や、いつもとちがう頭痛のときは、すぐに医療機関を受診してください。手足のしびれやまひ、ろれつが回らない、熱のある頭痛のときも、すぐに受診してください。",   // 画面の上のほうに、いつも赤い枠で出す注意（"" にすると出しません）
       generalLead: "ここから下は、みなさんに共通の説明です。",   // 記録に合わせた部分と、共通の説明のあいだに出す一文（"" にすると出しません）
       summaryTitle: "直近{period}日のまとめ",
       sumRecorded: "記録した日",
@@ -466,6 +466,7 @@ const CONFIG = {
       reviewToggleOn: "確認用：すべてのアドバイスを表示する",
       reviewToggleOff: "確認用の表示をやめる",
       reviewNote: "確認用の表示です。記録に関係なく、すべてのアドバイス文を表示しています（数字は例です）。",
+      reviewAlt: "【場面によって出す文】",   // 確認用の表示で、場面によって入れ替わる文・足す文の前に付けるしるし
       errorNote: "いまは、記録に合わせたアドバイスを表示できません。記録はそのまま残っています。",   // 計算の途中で問題が起きたときに出す文
     },
 
@@ -531,6 +532,7 @@ const CONFIG = {
         title: "頭痛薬を飲んだ日が、目安の日数に近い状態です",
         tips: [
           "数えるのは「飲んだ回数」ではなく「飲んだ日数」です。",
+          "1日に飲める回数や量は、処方の指示や薬の説明書に従ってください。",
           "飲む日が多いときは、予防の治療で頭痛を減らせることがあります。",
           "無理にがまんして減らそうとせず、受診のとき、この記録を見せてご相談ください。",
         ],
@@ -540,7 +542,8 @@ const CONFIG = {
         fact: "痛みが「強い」日が、{n}日続いていました。",
         tips: [
           "強い頭痛が3日（72時間）をこえて続くときは、早めに受診してください。",
-          "いつもの頭痛薬が効かないときや、いつもとちがう頭痛のときも、受診の目安です。",
+          "いつもの頭痛薬が効かないときも、早めに受診してください。",
+          "いつもとちがう頭痛のときは、すぐに受診してください。",
         ],
       },
       freq_prevent: {
@@ -559,7 +562,8 @@ const CONFIG = {
         title: "つらい頭痛の日に、薬の記録がない日がありました",
         fact: "生活に支障があった、または痛みが強かった頭痛で、薬の記録がない日が{n}日ありました。",
         tips: [
-          "つらい頭痛の日は、がまんしすぎず、医師の指示どおりに頭痛薬を使うことがすすめられています。",
+          "つらい頭痛の日は、がまんしすぎず、頭痛薬を使うことがすすめられています。",
+          "使い方は、医師の指示や薬の説明書に従ってください。",
           "ひどくなることが多い頭痛は、痛みが始まったら早めに飲むと、効きやすいとされています。",
           "薬をひかえるよう言われている方、妊娠中・授乳中の方は、医師の指示を優先してください。",
           "合う薬がない、薬を飲みたくない理由があるというときは、受診して相談してください。",
@@ -587,9 +591,12 @@ const CONFIG = {
         fact: "記録では、痛みが中くらい以上の時間帯から{hours}時間以上あとに薬を飲んだ日が、{n}日ありました。",
         tips: [
           "薬の時刻には、記録したときの時刻が入ります。飲んだ時刻とちがう日は、当てはまりません。",
-          "ひどくなることが多い頭痛は、痛みが始まったら早めに飲むと、効きやすいとされています。",
-          "強くなるまでがまんしてから飲むと、効きにくくなることがあります。",
           "医師から飲み方の指示があるときは、その指示に従ってください。",
+          "ひどくなることが多い頭痛は、痛みが始まったら早めに飲むと、効きやすいとされています。",
+        ],
+        /* トリプタンの記録がある方にだけ足す文 */
+        tipsTriptan: [
+          "トリプタンは、強くなるまで待ってから飲むと、効きにくくなるとされています。",
         ],
       },
       trend_up: {
@@ -626,11 +633,13 @@ const CONFIG = {
         title: "頭痛薬がよく効いているようです",
         fact: "直近{days}日の、効き目の記録です。",
         tips: ["効き方が変わってきたら、早めに医師に伝えてください。"],
+        /* 薬の日数に注意が出ているときは、tips の前にこの文を足します */
+        tipsOveruse: ["薬が効いていても、飲む日が多いときは、医師にご相談ください。"],
       },
       no_headache: {
         title: "この{period}日、頭痛の記録はありませんでした",
         fact: "痛みを記録した{n}日すべてで、頭痛は「なし」でした。",
-        tips: ["よい状態が続いています。生活のリズムを保っていきましょう。"],
+        tips: ["記録では、頭痛のない日が続いています。", "生活のリズムを保っていきましょう。"],
       },
       trigger: {
         title: "頭痛のあった日に「{name}」を選んだ日が、{n}日ありました",
@@ -640,8 +649,8 @@ const CONFIG = {
         title: "生理の前後に、頭痛が出やすいようです",
         fact: "直近{cycles}回の生理のうち{hits}回で、生理が始まる{before}日前から{until}日目までに頭痛の記録がありました。",
         tips: [
-          "生理の時期の頭痛は、ほかの時期より強く、長引きやすいとされています。",
-          "頭痛薬を早めに使えるよう、手元に用意しておきましょう。",
+          "生理の時期の片頭痛は、ほかの時期より強く、長引くことが多いとされています。",
+          "痛みが始まったらすぐ使えるよう、頭痛薬を手元に用意しておきましょう。",
           "薬が効きにくい、ぶり返すというときは、この記録を見せて医師に相談してください。",
           "生理の時期に合わせた治療の方法もあります。医師の判断が必要です。",
         ],
@@ -652,7 +661,7 @@ const CONFIG = {
         tips: [
           "休みの日も、起きる時刻、朝食、コーヒーやお茶の時間を、平日と大きく変えないようにしてみましょう。",
           "忙しさから解放されたあとに、頭痛が起こりやすい方もいます。",
-          "無理にすべてを避ける必要はありません。",
+          "無理にすべてを平日と同じにする必要はありません。",
         ],
       },
       morning: {
@@ -663,8 +672,8 @@ const CONFIG = {
           "いびきを指摘されている方、日中に強い眠気がある方は、医師に伝えてください。",
           "起きる時刻と寝る時刻を、なるべく一定にしてみましょう。",
           "頭痛薬を飲んだ日数も、あわせて確認しましょう。",
-          "頭痛で目が覚める日が続くときは、受診して相談してください。",
           "頭痛がだんだん強くなる、吐いてしまうというときは、早めに受診してください。",
+          "頭痛で目が覚めることが続くときも、早めに受診してください。",
         ],
       },
       attack_migraine_like: {
@@ -696,16 +705,16 @@ const CONFIG = {
       ],
       oversleep: [
         "休みの日も、いつもに近い時刻に起きてみましょう。",
-        "朝のコーヒーやお茶の時間が遅くなることも、関係することがあります。",
+        "朝のコーヒーやお茶の時間も、いつもと大きく変えないようにしてみましょう。",
       ],
       stress: [
         "忙しさが落ち着いた日や休みの日に、頭痛が出る方もいます。",
-        "肩の力を抜いて、ゆっくり息をはく時間を、1日に数分つくってみましょう。",
+        "肩の力を抜いて、ゆっくり息をはく時間をつくってみましょう。",
         "ストレスをなくそうと、無理をする必要はありません。",
       ],
       weather: [
         "天気は変えられないので、くずれそうな日は予定にゆとりを持ちましょう。",
-        "頭痛薬をすぐ使えるように用意しておくと、安心です。",
+        "痛みが始まったらすぐ使えるよう、頭痛薬を手元に用意しておきましょう。",
       ],
       alcohol: [
         "たくさん飲んだ翌日に、頭痛が増えるという報告があります。",
@@ -726,8 +735,8 @@ const CONFIG = {
     /* 頭痛薬の使い方の基本（いつも表示）。head＝小見出し、body＝説明 */
     medBasics: [
       { head: "飲むのは、痛みが始まってから", body: "頭痛薬は、痛みが始まったときに使う薬です。予防の薬とちがい、痛くなる前や、毎日決まった時間に飲む薬ではありません。" },
-      { head: "早めに飲む", body: "ひどくなることが多い頭痛は、痛みが始まったら、軽いうちに早めに飲むと、効きやすいとされています。強くなるまでがまんしてから飲むと、効きにくくなることがあります。" },
-      { head: "つらい日はがまんしない", body: "つらい頭痛の日は、がまんしすぎず、医師の指示どおりに頭痛薬を使い、しっかり抑えることが大切です。" },
+      { head: "早めに飲む", body: "ひどくなることが多い頭痛は、痛みが始まったら、軽いうちに早めに飲むと、効きやすいとされています。トリプタンは、強くなるまで待ってから飲むと、効きにくくなるとされています。" },
+      { head: "つらい日は、がまんしすぎない", body: "つらい頭痛の日は、がまんしすぎず、医師の指示や薬の説明書どおりに頭痛薬を使い、しっかり抑えましょう。飲む日が多くなってきた方は、薬の使い方を医師に相談してください。" },
       { head: "数えるのは「飲んだ日数」", body: "薬の使いすぎを数えるときは、飲んだ回数ではなく、飲んだ日数を数えます。同じ日に2回飲んでも、1日です。" },
       { head: "量と間隔", body: "1回の量、1日に飲める回数、飲む間隔は、処方のときの指示と薬の説明書に従ってください。" },
       { head: "効き目の目安", body: "「よく効いた」の目安は、飲んで2時間ほどで、痛みが消えるか、はっきり軽くなることです。" },
@@ -739,7 +748,7 @@ const CONFIG = {
     /* 新しい種類の頭痛薬の説明（いつも表示）。公開前に、医師がかならず文面を確認してください。items を空の [] にすると表示しません。
        薬の名前は「一般名（商品名：〇〇）」の形で書いています。 */
     medNew: {
-      title: "新しい種類の頭痛薬について",
+      title: "片頭痛の新しい種類の薬について",
       items: [
         "ゲパントという種類の薬があります。リメゲパント（商品名：ナルティーク）などです。",
         "ゲパントは、薬の使いすぎによる頭痛を起こしにくいと考えられています。",
@@ -747,6 +756,8 @@ const CONFIG = {
         "何日飲んでもよいという意味ではありません。飲む日が増えたときは、医師にご相談ください。",
         "ラスミジタン（商品名：レイボー）は、薬の使いすぎによる頭痛を起こしにくいかどうか、まだはっきりわかっていません。",
         "このアプリでは、ラスミジタンを、トリプタンと同じ目安（月10日以上で注意）で数えています。",
+        "ラスミジタンは、眠気やめまいが出ることがあります。",
+        "飲んだあとの車の運転などは、医師や薬剤師の指示に従ってください。",
         "どの薬が合うかは、人によってちがいます。受診のときに医師にご相談ください。",
       ],
     },
@@ -758,8 +769,8 @@ const CONFIG = {
       { head: "コーヒー・お茶", body: "コーヒーやお茶は、毎日だいたい同じ量にしましょう。とりすぎに注意し、減らすときは少しずつにしましょう。" },
       { head: "運動", body: "体調のよい日に、散歩などの軽い運動を続けてみましょう。持病のある方は、始める前に主治医に相談してください。" },
       { head: "力を抜く", body: "肩の力を抜いて、ゆっくり息をはく時間をつくってみましょう。すぐに効くものではないので、気長に続けてみてください。" },
-      { head: "きっかけ", body: "自分のきっかけを知っておくと役に立ちます。全部を避けようとしすぎなくて大丈夫です。" },
-      { head: "つらいとき", body: "生活の工夫だけでがまんせず、つらいときは医師の指示どおりに頭痛薬を使いましょう。" },
+      { head: "きっかけ", body: "自分のきっかけを知っておくと、役に立つことがあります。避けられるものは、無理のない範囲で避けてみましょう。全部を避けようと、がんばりすぎる必要はありません。" },
+      { head: "つらいとき", body: "生活の工夫だけでがまんしすぎず、つらいときは頭痛薬を使いましょう。使い方は、医師の指示や薬の説明書に従ってください。" },
       { head: "記録", body: "頭痛の日数や薬を飲んだ日数は、思い出すだけでは正確にわからないことが多いとされています。頭痛がない日も記録を続けて、受診のとき医師に見せましょう。" },
     ],
 
@@ -1572,6 +1583,12 @@ function morningAnalysis(days, today) {
   }
   return r;
 }
+/* 「午前から始まる頭痛が多い」を出すか（am＝午前から痛みがあった日数、onset＝新しく始まった頭痛の日数）。
+   日数と割合の基準に加えて、偶然とは考えにくい偏り（午前から始まる割合がもともと baseRate のとき、確率 alpha 以下）のときだけ出す */
+function morningShows(am, onset) {
+  var c = A.morning;
+  return am >= c.minDays && onset > 0 && am / onset >= c.ratio && binomTail(am, onset, c.baseRate) <= c.alpha;
+}
 
 /* ---------- カードを作る ---------- */
 function makeCard(id, group, level, vars, opt) {
@@ -1665,12 +1682,15 @@ function analyze(days, today, opts) {
   function effLines(list) { return list.map(function (e) { return fmt(A.text.effItem, { name: e.name, rated: e.rated, good: e.good }); }); }
   var nausea90 = 0; W.forEach(function (w) { nausea90 += w.nausea; });
   var lateShown = A.late.minDays > 0 && W0.lateDays >= A.late.minDays;
+  var triptanUsed = W.some(function (w) { return (w.classDays.triptan || 0) > 0; });
   if (effPoor.length) {
     add('effect_poor', 'priority', 'caution', { days: A.effect.lookbackDays },
       { extraFacts: effLines(effPoor).concat(lateShown ? [fmt(A.cards.effect_poor.factLate, { hours: A.late.gapHours, n: W0.lateDays, period: P })] : []),
         tips: effectPoorTips(moh.level !== 'ok', nausea90 >= 1) });
-  } else if (lateShown) {
-    add('late_intake', 'priority', 'info', { hours: A.late.gapHours, n: W0.lateDays });
+  } else if (lateShown && moh.level === 'ok' && !chronic) {
+    /* 薬の日数に注意が出ているとき、頭痛の日が月の半分以上あるときは、「早めに飲む」の案内は出さない（受診・予防の相談を優先する） */
+    var LI = A.cards.late_intake;
+    add('late_intake', 'priority', 'info', { hours: A.late.gapHours, n: W0.lateDays }, { tips: LI.tips.concat(triptanUsed && LI.tipsTriptan ? LI.tipsTriptan : []) });
   }
   /* 前の期間とのくらべ：日数の差に加えて、「頭痛の日÷記録した日」の割合も同じ向きに変わっているときだけ知らせる
      （記録した日数がちがうだけで「増えた」「減った」と出ないようにするため） */
@@ -1678,7 +1698,6 @@ function analyze(days, today, opts) {
   var rate = W0.headache * W1.recorded - W1.headache * W0.recorded;
   if (canCompare && W0.headache - W1.headache >= A.trend.up && rate > 0) add('trend_up', 'priority', 'caution', { n: W0.headache, prev: W1.headache });
   if (W0.aura >= 1) {
-    var triptanUsed = W.some(function (w) { return (w.classDays.triptan || 0) > 0; });
     add('aura_note', 'priority', 'info', { n: W0.aura }, { tips: A.cards.aura_note.tips.concat(triptanUsed ? A.cards.aura_note.tipsTriptan : []) });
   }
 
@@ -1688,7 +1707,10 @@ function analyze(days, today, opts) {
     var TD = A.cards.trend_down, mixed = cards.some(function (c) { return c.level === 'alert' || c.level === 'caution'; });
     add('trend_down', 'good', 'good', { n: W0.headache, prev: W1.headache }, { tips: mixed && TD.tipsCaution ? TD.tipsCaution : TD.tips });
   }
-  if (!effPoor.length && effOk.length) add('effect_good', 'good', 'good', { days: A.effect.lookbackDays }, { extraFacts: effLines(effOk) });
+  if (!effPoor.length && effOk.length) {
+    var EG = A.cards.effect_good;
+    add('effect_good', 'good', 'good', { days: A.effect.lookbackDays }, { extraFacts: effLines(effOk), tips: (moh.level !== 'ok' && EG.tipsOveruse ? EG.tipsOveruse : []).concat(EG.tips) });
+  }
   /* 頭痛なし：痛みを記録した日が十分にあり、頭痛・頭痛薬・支障・前兆の記録がどれもないとき */
   if (W0.painEntered >= A.minRecordedDays && W0.headache === 0 && W0.acuteDays === 0 && W0.impactAny === 0 && W0.aura === 0) add('no_headache', 'good', 'good', { n: W0.painEntered });
 
@@ -1709,8 +1731,8 @@ function analyze(days, today, opts) {
   if (wk.wr >= A.weekend.minWeekendRecorded && wk.dr >= A.weekend.minWeekdayRecorded && wk.wh >= A.weekend.minWeekendHeadache
       && (wk.wh / wk.wr) >= A.weekend.ratio * (wk.dh / wk.dr) && wk.p <= A.weekend.alpha) add('weekend', 'pattern', 'info', wk);
   var mo = morningAnalysis(days, today);
-  mo.p = binomTail(mo.am, mo.onset, A.morning.baseRate);   // 午前から始まる割合がもともと baseRate のとき、偶然にこれだけ午前に偏る確率
-  if (mo.am >= A.morning.minDays && mo.onset > 0 && mo.am / mo.onset >= A.morning.ratio && mo.p <= A.morning.alpha) add('morning', 'pattern', 'info', { n: mo.am, hd: mo.onset, days: mo.days });
+  mo.p = binomTail(mo.am, mo.onset, A.morning.baseRate);   // 午前から始まる割合がもともと baseRate のとき、偶然にこれだけ午前に偏る確率（確認用）
+  if (morningShows(mo.am, mo.onset)) add('morning', 'pattern', 'info', { n: mo.am, hd: mo.onset, days: mo.days });
   if (W0.migLike >= A.attack.minDays) add('attack_migraine_like', 'pattern', 'info', { n: W0.migLike });
   if (W0.tthLike >= A.attack.minDays) add('attack_tension_like', 'pattern', 'info', { n: W0.tthLike });
 
@@ -1729,14 +1751,19 @@ function allCards() {
   var months = Math.round(A.moh.sustainedWindows * P / 30);
   function mohLine(days) { return fmt(T.mohItem, { label: tri.label, days: days, limit: tri.limitDays, max: tri.limitDays - 1 }); }
   var exOver = mohLine(tri.limitDays + 1), exNear = mohLine(tri.cautionDays || tri.limitDays - 1), exSus = fmt(T.mohSustained, { months: months });
-  var EP = A.cards.effect_poor, FP = A.cards.freq_prevent, AU = A.cards.aura_note;
+  var EP = A.cards.effect_poor, FP = A.cards.freq_prevent, AU = A.cards.aura_note, LI = A.cards.late_intake, TD = A.cards.trend_down, EG = A.cards.effect_good;
+  /* 場面によって入れ替わる文・足す文は、しるし（reviewAlt）を付けて、後ろにならべる */
+  function alt(list) { return (list || []).map(function (s) { return (T.reviewAlt || '') + s; }); }
   var ratedPoor = E.minRated + 1, goodPoor = Math.max(0, Math.ceil(ratedPoor * E.okNum / E.okDen) - 1);
   var lateN = Math.max(1, A.late.minDays) + 1;
   var wkR = Math.round(A.weekend.lookbackDays * 2 / 7), wdR = A.weekend.lookbackDays - wkR;
-  /* 午前から始まる頭痛の例：「{hd}日のうち{n}日」。カードが出る決まりに合う、いちばん小さい組み合わせを探す（見つからなければ、すべて午前の例） */
-  var moN = Math.max(1, A.morning.minDays), moHd = moN;
-  for (var mh = moN + 1; mh <= A.morning.lookbackDays; mh++) {
-    if ((mh - 1) / mh >= A.morning.ratio && binomTail(mh - 1, mh, A.morning.baseRate) <= A.morning.alpha) { moHd = mh; moN = mh - 1; break; }
+  /* 午前から始まる頭痛の例：「{hd}日のうち{n}日」。カードが出る決まりに合う、いちばん小さい組み合わせを探す。
+     まず「1日をのぞいて午前から」の例、なければ「すべて午前から」の例。どちらもなければ、日数の基準ちょうどの例にする */
+  var moN = Math.max(1, A.morning.minDays), moHd = moN, moFound = false;
+  for (var gap = 1; gap >= 0 && !moFound; gap--) {
+    for (var mh = 1; mh <= A.morning.lookbackDays && !moFound; mh++) {
+      if (morningShows(mh - gap, mh)) { moHd = mh; moN = mh - gap; moFound = true; }
+    }
   }
   var list = [
     ['few_records', 'priority', 'info', { n: Math.max(1, A.minRecordedDays - 4) }],
@@ -1750,12 +1777,12 @@ function allCards() {
     ['freq_prevent', 'priority', 'info', {}, { extraFacts: [fmt(FP.factHeadache, { period: P, n: A.frequency.frequentDays + 1 }), fmt(FP.factImpact, { period: P, n: A.frequency.impactDays + 1 }), fmt(FP.factMeds, { period: P, n: A.moh.manyDays + 2 })] }],
     ['untreated', 'priority', 'caution', { n: Math.max(1, A.untreated.minDays) + 1 }],
     ['effect_poor', 'priority', 'caution', { days: E.lookbackDays },
-      { extraFacts: [fmt(T.effItem, { name: sim.keywords[0], rated: ratedPoor, good: goodPoor }), fmt(EP.factLate, { hours: A.late.gapHours, n: lateN, period: P })], tips: effectPoorTips(false, true) }],
-    ['late_intake', 'priority', 'info', { hours: A.late.gapHours, n: lateN }],
+      { extraFacts: [fmt(T.effItem, { name: sim.keywords[0], rated: ratedPoor, good: goodPoor }), fmt(EP.factLate, { hours: A.late.gapHours, n: lateN, period: P })], tips: effectPoorTips(false, true).concat(alt(EP.tipOveruse ? [EP.tipOveruse] : [])) }],
+    ['late_intake', 'priority', 'info', { hours: A.late.gapHours, n: lateN }, { tips: LI.tips.concat(alt(LI.tipsTriptan)) }],
     ['trend_up', 'priority', 'caution', { prev: 3, n: 3 + A.trend.up }],
-    ['aura_note', 'priority', 'info', { n: 2 }, { tips: AU.tips.concat(AU.tipsTriptan) }],
-    ['trend_down', 'good', 'good', { prev: 3 + A.trend.down, n: 3 }],
-    ['effect_good', 'good', 'good', { days: E.lookbackDays }, { extraFacts: [fmt(T.effItem, { name: tri.keywords[0], rated: E.minRated + 2, good: E.minRated + 1 })] }],
+    ['aura_note', 'priority', 'info', { n: 2 }, { tips: AU.tips.concat(alt(AU.tipsTriptan)) }],
+    ['trend_down', 'good', 'good', { prev: 3 + A.trend.down, n: 3 }, { tips: TD.tips.concat(alt(TD.tipsCaution)) }],
+    ['effect_good', 'good', 'good', { days: E.lookbackDays }, { extraFacts: [fmt(T.effItem, { name: tri.keywords[0], rated: E.minRated + 2, good: E.minRated + 1 })], tips: EG.tips.concat(alt(EG.tipsOveruse)) }],
     ['no_headache', 'good', 'good', { n: Math.max(A.minRecordedDays, P - 2) }]
   ];
   list.forEach(function (o) {
@@ -1878,7 +1905,7 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'nsaids-12', title: '例7：ロキソニンを飲んだ日が月12日', note: 'アセトアミノフェン・NSAIDsだけのときの注意の目安は月15日以上ですが、月10日以上で「目安に近い」と早めに知らせます。',
+  { id: 'nsaids-12', title: '例7：ロキソニンを飲んだ日が月12日', note: '成分が1つの痛み止めだけのときは、注意の目安は月15日以上です。月10日以上で「目安に近い」と早めに知らせます。',
     expect: ['moh_approach', 'freq_prevent'],
     build: function (t) {
       var b = B(t);
@@ -1980,7 +2007,7 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'gepant-12', title: '例18：リメゲパント（ナルティーク）だけを月12日', note: 'ゲパントは、薬の日数の目安の計算に入れていません。薬を飲んだ日が月10日以上あるので、予防の治療を相談できることを案内します（院長の確認が必要な点です）。',
+  { id: 'gepant-12', title: '例18：リメゲパント（商品名：ナルティーク）だけを月12日', note: 'ゲパントは、薬の日数の目安の計算に入れていません。薬を飲んだ日が月10日以上あるので、予防の治療を相談できることを案内します（院長の確認が必要な点です）。',
     expect: ['freq_prevent', 'effect_good'],
     build: function (t) {
       var b = B(t);
@@ -1990,7 +2017,7 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'lasmiditan-10', title: '例19：ラスミジタン（レイボー）を月10日', note: 'ラスミジタンは、トリプタンと同じ目安（月10日以上で注意）で数える設定にしています（院長の確認が必要な点です）。',
+  { id: 'lasmiditan-10', title: '例19：ラスミジタン（商品名：レイボー）を月10日', note: 'ラスミジタンは、トリプタンと同じ目安（月10日以上で注意）で数える設定にしています（院長の確認が必要な点です）。',
     expect: ['moh_over', 'effect_good'],
     build: function (t) {
       var b = B(t);
@@ -2067,7 +2094,7 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'gaman-dasanai', title: '例28：薬を飲んだ日が月9日あり、薬の記録がないつらい日も3日ある', note: '「頭痛薬を飲んだ日」と「薬の記録がないつらい日」を合わせて月8日以上になるときは、薬をすすめるカードは出さず、予防の治療の相談を案内します。',
+  { id: 'gaman-dasanai', title: '例28：薬を飲んだ日が月9日あり、薬の記録がないつらい日も3日ある', note: '頭痛薬を飲んだ日と、薬の記録がないつらい日を合わせて、月8日以上あります。このときは、薬をすすめるカードは出さず、予防の治療の相談を案内します。',
     expect: ['freq_prevent'],
     build: function (t) {
       var b = B(t);
@@ -2076,7 +2103,7 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'osome', title: '例29：薬を飲むのが遅めの日がある', note: '午前から中くらい以上の痛みがあり、午後3時より後にはじめて頭痛薬を飲んだ日が2日以上あるときに、飲んだ時刻を確かめる案内を出します。',
+  { id: 'osome', title: '例29：薬を飲むのが遅めの日がある', note: '午前から中くらい以上の痛みがあり、午後3時以降にはじめて頭痛薬を飲んだ日が、2日以上あります。このときに、飲んだ時刻を確かめる案内を出します。',
     expect: ['late_intake'],
     build: function (t) {
       var b = B(t);
@@ -2821,7 +2848,8 @@ function viewAdvice() {
   h += '<section class="card"><h2>' + esc(X.basicTitle) + '</h2><ul class="basic-list">' + AD.basics.map(b => '<li><b>' + esc(b.head) + '</b>' + esc(b.body) + '</li>').join('') + '</ul></section>';
   h += '<section class="card"><h2>' + esc(X.aboutTitle) + '</h2>' + AD.about.map(t => '<p>' + esc(t) + '</p>').join('')
     + (DEMO || ui.adviceAll ? '<div class="btn-row"><button type="button" class="btn" data-action="advice-all" aria-pressed="' + ui.adviceAll + '">' + esc(ui.adviceAll ? X.reviewToggleOff : X.reviewToggleOn) + '</button></div>' : '') + '</section>';
-  h += noticesHtml();
+  /* いちばん下の注意：急ぎの受診の注意を上の赤い枠（topNotice）に出しているときは、同じ内容をくり返さない */
+  h += X.topNotice ? (N.disclaimer ? '<div class="notice">' + esc(N.disclaimer) + '</div>' : '') : noticesHtml();
   return h;
 }
 
