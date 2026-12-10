@@ -402,6 +402,15 @@ group('設定の点検（文面・基準の数字・種類分けの辞書）', (
     const same = !!(dt && tri && dt.countTowardMoh && dt.limitDays > 0 && dt.limitDays === tri.limitDays && dt.cautionDays === tri.cautionDays);
     const left = [['medClasses の ditan の tableNote', (dt && dt.tableNote) || '']].concat(((A.medNew && A.medNew.items) || []).map(x => ['medNew.items', x])).filter(x => /同じ目安/.test(x[1])).map(x => x[0]);
     ok(same || left.length === 0, '「トリプタンと同じ目安」の文が残っています（' + left.join('、') + '）。ラスミジタンの数え方に合わせて、文を直してください'); }
+  /* 数え方を変えたときに、合わない文が残っていない（ラスミジタン・ゲパント）：
+     合わせた日数に入れる種類の名前（商品名もふくむ）が、「合わせた日数に入れていません」の文（text.mohMultiNote）に残っていない。
+     日数の目安がある種類の tableNote に、「日数の目安は決まっていません」が残っていない */
+  [['ditan', 'ラスミジタン'], ['gepant', 'ゲパント']].forEach(([id, word]) => {
+    const c = clsOf(id); if (!c) return;
+    const left = [word].concat(c.keywords || []).filter((w, i, a) => a.indexOf(w) === i && (A.text.mohMultiNote || '').indexOf(w) >= 0);
+    ok(!c.countTowardMoh || left.length === 0, 'text.mohMultiNote に「' + left.join('」「') + '」が残っています（' + id + ' は、合わせた日数に入れる設定です）。文を直してください');
+    ok(!(c.countTowardMoh && c.limitDays > 0) || !/目安は決まっていません/.test(c.tableNote || ''), 'medClasses の ' + id + ' の tableNote に「日数の目安は決まっていません」が残っています（目安のある設定です）。文を直してください');
+  });
   /* 種類がわからない薬の説明（設定のコメントと同じ考え方）：少ないほうの目安で数える */
   ok(A.unknownClass.countTowardMoh && A.unknownClass.acute && A.unknownClass.limitDays === Math.min.apply(null, classes.filter(c => c.countTowardMoh && c.limitDays > 0).map(c => c.limitDays)), '種類がわからない薬は、いちばん少ない目安で数える設定にしてください');
   /* 基準の数字のつじつま */
@@ -462,7 +471,7 @@ group('薬の名前の種類分け（名前のゆれ・1つの名前に2つの�
    ['レイボー', 'ditan'], ['ラスミジタン', 'ditan'], ['ナルティーク', 'gepant'], ['リメゲパント', 'gepant'], ['五苓散', 'kampo'], ['呉茱萸湯', 'kampo'], ['ナウゼリン', 'antiemetic'],
    ['クリアミン', 'ergot'], ['トラムセット', 'opioid'], ['トラムセット配合錠', 'opioid'], ['頭痛の薬A', 'other'], ['', 'other'], ['???', 'other'], ['   ', 'other'],
    ['ミグシス', 'prevent'], ['トリプタノール', 'prevent'], ['デパケンR', 'prevent'], ['インデラル', 'prevent'], ['アジョビ', 'prevent'], ['予防の薬', 'prevent'],
-   ['アクイプタ', 'prevent'], ['アクイプタ錠60mg', 'prevent'], ['アトゲパント', 'prevent'], ['ナルティークOD錠', 'gepant'], ['レイボー錠100mg', 'ditan'], ['ゾーミッグRM', 'triptan'], ['エキセドリンA', 'combo'], ['ナロンエース', 'combo'],
+   ['アクイプタ', 'gepant'], ['アクイプタ錠60mg', 'gepant'], ['アトゲパント', 'gepant'], ['あくいぷた', 'gepant'], ['ナルティークOD錠', 'gepant'], ['レイボー錠100mg', 'ditan'], ['ゾーミッグRM', 'triptan'], ['エキセドリンA', 'combo'], ['ナロンエース', 'combo'],
    /* のばす音の書き方のゆれ（半角・全角のハイフン、ダッシュ、マイナス、罫線） */
    ['ナルティ－ク', 'gepant'], ['ナルティ-ク', 'gepant'], ['ナルティ―ク', 'gepant'], ['ナルティ−ク', 'gepant'], ['ナルティ‐ク', 'gepant'], ['ナルティ─ク', 'gepant'], ['カロナ-ル', 'simple'], ['レイボ-', 'ditan'],
    /* ひらがな・英字・全角英字・空白・中点 */
@@ -598,7 +607,15 @@ group('薬のカードの「記録から」（記録した名前の行・合わ�
   ['トリプタン', 'ﾄﾘﾌﾟﾀﾝ', 'とりぷたん', ' トリプタン ', 'トリ・プタン'].forEach(n => eq(factsOf(days([[n, TL]])), [item(T, TL)], '種類の名前そのままの記録「' + n + '」は、名前の行なし'));
   /* ちがう名前で記録したときは、日数の行のすぐ次に出す */
   eq(factsOf(days([['イミグラン', TL]])), [item(T, TL), namesL(['イミグラン'])], '記録した名前の行');
-  eq(factsOf(days([['レイボー', clsOf('ditan').limitDays]])), [item(clsOf('ditan'), clsOf('ditan').limitDays), namesL(['レイボー'])], '記録した名前の行（ラスミジタン）');
+  { const eg = clsOf('ergot'), dt = clsOf('ditan');
+    if (eg && eg.countTowardMoh && eg.limitDays > 0) eq(factsOf(days([['クリアミン', eg.limitDays]])), [item(eg, eg.limitDays), namesL(['クリアミン'])], '記録した名前の行（エルゴタミン）');
+    /* ラスミジタンを日数の目安に入れる設定にしたときも、名前の行を出す（いまの設定では、目安に入れていないので、カードは出ない） */
+    if (dt && dt.countTowardMoh && dt.limitDays > 0) eq(factsOf(days([['レイボー', dt.limitDays]])), [item(dt, dt.limitDays), namesL(['レイボー'])], '記録した名前の行（ラスミジタン）');
+    else eq(factsOf(days([['レイボー', P]])), null, 'ラスミジタンだけを毎日飲んでも、薬の日数のカードは出さない'); }
+  /* 見本の例36：合わせた日数に入れていない薬（ゲパント、ラスミジタン）があるときの文が、カードに出る */
+  { const e36 = EX.find('awasete-nozoku'), an36 = e36 ? H.analyze(e36.build(TODAY).days, TODAY, {}) : null, c36 = an36 && cardOf(an36, 'moh_approach');
+    ok(!!c36 && Array.from(c36.facts).indexOf(X.mohMultiNote) >= 0, '見本「合わせた日数に入れない薬」で、書きそえる文が出る');
+    if (an36) eq(an36.moh.items.filter(it => !it.counted && it.days > 0).map(it => it.id).sort(), ['ditan', 'gepant'], '見本「合わせた日数に入れない薬」の、目安に入れない種類'); }
   /* 古い日から順に、同じ名前は1回だけ。種類の名前そのままの記録は、ならべない */
   if (TL >= 4) eq(factsOf(days([['イミグラン', TL - 3], ['マクサルト', 1], ['トリプタン', 1], ['イミグラン', 1]])), [item(T, TL), namesL(['イミグラン', 'マクサルト'])], '記録した名前の順番');
   if (TL >= 4) eq(factsOf(days([['マクサルト', TL - 2], ['イミグラン', 1], ['ｲﾐｸﾞﾗﾝ', 1]])), [item(T, TL), namesL(['ｲﾐｸﾞﾗﾝ', 'イミグラン', 'マクサルト'])], '書き方のちがう名前は、記録したとおりにならべる');
@@ -717,7 +734,9 @@ group('目安以上が続いているか（3つの期間の組み合わせ・薬
     eq(lv([['市販薬', 10]]), 'over', '複合鎮痛薬・市販薬は10日で「目安以上」');
     eq(lv([['ロキソニン', 14]]), 'approach', '痛み止めだけなら14日は「目安に近い」');
     eq(lv([['ロキソニン', 15]]), 'over', '痛み止めだけなら15日で「目安以上」');
-    eq(lv([['レイボー', 10]]), 'over', 'ラスミジタンは10日で「目安以上」');
+    eq(lv([['レイボー', 25]]), 'ok', 'ラスミジタンは日数の目安に数えない');
+    eq(lv([['トリプタン', 7], ['レイボー', 10]]), 'ok', 'ラスミジタンは、合わせた日数にも入れない');
+    eq(lv([['アクイプタ', 25]]), 'ok', 'アトゲパントは日数の目安に数えない');
     eq(lv([['ナルティーク', 25]]), 'ok', 'ゲパントは日数の目安に数えない');
     eq(lv([['イブとロキソニン', 8]]), 'approach', 'まとめて書いた2つの薬は、合わせた日数で8日から「目安に近い」');
     /* 表の行の印（期待を直接書く） */
