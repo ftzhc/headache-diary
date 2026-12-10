@@ -3,7 +3,6 @@
   "short_name": "頭痛ダイアリー＋",
   "description": "頭痛の記録表と、記録をもとにしたセルフケアのアドバイス。記録はこの端末の中だけに保存され、どこにも送信されません。",
   "lang": "ja",
-  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

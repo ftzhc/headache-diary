@@ -31,6 +31,7 @@ const CONFIG = {
   app: {
     title: "頭痛ダイアリー プラス",
     draftLabel: "下書き版",                    // タイトルの横に出す印（医師の確認が済んだら "" にすると消えます）
+    printTitle: "頭痛ダイアリー",              // 印刷する記録表の見出し（印刷物にはアドバイスが入らないので、もとの名前のままにしています）
     version: "2.0.0-draft",
     storageKey: "ftz-headache-diary-v1",      // 端末内の保存キー（変えると今までの記録が見えなくなります）
     exportTag: "ftz-headache-diary",           // 書き出しファイルの識別子（読み込み時の確認に使います）
@@ -126,12 +127,13 @@ const CONFIG = {
   text: {
     /* 共通 */
     privacyBadge: "記録はこのスマホの中だけに保存",
-    nav: { record: "記録", month: "カレンダー", advice: "アドバイス", doctor: "医師に|見せる", settings: "設定" },   // 「|」は、せまい画面で折り返してよい位置（画面には出ません）
+    nav: { record: "記録", month: "カレン|ダー", advice: "アド|バイス", doctor: "医師に|見せる", settings: "設定" },   // 「|」は、せまい画面で折り返してよい位置（画面には出ません）
     demoBanner: "見本データを表示しています。この画面での入力は保存されません。",
     demoExit: "見本を終了する",
     demoPick: "見本の種類",
     demoDefault: "標準の見本",
     demoNote: "この見本について",
+    demoUnknown: "指定された見本の例は見つかりませんでした。標準の見本を表示しています。",
     storageErrorBanner: "この端末・ブラウザでは記録を保存できない状態です（プライベートブラウズなど）。通常のブラウザで開き直してください。",
     saved: "保存しました",
     saveError: "保存できませんでした。端末の空き容量やブラウザの設定を確認してください。",
@@ -232,7 +234,7 @@ const CONFIG = {
     /* 設定とデータ */
     settingsTitle: "設定とデータ",
     storageTitle: "記録の保存について",
-    storageWhere: "保存先：このスマホ（この端末のブラウザの中）",
+    storageWhere: "保存先：このスマホ（この端末のブラウザの中）。同じブラウザで開いたときは、もとの「頭痛ダイアリー」と同じ記録です。",
     persistOk: "保存の保護：有効（ブラウザが自動で消しにくくなっています）",
     persistNo: "保存の保護：未確認（記録を続けると自動でブラウザに求めます）",
     recordedCount: "記録した日数：{n}日",
@@ -275,7 +277,7 @@ const CONFIG = {
     homeDesc: "ホーム画面から開くと、アプリのように使えて、記録が消えにくくなります。",
     homeLink: "追加のしかたを見る",
     dangerTitle: "すべての記録を消す",
-    dangerDesc: "この端末に保存されているすべての記録を消します。先に「書き出し」をしておくと安心です。",
+    dangerDesc: "この端末に保存されているすべての記録を消します。同じブラウザで使っている、もとの「頭痛ダイアリー」の記録も、いっしょに消えます。先に「書き出し」をしておくと安心です。",
     deleteAll: "すべての記録を消す",
     deleteAllTitle: "本当にすべての記録を消しますか？",
     deleteAllBody: "{n}日分の記録と、自分で追加した薬の名前をすべて消します。元に戻せません。",
@@ -297,7 +299,7 @@ const CONFIG = {
         "Safariでこのページを開きます。",
         "画面の下（または上）にある「共有」ボタン（四角から上向きの矢印が出ているマーク）を押します。",
         "メニューをスクロールして「ホーム画面に追加」を選びます。",
-        "右上の「追加」を押すと、ホーム画面に「頭痛ダイアリー」のアイコンができます。",
+        "右上の「追加」を押すと、ホーム画面に「頭痛ダイアリー＋」のアイコンができます。",
       ],
       androidTitle: "Android（Chrome）の場合",
       androidSteps: [
@@ -309,6 +311,7 @@ const CONFIG = {
       cautionTitle: "大切な注意",
       cautions: [
         "iPhoneでは、ホーム画面のアイコンから開いた記録と、Safariで開いた記録は別々に保存されます。追加したあとは、いつも同じアイコンから開いてください。",
+        "もとの「頭痛ダイアリー」をホーム画面のアイコンから使っていた方は、記録がこちらには出てきません。もとのアプリの「設定」→「ファイルに保存する」で書き出してから、こちらの「設定」→「読み込み」をすると、記録を移せます。",
         "すでにSafariで記録していた場合は、Safari側の「設定」→「ファイルに保存する」で書き出してから、ホーム画面のアイコンから開いて「読み込み」をすると、記録を移せます。",
         "ブラウザの「履歴とWebサイトデータを消去」などをすると、記録も消えます。月に1回ほど「書き出し」をしておくと安心です。",
         "プライベートブラウズ（シークレットモード）では、記録は保存されません。",
@@ -325,8 +328,8 @@ const CONFIG = {
     minRecordedDays: 10,     // 直近の期間で、記録がこの日数より少ないときは「記録が少ない」と表示
 
     /* 薬の種類分け：薬の名前に keywords の文字が入っていれば、その種類として数えます（いちばん長く一致したものを採用）。
-       limitDays＝1か月（30日）あたりの目安の日数。この日数「以上」で「目安以上」と表示します（画面では「月◯日未満」と案内）。0＝目安なし。
-       cautionDays＝この日数以上で「増えてきています」と早めに知らせます（0＝知らせない）。
+       limitDays＝1か月（30日）あたりの目安の日数。この日数「以上」で「目安以上」と表示します（画面では「注意の目安：月◯日以上」と案内）。0＝目安なし。
+       cautionDays＝この日数以上で「目安に近い」と早めに知らせます（0＝知らせない）。
        countTowardMoh＝「薬の使いすぎによる頭痛」の目安の計算に入れるか。
        acute＝頭痛が起きたときに飲む薬か（「頭痛薬を飲んだ日」の合計に入れるか）。
        tableNote＝日数の表で、その種類の行に添える説明（なくてもよい）。 */
@@ -338,6 +341,7 @@ const CONFIG = {
         tableNote: "トリプタンと同じ目安で数えています。",
         keywords: ["レイボー", "ラスミジタン"] },
       { id: "triptan", label: "トリプタン",     limitDays: 10, cautionDays: 8,  countTowardMoh: true,  acute: true,
+        tableNote: "片頭痛のときに使う薬です。",
         keywords: ["トリプタン", "イミグラン", "スマトリプタン", "ゾーミッグ", "ゾルミトリプタン", "レルパックス", "エレトリプタン", "マクサルト", "リザトリプタン", "アマージ", "ナラトリプタン"] },
       { id: "ergot",   label: "エルゴタミン",   limitDays: 10, cautionDays: 8,  countTowardMoh: true,  acute: true,
         keywords: ["エルゴタミン", "クリアミン"] },
@@ -345,13 +349,14 @@ const CONFIG = {
         keywords: ["トラムセット", "トアラセット", "トラマール", "トラマドール", "ワントラム", "ツートラム", "コデイン"] },
       { id: "combo",   label: "市販の頭痛薬・複合鎮痛薬", limitDays: 10, cautionDays: 8, countTowardMoh: true, acute: true,
         tableNote: "複合鎮痛薬は、痛み止めにカフェインなどを合わせた薬です。",
-        keywords: ["市販", "イブ", "バファリン", "ノーシン", "セデス", "ナロン", "エキセドリン", "サリドン", "ロキソニンSプレミアム", "プレミアム", "SG配合", "SG顆粒", "複合", "配合"] },
+        keywords: ["市販", "イブ", "EVE", "バファリン", "ノーシン", "セデス", "ナロン", "エキセドリン", "サリドン", "ロキソニンSプレミアム", "ロキソニンプレミアム", "SG配合", "SG顆粒", "複合", "配合"] },
       { id: "simple",  label: "痛み止め（アセトアミノフェン・NSAIDs）", limitDays: 15, cautionDays: 10, countTowardMoh: true, acute: true,
-        keywords: ["カロナール", "アセトアミノフェン", "タイレノール", "ロキソニン", "ロキソプロフェン", "イブプロフェン", "ブルフェン", "リングルアイビー", "ボルタレン", "ジクロフェナク", "ナイキサン", "ナプロキセン", "セレコックス", "セレコキシブ", "アスピリン", "ポンタール", "メフェナム酸", "インドメタシン", "インテバン"] },
+        tableNote: "アセトアミノフェン（商品名：カロナール）、ロキソプロフェン（商品名：ロキソニン）などです。",
+        keywords: ["カロナール", "CALONAL", "アセトアミノフェン", "タイレノール", "TYLENOL", "ロキソニン", "LOXONIN", "ロキソプロフェン", "イブプロフェン", "ブルフェン", "リングルアイビー", "ボルタレン", "ジクロフェナク", "ナイキサン", "ナプロキセン", "セレコックス", "セレコキシブ", "アスピリン", "ポンタール", "メフェナム酸", "インドメタシン", "インテバン"] },
       { id: "kampo",   label: "漢方薬",         limitDays: 0,  cautionDays: 0,  countTowardMoh: false, acute: false,
-        keywords: ["呉茱萸湯", "ごしゅゆとう", "五苓散", "ごれいさん", "葛根湯", "かっこんとう", "釣藤散", "ちょうとうさん", "川芎茶調散", "漢方"] },
+        keywords: ["呉茱萸湯", "ごしゅゆとう", "五苓散", "ごれいさん", "葛根湯", "かっこんとう", "釣藤散", "ちょうとうさん", "川芎茶調散", "漢方", "かんぽう"] },
       { id: "antiemetic", label: "吐き気止め",  limitDays: 0,  cautionDays: 0,  countTowardMoh: false, acute: false,
-        keywords: ["ナウゼリン", "ドンペリドン", "プリンペラン", "メトクロプラミド", "吐き気止め"] },
+        keywords: ["ナウゼリン", "ドンペリドン", "プリンペラン", "メトクロプラミド", "吐き気止め", "吐き気どめ", "吐気止め", "はきけ止め", "はきけどめ"] },
       /* 予防のために決まって飲む薬（記録しなくてよい薬）。記録されていても、頭痛薬の日数には数えません。
          アトゲパント（商品名：アクイプタ）は、毎日飲む予防の薬として、ここに入れています。 */
       { id: "prevent", label: "予防の薬",       limitDays: 0,  cautionDays: 0,  countTowardMoh: false, acute: false,
@@ -359,43 +364,63 @@ const CONFIG = {
         keywords: ["ミグシス", "テラナス", "ロメリジン", "デパケン", "セレニカ", "バルプロ酸", "インデラル", "プロプラノロール", "トリプタノール", "アミトリプチリン",
                    "エムガルティ", "ガルカネズマブ", "アジョビ", "フレマネズマブ", "アイモビーグ", "エレヌマブ", "アクイプタ", "アトゲパント", "予防"] },
     ],
-    /* 名前から種類がわからない薬（成分がわからない市販薬などを含む）は、少ないほうの目安（月10日未満）で数えます */
+    /* 名前から種類がわからない薬（成分がわからない市販薬などを含む）は、少ないほうの目安（月10日以上で注意）で数えます */
     unknownClass: { id: "other", label: "種類がわからない薬", limitDays: 10, cautionDays: 8, countTowardMoh: true, acute: true },
     medTableAlways: ["triptan", "combo", "simple"],   // 記録がなくても、日数の表にいつも出す種類
+    /* 1つの名前に2つ以上の薬を書いたとき（例：「ロキソニン、ナウゼリン」）に、区切りとみる文字（全角も同じに扱います）。
+       区切ったそれぞれを、別々の薬として種類分けします。 */
+    nameSeparators: ["、", ",", "/", "+", "&"],
+    /* 「と」「や」、空白、「・」でつないだ名前（例：「イブとロキソニン」「イブ ロキソニン」）は、
+       区切ったどれもが辞書にあるときだけ、別々の薬として数えます（「セデス・ハイ」「ごしゅゆとう」などを切らないため）。 */
+    nameJoinWords: ["と", "や", " ", "・"],
 
     /* 薬の使いすぎによる頭痛（薬剤の使用過多による頭痛）の目安 */
     moh: {
       multiLimitDays: 10,     // 2種類以上を使ったとき、合わせた日数の目安（この日数以上で「目安以上」）
-      multiCautionDays: 8,    // 合わせた日数がこの日数以上で「増えてきています」（0＝知らせない）
-      sustainedWindows: 3,    // 「目安以上」がこの数の期間（＝約3か月）続いたら「続いています」と表示
+      multiCautionDays: 8,    // 合わせた日数がこの日数以上で「目安に近い」と知らせます（0＝知らせない）
+      sustainedWindows: 3,    // 「目安以上」がこの数の期間（＝約3か月）続いたら「続いています」と表示（2以上の数にしてください）
       manyDays: 10,           // 目安に当たらなくても、頭痛薬を飲んだ日がこの日数以上なら「予防の治療を相談できます」と案内（0＝案内しない）
     },
-    /* 頭痛をがまんした日：薬の記録がなく、痛みが minPain（2＝中くらい）以上、または支障が minImpact（1＝少しあった）以上の頭痛の日。
-       minDays＝直近の期間でこの日数以上あれば表示。maxMedDays＝頭痛薬を飲んだ日がこの日数以上あるときは表示しない（予防の相談を優先）。 */
-    untreated: { minPain: 2, minImpact: 1, minDays: 2, maxMedDays: 8 },
+    /* つらい頭痛の日に薬の記録がない日：薬の記録がなく、支障が minImpact（1＝少しあった）以上、または痛みが minPain（3＝強い）以上の頭痛の日。
+       minDays＝直近の期間でこの日数以上あれば表示（0＝表示しない）。
+       maxSumDays＝「頭痛薬を飲んだ日＋この日」の合計がこの日数以上になるときは表示しない（すべての日に飲むと日数が多くなるので、予防の相談を優先）。
+       頭痛の日が月の半分以上あるとき、薬の日数に注意が出ているときも表示しません。
+       数字を変えたときは、cards.untreated の fact の文も合わせて直してください。 */
+    untreated: { minPain: 3, minImpact: 1, minDays: 2, maxSumDays: 8 },
+    /* 強い頭痛が続いた日：痛み「強い」の日が、minRunDays 日以上続けて記録されているときに「早めに受診」と表示（0＝表示しない）。
+       強い頭痛が72時間をこえて続いたかどうかは、4日目の記録ではじめてわかるので、初期値は4日にしています。 */
+    severe: { minRunDays: 4 },
+    /* 頭痛薬の記録はあるのに、痛みの強さが入っていない日が、直近の期間に minDays 日以上あれば、記録をすすめる（0＝表示しない） */
+    painMissing: { minDays: 1 },
     /* 薬の効き目：直近 lookbackDays 日の記録を、薬の名前ごとに数えます。効き目の記録が minRated 回以上ある薬について、
        「よく効いた」が okDen 回のうち okNum 回に満たないとき「十分に効いていない」と判定します（初期値は3回中2回）。 */
     effect: { lookbackDays: 90, minRated: 3, okNum: 2, okDen: 3 },
-    /* 飲むのが遅めだった日：痛みがあった時間帯の終わりから gapHours 時間以上あとに、その日はじめての薬を飲んだ日 */
-    late: { slotEnd: { am: "12:00", pm: "18:00" }, gapHours: 3, minDays: 2 },
+    /* 飲むのが遅めだった日：痛みが minPain（2＝中くらい）以上だった時間帯の終わりから gapHours 時間以上あとに、その日はじめての頭痛薬を飲んだ日。
+       時刻の記録がない頭痛薬がある日は数えません。minDays＝直近の期間でこの日数以上あれば表示（0＝表示しない）。
+       ※薬の時刻には、記録したときの時刻が自動で入ります。あとからまとめて記録する方では、実際とちがう表示になることがあります。 */
+    late: { slotEnd: { am: "12:00", pm: "18:00" }, gapHours: 3, minPain: 2, minDays: 2 },
     /* 頭痛の日数 */
     /* chronicDays：頭痛の日がこの日数以上で「早めに受診」。
        frequentDays：頭痛の日がこの日数以上で「予防の治療を相談」（0＝使わない）。impactDays：支障があった日がこの日数以上で「予防の治療を相談」。 */
     frequency: { chronicDays: 15, frequentDays: 10, impactDays: 3 },
-    /* 前の期間とのくらべ */
+    /* 前の期間とのくらべ：どちらの期間も minRecorded 日以上の記録があり、頭痛の日が up 日以上増えた（down 日以上減った）ときに表示。
+       記録した日数がちがうだけで表示されないよう、「頭痛の日÷記録した日」の割合も同じ向きに変わっているときだけ表示します。 */
     trend: { minRecorded: 20, up: 3, down: 3 },
     /* きっかけ：直近の期間で、頭痛のあった日に同じきっかけを minCount 日以上選んだとき、多い順に maxCards 件まで表示
        （回数の基準はガイドラインにはなく、このアプリでの決めごとです。制限が重なりすぎないよう、件数をしぼっています） */
     trigger: { minCount: 3, maxCards: 2 },
     /* 生理の前後：生理が始まる daysBefore 日前〜始まって daysAfterStart 日後までを「生理の前後」とみます。
        直近の最大3回のうち minHits 回以上で頭痛が重なり、かつ、偶然とは考えにくい偏り（確率 alpha 以下）のときだけ表示。
+       始まったばかりで「生理の前後」の日がまだ終わっていない回は、頭痛が重なったときだけ数えます。
        生理の始まりは、前の日にしるしがなく、前の始まりから minCycleDays 日以上あいた日とします（途中の出血を別の回に数えないため）。 */
     mens: { lookbackDays: 100, daysBefore: 2, daysAfterStart: 2, minCycleDays: 21, minCycles: 2, minHits: 2, alpha: 0.05 },
     /* 土日：土日の頭痛の割合が平日の ratio 倍以上で、かつ、偶然とは考えにくい偏り（確率 alpha 以下）のときだけ表示 */
     weekend: { lookbackDays: 60, minWeekendRecorded: 6, minWeekdayRecorded: 10, minWeekendHeadache: 3, ratio: 1.5, alpha: 0.05 },
     /* 朝（午前）から：直近 lookbackDays 日の「新しく始まった頭痛の日」（前の日の夜から続いている日は数えません）のうち、
-       午前から痛みがあった日が minDays 日以上あり、かつ ratio（7割）以上のときに表示 */
-    morning: { lookbackDays: 60, minDays: 5, ratio: 0.7 },
+       午前から痛みがあった日が minDays 日以上あり、ratio（7割）以上で、かつ、偶然とは考えにくい偏り（確率 alpha 以下）のときだけ表示。
+       偶然かどうかは、「頭痛が午前から始まる割合は、もともと baseRate（半分）くらい」とみて計算します
+       （寝ているあいだに始まった頭痛も、午前に入るためです）。この見方と数字は、ガイドラインにはなく、このアプリでの決めごとです。 */
+    morning: { lookbackDays: 60, minDays: 5, ratio: 0.7, baseRate: 0.5, alpha: 0.05 },
     /* 頭痛が起きたときの過ごし方（直近の期間で、当てはまる日が minDays 日以上あれば表示）。
        「休む」ほう：吐き気・光・音・前兆のどれかがある日、または、ズキズキして痛みが throbMinPain（2＝中くらい）以上の日。
        「ほぐす」ほう：締めつけられる・重い痛みで、上の症状がなく、痛みが tightMaxPain（2＝中くらい）以下の日。 */
@@ -403,15 +428,17 @@ const CONFIG = {
 
     /* ---- ここから文面 ---- */
     text: {
-      navLabel: "アドバイス",
-      title: "アドバイス",
       intro: "記録をもとに、ふだんの生活で工夫できることをまとめました。",
+      introEmpty: "記録がたまると、あなたの記録に合ったアドバイスが、ここに出ます。",   // まだ1日も記録がないときの一文
+      introNote: "記録を数えた結果と、一般的な情報です。診断や、治療の指示ではありません。",   // 画面のいちばん上にいつも出す一文（"" にすると出しません）
+      topNotice: "突然の激しい頭痛や、いつもとちがう頭痛のときは、すぐに医療機関を受診してください。",   // 画面の上のほうに、いつも赤い枠で出す注意（"" にすると出しません）
+      generalLead: "ここから下は、みなさんに共通の説明です。",   // 記録に合わせた部分と、共通の説明のあいだに出す一文（"" にすると出しません）
       summaryTitle: "直近{period}日のまとめ",
       sumRecorded: "記録した日",
       sumHeadache: "頭痛があった日",
       sumMed: "頭痛薬を飲んだ日",
       sumPrev: "前の{period}日：{n}日",
-      sumPrevNone: "前の{period}日：記録が少ないため表示しません",
+      sumPrevNone: "前の{period}日は、記録が少ないため、くらべる数字を出していません。",
       priorityTitle: "まず確認したいこと",
       priorityNone: "いまの記録の範囲では、とくに急いで確認したい点は見当たりません。",
       patternTitle: "あなたの記録から",
@@ -424,20 +451,22 @@ const CONFIG = {
       tipsLabel: "できること",
       levelTags: { alert: "医師に相談", caution: "注意", info: "ヒント", good: "よい点" },
       medTableTitle: "直近{period}日に頭痛薬を飲んだ日数（種類ごと）",
-      medTableLimit: "目安：月{limit}日未満",          // {limit}＝目安の日数、{max}＝その1日前（「月{max}日まで」と書きたいときに使えます）
+      medTableLimit: "注意の目安：月{limit}日以上",     // {limit}＝目安の日数、{max}＝その1日前
       medTableNoLimit: "日数の目安はありません。",
       medTableNames: "記録された名前：{names}",
       medTableNone: "直近{period}日に、頭痛薬の記録はありません。",
       medTableNote: "薬の名前から自動で種類を分けています。ちがっているときは、医師や薬剤師に確認してください。",
       medRowMulti: "複数の種類を合わせて",
-      medStateTags: { approach: "増えています", over: "目安以上", sustained: "目安以上が続く" },
-      mohItem: "{label}を飲んだ日：{days}日（目安は月{limit}日未満）",
-      mohMulti: "2種類以上の頭痛薬を合わせた日数：{days}日（目安は月{limit}日未満）",
+      medStateTags: { approach: "目安に近い", over: "目安以上", sustained: "目安以上が続く" },
+      mohItem: "{label}を飲んだ日：{days}日（注意の目安は月{limit}日以上）",
+      mohMulti: "2種類以上の頭痛薬を合わせた日数：{days}日（注意の目安は月{limit}日以上）",
+      mohMultiNote: "ゲパントなど、日数の目安がない薬の日は、合わせた日数に入れていません。",   // 目安の計算に入れない頭痛薬（ゲパントなど）の記録があるときに添える文
       mohSustained: "目安以上の状態が、約{months}か月続いています。",
       effItem: "{name}：効き目を記録した{rated}回のうち、「よく効いた」は{good}回",
       reviewToggleOn: "確認用：すべてのアドバイスを表示する",
       reviewToggleOff: "確認用の表示をやめる",
       reviewNote: "確認用の表示です。記録に関係なく、すべてのアドバイス文を表示しています（数字は例です）。",
+      errorNote: "いまは、記録に合わせたアドバイスを表示できません。記録はそのまま残っています。",   // 計算の途中で問題が起きたときに出す文
     },
 
     /* 「まず確認したいこと」「あなたの記録から」に出るカード。title＝見出し、fact＝記録の数字、tips＝できること */
@@ -448,6 +477,14 @@ const CONFIG = {
         tips: [
           "頭痛がない日も「今日は頭痛なし」を押しておくと、変化がわかりやすくなります。",
           "2週間ほど記録がたまると、あなたの記録に合ったアドバイスが増えます。",
+        ],
+      },
+      pain_missing: {
+        title: "薬の記録だけで、痛みの強さが入っていない日があります",
+        fact: "直近{period}日で{n}日ありました。",
+        tips: [
+          "痛みの強さが入っていない日は、頭痛の日に数えていません。",
+          "カレンダーからその日を開くと、あとから痛みの強さを記録できます。",
         ],
       },
       freq_chronic: {
@@ -464,9 +501,11 @@ const CONFIG = {
         title: "頭痛が月の半分以上あり、薬を飲む日が多い状態も続いています",
         fact: "直近{period}日で、頭痛があった日は{hd}日でした。",
         tips: [
-          "薬の使いすぎによる頭痛（薬剤の使用過多による頭痛）の可能性があります。",
+          "このような状態が続くと、薬の使いすぎによる頭痛が起こることがあるとされています。",
+          "正式には「薬剤の使用過多による頭痛」といいます。",
           "これは診断ではありません。早めに受診して、この記録を医師に見せてください。",
           "自己判断で急に薬をやめたり、痛みをがまんしたりしないでください。",
+          "薬の減らし方や予防の治療は、医師と相談して決めます。",
           "治療によって、頭痛の日が減ることがあります。",
         ],
       },
@@ -476,23 +515,32 @@ const CONFIG = {
           "薬を飲む日が多い状態が続くと、かえって頭痛が増えることがあります。",
           "早めに受診して、頭痛の回数を減らす治療（予防の治療）を相談してください。",
           "自己判断で急に薬をやめたり、痛みをがまんしたりしないでください。",
+          "薬の減らし方は、医師と相談して決めます。",
         ],
       },
       moh_over: {
         title: "頭痛薬を飲んだ日が、目安の日数以上になっています",
         tips: [
           "この状態が3か月をこえて続くと、薬の使いすぎによる頭痛が起こることがあります。",
-          "痛みをがまんして減らすのではなく、頭痛そのものを減らす方法があります。",
-          "次の受診のとき、この記録を見せて、予防の治療を相談してください。",
+          "頭痛そのものを減らす治療（予防の治療）があります。",
+          "次の受診のとき、この記録を見せて相談してください。",
+          "自己判断で急に薬をやめたり、痛みをがまんしたりしないでください。",
         ],
       },
       moh_approach: {
-        title: "頭痛薬を飲んだ日が、増えてきています",
+        title: "頭痛薬を飲んだ日が、目安の日数に近い状態です",
         tips: [
           "数えるのは「飲んだ回数」ではなく「飲んだ日数」です。",
-          "痛みをがまんする必要はありません。",
-          "飲む日が増えてきたときは、予防の治療で減らせることがあります。",
-          "受診のとき、この記録を見せてご相談ください。",
+          "飲む日が多いときは、予防の治療で頭痛を減らせることがあります。",
+          "無理にがまんして減らそうとせず、受診のとき、この記録を見せてご相談ください。",
+        ],
+      },
+      severe_long: {
+        title: "強い頭痛が、何日も続いた記録があります",
+        fact: "痛みが「強い」日が、{n}日続いていました。",
+        tips: [
+          "強い頭痛が3日（72時間）をこえて続くときは、早めに受診してください。",
+          "いつもの頭痛薬が効かないときや、いつもとちがう頭痛のときも、受診の目安です。",
         ],
       },
       freq_prevent: {
@@ -504,35 +552,44 @@ const CONFIG = {
           "予防の治療は、頭痛の回数や強さを減らすことを目指すものです。",
           "頭痛の日が多い、生活に支障がある、薬を飲む日が多い、というときに検討されます。",
           "次の受診のとき、この記録を見せて相談してみてください。",
+          "すでに予防の治療を受けている方は、この記録で効き目を医師と確認しましょう。",
         ],
       },
       untreated: {
-        title: "頭痛をがまんした日があるようです",
-        fact: "中くらい以上、または生活に支障のあった頭痛で、薬の記録がない日が{n}日ありました。",
+        title: "つらい頭痛の日に、薬の記録がない日がありました",
+        fact: "生活に支障があった、または痛みが強かった頭痛で、薬の記録がない日が{n}日ありました。",
         tips: [
-          "つらい頭痛の日は、がまんせずに頭痛薬を使うことがすすめられています。",
-          "痛みが軽いうちに早めに飲むと、効きやすいとされています。",
-          "薬が合わない、飲みたくない理由があるときは、医師に相談してください。",
+          "つらい頭痛の日は、がまんしすぎず、医師の指示どおりに頭痛薬を使うことがすすめられています。",
+          "ひどくなることが多い頭痛は、痛みが始まったら早めに飲むと、効きやすいとされています。",
+          "薬をひかえるよう言われている方、妊娠中・授乳中の方は、医師の指示を優先してください。",
+          "合う薬がない、薬を飲みたくない理由があるというときは、受診して相談してください。",
+          "飲んだ薬を書き忘れた日は、カレンダーからあとで記録できます。",
         ],
       },
-      /* 薬ごとの効き目（「記録から」には、薬の名前ごとの行が入ります）。tipNausea は、吐き気の記録があるときだけ2番目に入ります */
+      /* 薬ごとの効き目（「記録から」には、薬の名前ごとの行が入ります）。tipNausea は、吐き気の記録があるときだけ2番目に入ります。
+         tipOveruse は、薬の日数に注意が出ているときに、tips の1番目と入れ替わります */
       effect_poor: {
         title: "十分に効いていない頭痛薬があるようです",
         fact: "直近{days}日の、効き目の記録です。",
-        factLate: "痛みが出た時間帯から{hours}時間以上あとに薬を飲んだ日が、直近{period}日で{n}日ありました。",
-        tipNausea: "吐き気がある日は、吐き気止めを一緒に使えるか、医師に相談できます。",
+        factLate: "痛みが中くらい以上の時間帯から{hours}時間以上あとに薬を飲んだ日が、直近{period}日で{n}日ありました。",
+        tipNausea: "吐き気がある日は、吐き気止めや、飲み薬以外の薬について、医師に相談できます。",
+        tipOveruse: "薬を飲む日が多いことが、効きにくさに関係することもあります。",
         tips: [
-          "痛みが軽いうち、頭痛が始まって1時間くらいまでに飲めているか、確かめてみてください。",
+          "痛みが始まってから、軽いうちに早めに飲めているか、確かめてみてください。",
           "早めに飲んでも効きにくいときは、この記録を見せて、薬の見直しを相談してください。",
-          "自分の判断で、飲む量や回数を増やすのは避けてください。",
+          "ほかの薬が合うこともあります。飲み方のせいとは限りません。",
+          "自分の判断で、飲む量や回数を増やしたり減らしたりするのは、避けてください。",
+          "頭痛を減らす予防の治療も、相談できます。",
         ],
       },
       late_intake: {
-        title: "薬を飲むタイミングが、遅めの日があるようです",
-        fact: "痛みが出た時間帯から{hours}時間以上あとに薬を飲んだ日が、{n}日ありました。",
+        title: "薬を飲むのが、遅めになった日はありませんか",
+        fact: "記録では、痛みが中くらい以上の時間帯から{hours}時間以上あとに薬を飲んだ日が、{n}日ありました。",
         tips: [
-          "頭痛薬は、痛みが軽いうち、頭痛が始まって早いうちに飲むと、効きやすいとされています。",
+          "薬の時刻には、記録したときの時刻が入ります。飲んだ時刻とちがう日は、当てはまりません。",
+          "ひどくなることが多い頭痛は、痛みが始まったら早めに飲むと、効きやすいとされています。",
           "強くなるまでがまんしてから飲むと、効きにくくなることがあります。",
+          "医師から飲み方の指示があるときは、その指示に従ってください。",
         ],
       },
       trend_up: {
@@ -554,7 +611,7 @@ const CONFIG = {
         /* トリプタンの記録がある方にだけ足す文 */
         tipsTriptan: [
           "トリプタンは、前兆のあいだに飲むと、効きにくいことがあるとされています。",
-          "痛みが始まったら、軽いうちに早めに飲みましょう。",
+          "痛みが始まってから、軽いうちに早めに飲むと、効きやすいとされています。",
           "医師から飲み方の指示があるときは、その指示に従ってください。",
         ],
       },
@@ -562,6 +619,8 @@ const CONFIG = {
         title: "頭痛の日が、前の{period}日より減っています",
         fact: "前の{period}日は{prev}日、直近の{period}日は{n}日でした。",
         tips: ["今の生活や治療が合っているのかもしれません。このまま続けていきましょう。"],
+        /* 「注意」「医師に相談」のカードが一緒に出ているときは、tips の代わりにこちらを出します */
+        tipsCaution: ["頭痛の日が減っているのは、よい変化です。上の項目も、あわせてご確認ください。"],
       },
       effect_good: {
         title: "頭痛薬がよく効いているようです",
@@ -570,12 +629,12 @@ const CONFIG = {
       },
       no_headache: {
         title: "この{period}日、頭痛の記録はありませんでした",
-        fact: "記録した{n}日すべてで、頭痛は「なし」でした。",
+        fact: "痛みを記録した{n}日すべてで、頭痛は「なし」でした。",
         tips: ["よい状態が続いています。生活のリズムを保っていきましょう。"],
       },
       trigger: {
-        title: "「{name}」を選んだ日が{n}日ありました",
-        fact: "直近{period}日の記録での重なりです。頭痛の原因と決まったわけではありません。",
+        title: "頭痛のあった日に「{name}」を選んだ日が、{n}日ありました",
+        fact: "直近{period}日の記録です。頭痛の原因と決まったわけではありません。",
       },
       mens: {
         title: "生理の前後に、頭痛が出やすいようです",
@@ -604,6 +663,7 @@ const CONFIG = {
           "いびきを指摘されている方、日中に強い眠気がある方は、医師に伝えてください。",
           "起きる時刻と寝る時刻を、なるべく一定にしてみましょう。",
           "頭痛薬を飲んだ日数も、あわせて確認しましょう。",
+          "頭痛で目が覚める日が続くときは、受診して相談してください。",
           "頭痛がだんだん強くなる、吐いてしまうというときは、早めに受診してください。",
         ],
       },
@@ -657,20 +717,22 @@ const CONFIG = {
         "食事の指示を受けている方は、主治医の指示を優先してください。",
       ],
       crowd: [
-        "まぶしさ・音・においは、頭痛の前ぶれとして強く感じることもあります。",
-        "外出をやめる必要はありません。",
+        "まぶしさや音は、頭痛の前ぶれとして強く感じることもあります。",
+        "無理に外出をやめる必要はありません。",
         "つらくなる前に、静かな場所でひと休みしましょう。",
       ],
     },
 
     /* 頭痛薬の使い方の基本（いつも表示）。head＝小見出し、body＝説明 */
     medBasics: [
-      { head: "早めに飲む", body: "頭痛薬は、痛みが軽いうち、頭痛が始まって早いうちに飲むと、効きやすいとされています。強くなるまでがまんしてから飲むと、効きにくくなることがあります。" },
-      { head: "つらい日はがまんしない", body: "つらい頭痛の日は、がまんせずに頭痛薬を使い、しっかり抑えることが大切です。" },
+      { head: "飲むのは、痛みが始まってから", body: "頭痛薬は、痛みが始まったときに使う薬です。予防の薬とちがい、痛くなる前や、毎日決まった時間に飲む薬ではありません。" },
+      { head: "早めに飲む", body: "ひどくなることが多い頭痛は、痛みが始まったら、軽いうちに早めに飲むと、効きやすいとされています。強くなるまでがまんしてから飲むと、効きにくくなることがあります。" },
+      { head: "つらい日はがまんしない", body: "つらい頭痛の日は、がまんしすぎず、医師の指示どおりに頭痛薬を使い、しっかり抑えることが大切です。" },
       { head: "数えるのは「飲んだ日数」", body: "薬の使いすぎを数えるときは、飲んだ回数ではなく、飲んだ日数を数えます。同じ日に2回飲んでも、1日です。" },
       { head: "量と間隔", body: "1回の量、1日に飲める回数、飲む間隔は、処方のときの指示と薬の説明書に従ってください。" },
       { head: "効き目の目安", body: "「よく効いた」の目安は、飲んで2時間ほどで、痛みが消えるか、はっきり軽くなることです。" },
-      { head: "飲む日が増えてきたら", body: "飲む日が多い状態が3か月をこえて続くと、薬の使いすぎによる頭痛が起こることがあります。がまんして減らすのではなく、頭痛を減らす予防の治療を医師に相談してください。" },
+      { head: "飲む日が増えてきたら", body: "飲む日が多い状態が3か月をこえて続くと、薬の使いすぎによる頭痛が起こることがあります。目安の日数より少なくても、飲む日が増えてきたら、早めに医師に相談しましょう。自己判断でがまんしたり、急にやめたりしないでください。薬の使いすぎがあるときは、医師と相談しながら薬を減らし、予防の治療を組み合わせます。" },
+      { head: "妊娠中・授乳中の方", body: "妊娠中や授乳中の方、妊娠の可能性がある方は、使える薬がちがいます。飲む前に、医師や薬剤師に確認してください。" },
       { head: "ほかの痛みで飲む薬", body: "生理痛や腰痛などで痛み止めをよく飲む方は、そのことも医師に伝えてください。" },
       { head: "医師の指示があるとき", body: "医師から飲み方の指示があるときは、その指示を優先してください。" },
     ],
@@ -681,9 +743,10 @@ const CONFIG = {
       items: [
         "ゲパントという種類の薬があります。リメゲパント（商品名：ナルティーク）などです。",
         "ゲパントは、薬の使いすぎによる頭痛を起こしにくいと考えられています。",
-        "ただし、わかっているのは主に1年までの研究の結果です。飲む日が増えたときは、医師にご相談ください。",
-        "ラスミジタン（商品名：レイボー）は、起こしにくいかどうか、まだはっきりわかっていません。",
-        "そのため、このアプリではトリプタンと同じ目安（月10日未満）で数えています。",
+        "ただし、わかっているのは主に1年までの研究の結果です。飲む日が多い場合のことは、まだ十分にわかっていません。",
+        "何日飲んでもよいという意味ではありません。飲む日が増えたときは、医師にご相談ください。",
+        "ラスミジタン（商品名：レイボー）は、薬の使いすぎによる頭痛を起こしにくいかどうか、まだはっきりわかっていません。",
+        "このアプリでは、ラスミジタンを、トリプタンと同じ目安（月10日以上で注意）で数えています。",
         "どの薬が合うかは、人によってちがいます。受診のときに医師にご相談ください。",
       ],
     },
@@ -702,10 +765,11 @@ const CONFIG = {
 
     /* このアドバイスについて（いつも表示） */
     about: [
-      "このアドバイスは、あなたがこのスマホに記録した内容を、決まった基準にあてはめて表示しています。",
+      "このアドバイスは、あなたがこのスマホに記録した内容を、決まった基準で数えて表示しています。",
       "診断ではありません。治療については、医師と相談して決めてください。",
       "記録が少ないときや、書いていない薬があるときは、実際とちがう表示になることがあります。",
-      "基準は『頭痛の診療ガイドライン2021』などを参考にしています。",
+      "基準は『頭痛の診療ガイドライン2021』などを参考にしています。日数の基準には、このアプリで決めた目安もふくまれます。",
+      "記録も、アドバイスの計算も、このスマホの中だけで行っています。どこにも送っていません。",
     ],
   },
 
@@ -718,8 +782,9 @@ const CONFIG = {
   },
 };
 </script>
-<title>頭痛ダイアリー</title>
-<meta name="description" content="頭痛の記録表（頭痛ダイアリー）。記録はこの端末の中だけに保存され、どこにも送信されません。">
+<title>頭痛ダイアリー プラス（下書き版）</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="頭痛の記録表と、記録をもとにしたセルフケアのアドバイス（下書き版）。記録はこの端末の中だけに保存され、どこにも送信されません。">
 <meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -887,7 +952,11 @@ textarea{width:100%;min-height:84px;border:1.5px solid var(--field);border-radiu
 .adv.caution .adv-tag{background:var(--navy);color:#fff}
 .adv-fact{margin:6px 0;padding:8px 10px;background:var(--tint);border-radius:8px}
 .adv.good .adv-fact{background:#fff}
-.adv-fact b{color:var(--navy);margin-right:6px}
+.adv-fact b{display:block;color:var(--navy)}
+.adv-fact span{display:block}
+.adv-fact span+span{margin-top:.35em;padding-top:.35em;border-top:1px dashed var(--line)}
+.adv-do{margin:8px 0 0;font-weight:700;color:var(--navy)}
+.adv-lead{margin:18px 4px 0;color:var(--muted);font-weight:600}
 .adv ul,.tips{margin:6px 0 2px;padding-left:1.3em}
 .adv li,.tips li{margin:.4em 0}
 .adv-sub{margin:16px 0 4px}
@@ -895,9 +964,10 @@ textarea{width:100%;min-height:84px;border:1.5px solid var(--field);border-radiu
 .medrows li{padding:9px 0;border-bottom:1px solid var(--line)}
 .medrows li:last-child{border-bottom:0}
 .medrows .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700}
+.medrows .top>span:first-child{min-width:0}
 .medrows .top .d{color:var(--navy);white-space:nowrap}
 .medrows .sub2{color:var(--muted);font-size:.95rem}
-.medrows .st{display:inline-block;margin-left:6px;border-radius:999px;padding:0 8px;font-size:.85rem;font-weight:700;line-height:1.6;background:var(--navy);color:#fff;white-space:nowrap}
+.medrows .st{display:inline-block;margin-left:6px;border-radius:999px;padding:0 8px;font-size:.85rem;font-weight:700;line-height:1.6;background:var(--navy);color:#fff;white-space:normal}
 .basic-list{list-style:none;margin:0;padding:0}
 .basic-list li{padding:9px 0;border-bottom:1px solid var(--line)}
 .basic-list li:last-child{border-bottom:0}
@@ -907,6 +977,7 @@ textarea{width:100%;min-height:84px;border:1.5px solid var(--field);border-radiu
 select{min-height:44px;font-size:1rem;border:1.5px solid var(--field);border-radius:10px;padding:6px 10px;background:#fff;color:var(--text);max-width:100%}
 .nav button span{word-break:keep-all;overflow-wrap:normal;text-align:center}
 
+.demo-unknown{flex:1 1 100%;font-weight:600}
 /* 折りたたみ */
 .collapse-head{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:4px 0;min-height:44px;text-align:left}
 .collapse-head h2{margin:0}
@@ -997,7 +1068,7 @@ select{min-height:44px;font-size:1rem;border:1.5px solid var(--field);border-rad
 /* 下のナビ */
 .nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
 .nav .container{display:flex;padding:0}
-.nav button{flex:1;min-height:var(--nav-h);border:0;background:none;color:var(--muted);font-size:clamp(12px,3.4vw,15px);font-weight:600;border-top:3px solid transparent;padding:4px 0 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2}
+.nav button{flex:1;min-height:var(--nav-h);border:0;background:none;color:var(--muted);font-size:clamp(12px,3.4vw,15px);font-weight:600;border-top:3px solid transparent;padding:4px 3px 6px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2}
 .nav button[aria-current="page"]{color:var(--navy);border-top-color:var(--navy);background:var(--cl)}
 .nav svg{width:22px;height:22px;flex:none}
 
@@ -1096,7 +1167,7 @@ select{min-height:44px;font-size:1rem;border:1.5px solid var(--field);border-rad
 /* =====================================================================================
    アドバイスの計算（画面に依存しない部分）
    ・記録（days）と今日の日付から、数字のまとめと、表示するアドバイスの一覧を作ります。
-   ・判定の基準と文面は、すべて CONFIG.advice にあります。ここには基準の数字や文章を直接書きません。
+   ・表示の基準と文面は、すべて CONFIG.advice にあります。ここには基準の数字や文章を直接書きません。
    ・tests/ のテストは、このブロックだけを読み込んで実行します（画面は使いません）。
    ===================================================================================== */
 var HDAdvice = (function () {
@@ -1104,22 +1175,39 @@ var HDAdvice = (function () {
 var A = CONFIG.advice, O = CONFIG.options;
 var SLOT_IDS = O.timeSlots.map(function (s) { return s.id; });
 var TOP_PAIN = Math.max.apply(null, O.painLevels.map(function (l) { return l.value; }));
-var TOP_IMPACT = Math.max.apply(null, O.impactLevels.map(function (l) { return l.value; }));
 
 function pad2(n) { return (n < 10 ? '0' : '') + n; }
-function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
-function parseYmd(s) { var p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
-function addDays(s, n) { var d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); }
+/* 日付（'2026-12-03' の形）の計算。端末の時刻の設定や夏時間の影響を受けないよう、日付を通し番号（1970年1月1日からの日数）に直して計算する */
+function dayNumber(s) { var p = String(s).split('-'); return Math.round(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])) / 86400000); }
+/* 同じ日付の計算を何度もくり返すので、一度計算した結果を覚えておく（数が増えすぎたら、覚えた分を捨てて作りなおす） */
+var DAY_MEMO = Object.create(null), DAY_MEMO_SIZE = 0, DAY_MEMO_MAX = 4000;
+function addDays(s, n) {
+  var key = s + '|' + n, hit = DAY_MEMO[key];
+  if (hit) return hit;
+  var d = new Date((dayNumber(s) + n) * 86400000);
+  var out = d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+  if (DAY_MEMO_SIZE >= DAY_MEMO_MAX) { DAY_MEMO = Object.create(null); DAY_MEMO_SIZE = 0; }
+  DAY_MEMO[key] = out; DAY_MEMO_SIZE++;
+  return out;
+}
+function dayOfWeek(s) { return new Date(dayNumber(s) * 86400000).getUTCDay(); }   // 0＝日曜 … 6＝土曜
 function fmt(s, vars) { return String(s).replace(/\{(\w+)\}/g, function (_, k) { return vars && vars[k] != null ? vars[k] : ''; }); }
-function toMin(t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
+/* 時刻（時:分）を分に直す。00:00〜23:59 でないものは「時刻なし」として扱う */
+function toMin(t) {
+  var m = /^(\d{1,2}):(\d{2})$/.exec(t || '');
+  if (!m) return null;
+  var h = Number(m[1]), mi = Number(m[2]);
+  return h <= 23 && mi <= 59 ? h * 60 + mi : null;
+}
+/* 薬の名前など、記録の中の文字をそのまま目印にする表（「constructor」のような名前でもこわれないようにする） */
+function dict() { return Object.create(null); }
 
 /* ---------- 薬の種類分け ---------- */
-/* 名前のゆれを吸収する：全角・半角をそろえ、ひらがなはカタカナに、空白や「・」は取りのぞく */
+function nfkc(s) { var t = String(s == null ? '' : s); return t.normalize ? t.normalize('NFKC') : t; }
+/* 名前のゆれを吸収する：全角・半角をそろえ、ひらがなはカタカナに、ハイフンの類は「ー」に、空白や「・」は取りのぞく */
 function normalizeName(s) {
-  var t = String(s == null ? '' : s);
-  if (t.normalize) t = t.normalize('NFKC');
-  t = t.replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); });
-  return t.replace(/[\s　・･]/g, '').toLowerCase();
+  return nfkc(s).replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); })
+    .replace(/[-‐-―−─━]/g, 'ー').replace(/[\s　・･]/g, '').toLowerCase();
 }
 function allClasses() { return A.medClasses.concat([A.unknownClass]); }
 function classById(id) {
@@ -1127,17 +1215,106 @@ function classById(id) {
   for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
   return A.unknownClass;
 }
-/* 薬の名前に入っている keywords のうち、いちばん長く一致したものの種類にする（同じ長さなら先に書いた種類） */
-function classifyMed(name) {
-  var n = normalizeName(name), best = null, bestLen = 0;
-  A.medClasses.forEach(function (c) {
-    c.keywords.forEach(function (k) {
-      var kk = normalizeName(k);
-      if (kk && n.indexOf(kk) >= 0 && kk.length > bestLen) { best = c; bestLen = kk.length; }
+/* 種類分けの辞書を、そろえた形（normalizeName を通した形）で一度だけ用意する。並び順は、設定に書いた順のまま */
+var KEYWORDS = null;
+function keywordList() {
+  if (!KEYWORDS) {
+    KEYWORDS = [];
+    A.medClasses.forEach(function (c) {
+      c.keywords.forEach(function (k) { var kk = normalizeName(k); if (kk) KEYWORDS.push({ id: c.id, acute: !!c.acute, kk: kk }); });
     });
-  });
-  return best ? best.id : A.unknownClass.id;
+  }
+  return KEYWORDS;
 }
+/* そろえた名前 n に入っている keywords のうち、いちばん長く一致したもの（同じ長さなら先に書いた種類）。
+   acuteOnly＝頭痛のときに飲む種類だけを探す。skip＝すでに使った部分（そこに重なる一致は見ない） */
+function bestMatch(n, acuteOnly, skip) {
+  var best = null;
+  keywordList().forEach(function (w) {
+    if (acuteOnly && !w.acute) return;
+    for (var at = n.indexOf(w.kk); at >= 0; at = n.indexOf(w.kk, at + 1)) {
+      if (skip && at < skip.end && at + w.kk.length > skip.at) continue;
+      if (!best || w.kk.length > best.len) best = { id: w.id, at: at, end: at + w.kk.length, len: w.kk.length };
+      break;
+    }
+  });
+  return best;
+}
+/* 区切りのない1つの名前の種類（わからなければ空）。
+   吐き気止め・漢方薬・予防の薬と決まったときは、名前の残りに頭痛薬の名前がないかも見る
+   （「プリンペラン ロキソニン」のようにまとめて書いた名前で、頭痛薬を数えもらさないため）。 */
+function classesOfPart(part) {
+  var n = normalizeName(part), m = bestMatch(n, false, null);
+  if (!m) return [];
+  var out = [m.id];
+  if (!classById(m.id).acute) { var m2 = bestMatch(n, true, m); if (m2) out.push(m2.id); }
+  return out;
+}
+function splitAny(s, seps) {
+  var out = [s];
+  (seps || []).forEach(function (sep) {
+    var sp = nfkc(sep);
+    if (!sp) return;
+    var next = [];
+    out.forEach(function (x) { x.split(sp).forEach(function (y) { next.push(y); }); });
+    out = next;
+  });
+  return out;
+}
+/* 「と」「や」、空白、「・」でつないだ名前（設定の nameJoinWords）：区切ったすべてが辞書にあるときだけ、別々の薬として数える
+   （「ごしゅゆとう」「セデス・ハイ」などを切らないため）。
+   どこで区切っても辞書にない名前が残るときは、全体を1つの名前として見る。それでもわからなければ null */
+function splitJoined(part) {
+  var cuts = [], memo = dict();
+  (A.nameJoinWords || []).forEach(function (w) {
+    var ww = nfkc(w);
+    if (!ww) return;
+    for (var at = part.indexOf(ww); at >= 0; at = part.indexOf(ww, at + ww.length)) cuts.push([at, ww.length]);
+  });
+  cuts.sort(function (a, b) { return a[0] - b[0]; });
+  function go(from, ci) {
+    var key = from + ':' + ci;
+    if (key in memo) return memo[key];
+    var res = null;
+    for (var j = ci; j <= cuts.length && !res; j++) {
+      if (j < cuts.length && cuts[j][0] < from) continue;
+      var cls = classesOfPart(part.slice(from, j < cuts.length ? cuts[j][0] : part.length));
+      if (!cls.length) continue;
+      if (j === cuts.length) res = [cls];
+      else { var rest = go(cuts[j][0] + cuts[j][1], j + 1); if (rest) res = [cls].concat(rest); }
+    }
+    return (memo[key] = res);
+  }
+  return go(0, 0);
+}
+/* 名前に入っている薬の種類を、すべて返す（書かれた順）。
+   「ロキソニン、ナウゼリン」のように区切って書かれた名前は、それぞれを別々に種類分けする。
+   区切ったなかに辞書にない名前があり、ほかに頭痛薬が見つからないときは、「種類がわからない薬」も入れる（少なめに数えないため）。 */
+function classifyName(name) {
+  var out = [], unknownPart = false;
+  function push(id) { if (out.indexOf(id) < 0) out.push(id); }
+  splitAny(nfkc(name), A.nameSeparators).forEach(function (part) {
+    if (!normalizeName(part)) return;
+    var segs = splitJoined(part);
+    if (!segs) { unknownPart = true; return; }
+    segs.forEach(function (ids) { ids.forEach(push); });
+  });
+  var anyAcute = out.some(function (id) { return classById(id).acute; });
+  if (!out.length || (unknownPart && !anyAcute)) push(A.unknownClass.id);
+  return out;
+}
+/* 同じ名前は何度も出てくるので、一度調べた結果を覚えておく（覚える数には上限をつける） */
+var CLASS_MEMO = dict(), CLASS_MEMO_SIZE = 0, CLASS_MEMO_MAX = 500;
+function classifyAll(name) {
+  var key = String(name == null ? '' : name), hit = CLASS_MEMO[key];
+  if (hit) return hit.slice();
+  var out = classifyName(key);
+  if (CLASS_MEMO_SIZE < CLASS_MEMO_MAX) { CLASS_MEMO[key] = out.slice(); CLASS_MEMO_SIZE++; }
+  return out;
+}
+/* 名前の、いちばん前に書かれた薬の種類 */
+function classifyMed(name) { return classifyAll(name)[0]; }
+function isAcuteName(name) { return classifyAll(name).some(function (id) { return classById(id).acute; }); }
 
 /* ---------- 1日の見かた ---------- */
 function dayMax(day) {
@@ -1145,64 +1322,82 @@ function dayMax(day) {
   SLOT_IDS.forEach(function (s) { var v = day.pain ? day.pain[s] : null; if (v != null && (mx == null || v > mx)) mx = v; });
   return mx;
 }
-function firstPainSlot(day) {
-  for (var i = 0; i < SLOT_IDS.length; i++) { var v = day.pain ? day.pain[SLOT_IDS[i]] : null; if (v != null && v >= 1) return SLOT_IDS[i]; }
+/* 痛みが min 以上だった、その日はじめの時間帯 */
+function firstSlotWith(day, min) {
+  for (var i = 0; i < SLOT_IDS.length; i++) { var v = day.pain ? day.pain[SLOT_IDS[i]] : null; if (v != null && v >= min) return SLOT_IDS[i]; }
   return null;
 }
+function firstPainSlot(day) { return firstSlotWith(day, 1); }
 function has(arr, v) { return !!arr && arr.indexOf(v) >= 0; }
 
 /* ---------- 期間ごとの集計 ---------- */
 function windowMetrics(days, from, to) {
-  var m = { from: from, to: to, recorded: 0, headache: 0, severe: 0, impactAny: 0, impactMajor: 0, medDays: 0, doses: 0,
-    classDays: {}, classNames: {}, countedDays: 0, countedClasses: [], acuteDays: 0, untreated: 0,
-    lateDays: 0, triggers: {}, migLike: 0, tthLike: 0, aura: 0, nausea: 0 };
-  var gap = A.late.gapHours * 60;
+  var m = { from: from, to: to, recorded: 0, painEntered: 0, headache: 0, impactAny: 0,
+    classDays: dict(), classNames: dict(), countedDays: 0, countedClasses: [], acuteDays: 0, untreated: 0, medNoPain: 0,
+    lateDays: 0, triggers: dict(), migLike: 0, tthLike: 0, aura: 0, nausea: 0 };
+  var gap = A.late.gapHours * 60, lateMin = Math.max(1, A.late.minPain || 1), U = A.untreated;
   for (var key = from; key <= to; key = addDays(key, 1)) {
     var day = days[key];
     if (!day) continue;
     m.recorded++;
     var mx = dayMax(day), hd = mx != null && mx >= 1;
-    var meds = day.meds || [];
+    var meds = day.meds || [], sy = day.symptoms || [];
+    if (mx != null) m.painEntered++;
     if (hd) m.headache++;
-    if (mx === TOP_PAIN) m.severe++;
     if (day.impact != null && day.impact >= 1) m.impactAny++;
-    if (day.impact === TOP_IMPACT) m.impactMajor++;
+    if (has(sy, 'aura')) m.aura++;   // 前兆は、頭痛のない日の記録も数える
     if (meds.length) {
-      m.medDays++;
-      var seen = {}, counted = false, acute = false, firstMin = null;
+      var seen = dict(), counted = false, acute = false, untimed = false, firstMin = null;
       meds.forEach(function (md) {
-        m.doses++;
-        var cid = classifyMed(md.name);
-        if (!seen[cid]) { seen[cid] = true; m.classDays[cid] = (m.classDays[cid] || 0) + 1; }
-        var names = m.classNames[cid] || (m.classNames[cid] = []);
-        if (names.indexOf(md.name) < 0) names.push(md.name);
-        var cls = classById(cid);
-        if (cls.acute) acute = true;
-        if (cls.countTowardMoh) { counted = true; if (m.countedClasses.indexOf(cid) < 0) m.countedClasses.push(cid); }
-        var t = cls.acute ? toMin(md.time) : null;   // 飲んだ時刻は、頭痛のときに飲む薬だけを見る
-        if (t != null && (firstMin == null || t < firstMin)) firstMin = t;
+        var isAcute = false;
+        classifyAll(md.name).forEach(function (cid) {
+          if (!seen[cid]) { seen[cid] = true; m.classDays[cid] = (m.classDays[cid] || 0) + 1; }   // 同じ日に何回飲んでも1日
+          var names = m.classNames[cid] || (m.classNames[cid] = []);
+          if (names.indexOf(md.name) < 0) names.push(md.name);
+          var cls = classById(cid);
+          if (cls.acute) isAcute = true;
+          if (cls.countTowardMoh) { counted = true; if (m.countedClasses.indexOf(cid) < 0) m.countedClasses.push(cid); }
+        });
+        if (isAcute) {   // 飲んだ時刻は、頭痛のときに飲む薬だけを見る
+          acute = true;
+          var t = toMin(md.time);
+          if (t == null) untimed = true; else if (firstMin == null || t < firstMin) firstMin = t;
+        }
       });
       if (counted) m.countedDays++;
       if (acute) m.acuteDays++;
-      var slot = firstPainSlot(day), end = slot ? toMin(A.late.slotEnd[slot]) : null;
-      if (firstMin != null && end != null && firstMin >= end + gap) m.lateDays++;
-    } else if (hd && (mx >= A.untreated.minPain || (A.untreated.minImpact > 0 && day.impact != null && day.impact >= A.untreated.minImpact))) {
-      m.untreated++;   // 薬の記録がなく、痛みが中くらい以上、または生活に支障のあった頭痛の日
+      if (acute && mx == null) m.medNoPain++;   // 頭痛薬の記録はあるが、痛みの強さが入っていない日
+      /* 飲むのが遅めだった日：痛みが lateMin 以上だった時間帯の終わりから gap 分以上あとに、その日はじめての頭痛薬を飲んだ日。
+         時刻のない頭痛薬がある日は、どれが最初かわからないので数えない */
+      if (acute && !untimed && firstMin != null) {
+        var slot = firstSlotWith(day, lateMin), end = slot ? toMin(A.late.slotEnd[slot]) : null;
+        if (end != null && firstMin >= end + gap) m.lateDays++;
+      }
+    } else if (hd && ((U.minPain > 0 && mx >= U.minPain) || (U.minImpact > 0 && day.impact != null && day.impact >= U.minImpact))) {
+      m.untreated++;   // 薬の記録がなく、生活に支障があった、または痛みが強かった頭痛の日
     }
     if (hd) {
       (day.triggers || []).forEach(function (t) { m.triggers[t] = (m.triggers[t] || 0) + 1; });
       /* 頭痛のときの過ごし方の出し分け（病名は決めない）。
          休む対処：吐き気・光・音・前兆のどれかがある日、または、ズキズキして中くらい以上の日。
          ほぐす対処：締めつけられる・重い痛みで、上の症状がなく、強い痛みではない日。 */
-      var sy = day.symptoms || [];
       var migSign = has(sy, 'nausea') || has(sy, 'photo') || has(sy, 'phono') || has(sy, 'aura');
       if (migSign || (day.painType === 'throb' && mx >= A.attack.throbMinPain)) m.migLike++;
       else if (day.painType === 'tight' && mx <= A.attack.tightMaxPain) m.tthLike++;
-      if (has(sy, 'aura')) m.aura++;
       if (has(sy, 'nausea')) m.nausea++;
     }
   }
   return m;
+}
+/* 痛みが「強い」日が、続けて何日あったか（from〜to の日をふくむ連続のうち、いちばん長い日数。from より前から続いている分も数える） */
+function severeRun(days, from, to) {
+  var best = 0, run = 0;
+  function severe(k) { var d = days[k]; return !!d && dayMax(d) === TOP_PAIN; }
+  for (var b = addDays(from, -1); severe(b); b = addDays(b, -1)) run++;
+  for (var key = from; key <= to; key = addDays(key, 1)) {
+    if (severe(key)) { run++; if (run > best) best = run; } else run = 0;
+  }
+  return best;
 }
 
 /* ---------- 薬の使いすぎによる頭痛の目安 ---------- */
@@ -1245,7 +1440,13 @@ function mohStatus(W) {
     for (var i = 1; i < need; i++) if (!overIn(W[i])) all = false;
     if (all) {
       level = 'sustained';
-      items.forEach(function (it) { if (it.state === 'over') it.state = 'sustained'; });
+      /* 表の行のしるし：その種類だけで、どの期間も目安以上だったときに「続く」とします（薬が入れ替わったときは「目安以上」のまま）。
+         合わせた日数の行は、直近の期間が合わせた日数で目安以上のときに「続く」とします。 */
+      items.forEach(function (it) {
+        if (it.state !== 'over') return;
+        for (var j = 1; j < need; j++) if (stateOf(W[j].classDays[it.id] || 0, it.limit, 0) !== 'over') return;
+        it.state = 'sustained';
+      });
       if (multi.state === 'over') multi.state = 'sustained';
     }
   }
@@ -1256,13 +1457,13 @@ function mohStatus(W) {
 /* 直近 lookbackDays 日の効き目の記録を、薬の名前ごとに数える（名前のゆれはそろえる。頭痛のときに飲む薬＝acute の種類だけ）。
    記録が minRated 回以上ある薬について、「よく効いた」が okDen 回中 okNum 回に満たなければ poor（効きにくい） */
 function effectAnalysis(days, today) {
-  var c = A.effect, from = addDays(today, -(c.lookbackDays - 1)), map = {}, order = [];
+  var c = A.effect, from = addDays(today, -(c.lookbackDays - 1)), map = dict(), order = [];
   for (var key = from; key <= today; key = addDays(key, 1)) {
     var day = days[key];
     if (!day) continue;
     (day.meds || []).forEach(function (md) {
       if (md.effect !== 'good' && md.effect !== 'some' && md.effect !== 'none') return;
-      if (!classById(classifyMed(md.name)).acute) return;
+      if (!isAcuteName(md.name)) return;
       var k = normalizeName(md.name);
       if (!map[k]) { map[k] = { name: '', good: 0, some: 0, none: 0 }; order.push(k); }
       map[k].name = md.name || A.unknownClass.label;
@@ -1279,13 +1480,16 @@ function effectAnalysis(days, today) {
 }
 
 /* ---------- 偶然かどうかの目安 ---------- */
-/* 二項分布の上側の確率 P(X >= k)。n 回のうち k 回以上が、割合 p のところに偶然かたよる確率 */
+/* 二項分布の上側の確率 P(X >= k)。n 回のうち k 回以上が、割合 p のところに偶然かたよる確率（けた落ちしないよう、対数で足し合わせる） */
 function binomTail(k, n, p) {
   if (k <= 0) return 1;
   if (k > n || p <= 0) return 0;
   if (p >= 1) return 1;
-  var q = 1 - p, term = Math.pow(q, n), sum = 0;
-  for (var i = 0; i <= n; i++) { if (i >= k) sum += term; term = term * (n - i) / (i + 1) * p / q; }
+  var lp = Math.log(p), lq = Math.log(1 - p), logC = 0, sum = 0;
+  for (var i = 0; i <= n; i++) {
+    if (i >= k) sum += Math.exp(logC + i * lp + (n - i) * lq);
+    if (i < n) logC += Math.log((n - i) / (i + 1));
+  }
   return Math.min(1, sum);
 }
 
@@ -1298,28 +1502,32 @@ function mensStarts(days, today) {
   Object.keys(days).filter(function (k) { return k <= today && days[k] && days[k].menstruation === true; }).sort().forEach(function (k) {
     var prev = days[addDays(k, -1)];
     if (prev && prev.menstruation === true) return;
-    if (last != null && Math.round((parseYmd(k) - parseYmd(last)) / 86400000) < c.minCycleDays) return;
+    if (last != null && dayNumber(k) - dayNumber(last) < c.minCycleDays) return;
     starts.push(k); last = k;
   });
   return starts;
 }
 function mensAnalysis(days, today) {
   var c = A.mens, from = addDays(today, -(c.lookbackDays - 1));
-  var starts = mensStarts(days, today);
-  /* 期間の中で始まった生理だけを、新しい順に最大3回みる */
-  var recent = starts.filter(function (s) { return s >= from; }).slice(-3);
-  var cycles = 0, hits = 0, inWin = {};
-  recent.forEach(function (s) {
-    var recorded = false, hit = false;
-    for (var k = addDays(s, -c.daysBefore); k <= addDays(s, c.daysAfterStart) && k <= today; k = addDays(k, 1)) {
+  /* 期間の中で始まった生理について、「生理の前後」の日に記録があるか、頭痛が重なったかを見る */
+  var list = mensStarts(days, today).filter(function (s) { return s >= from; }).map(function (s) {
+    var end = addDays(s, c.daysAfterStart), r = { start: s, hit: false, done: end <= today, keys: [] };
+    for (var k = addDays(s, -c.daysBefore); k <= end && k <= today; k = addDays(k, 1)) {
       var d = days[k];
       if (!d) continue;
-      recorded = true;
-      inWin[k] = true;
+      r.keys.push(k);
       var mx = dayMax(d);
-      if (mx != null && mx >= 1) hit = true;
+      if (mx != null && mx >= 1) r.hit = true;
     }
-    if (recorded) { cycles++; if (hit) hits++; }
+    return r;
+  });
+  /* 新しい順に最大3回みる。「生理の前後」の日がまだ終わっていない回は、頭痛が重なったときだけ数える
+     （始まったばかりの回のせいで、重なりが少なく見えないようにするため） */
+  var recent = list.filter(function (r) { return r.done || r.hit; }).slice(-3);
+  var cycles = 0, hits = 0, inWin = dict();
+  recent.forEach(function (r) {
+    r.keys.forEach(function (k) { inWin[k] = true; });
+    cycles++; if (r.hit) hits++;   // 始まった日には必ず記録がある（しるしを付けた日）ので、どの回も数える
   });
   /* 期間全体で、頭痛の日がどれだけ「生理の前後」にかたよっているか */
   var allRec = 0, allHead = 0, inDays = 0, inHead = 0;
@@ -1331,7 +1539,7 @@ function mensAnalysis(days, today) {
     if (inWin[key2]) { inDays++; if (hd2) inHead++; }
   }
   var pv = allRec ? binomTail(inHead, allHead, inDays / allRec) : 1;
-  return { cycles: cycles, hits: hits, starts: recent, inDays: inDays, inHead: inHead, allRec: allRec, allHead: allHead, p: pv };
+  return { cycles: cycles, hits: hits, starts: recent.map(function (r) { return r.start; }), inDays: inDays, inHead: inHead, allRec: allRec, allHead: allHead, p: pv };
 }
 
 /* ---------- 土日と平日 ---------- */
@@ -1341,7 +1549,7 @@ function weekendAnalysis(days, today) {
   for (var key = from; key <= today; key = addDays(key, 1)) {
     var day = days[key];
     if (!day) continue;
-    var w = parseYmd(key).getDay(), mx = dayMax(day), hd = mx != null && mx >= 1;
+    var w = dayOfWeek(key), mx = dayMax(day), hd = mx != null && mx >= 1;
     if (w === 0 || w === 6) { r.wr++; if (hd) r.wh++; } else { r.dr++; if (hd) r.dh++; }
   }
   return r;
@@ -1376,14 +1584,29 @@ function makeCard(id, group, level, vars, opt) {
   return { id: id, group: group, level: level, title: fmt(t.title || '', v), facts: facts,
     tips: (opt.tips || t.tips || []).map(function (s) { return fmt(s, v); }) };
 }
-/* 薬の日数のカードの「記録から」の行（目安に近い・目安以上の種類を1行ずつ） */
+/* 薬の日数のカードの「記録から」の行（目安に近い・目安以上の種類を1行ずつ）。
+   記録した名前が種類の名前とちがうときは、次の行に、記録した名前も出す（「ラスミジタン」が自分の「レイボー」のことだとわかるように） */
 function mohFactLines(moh) {
   var T = A.text, lines = [];
   moh.items.forEach(function (it) {
-    if (RANK[it.state] >= RANK.approach) lines.push(fmt(T.mohItem, { label: it.label, days: it.days, limit: it.limit, max: it.limit - 1 }));
+    if (RANK[it.state] < RANK.approach) return;
+    lines.push(fmt(T.mohItem, { label: it.label, days: it.days, limit: it.limit, max: it.limit - 1 }));
+    var lab = normalizeName(it.label);
+    var names = it.names.filter(function (n) { var k = normalizeName(n); return k !== '' && k !== lab; });
+    if (names.length && T.medTableNames) lines.push(fmt(T.medTableNames, { names: names.join('、') }));
   });
-  if (RANK[moh.multi.state] >= RANK.approach) lines.push(fmt(T.mohMulti, { days: moh.multi.days, limit: moh.multi.limit, max: moh.multi.limit - 1 }));
+  if (RANK[moh.multi.state] >= RANK.approach) {
+    lines.push(fmt(T.mohMulti, { days: moh.multi.days, limit: moh.multi.limit, max: moh.multi.limit - 1 }));
+    /* 頭痛のときに飲む薬なのに、目安の計算に入れない種類（ゲパントなど）の記録があるときは、合わせた日数に入っていないことを書く */
+    if (T.mohMultiNote && moh.items.some(function (it) { return !it.counted && classById(it.id).acute; })) lines.push(T.mohMultiNote);
+  }
   return lines;
+}
+/* 「十分に効いていない薬」のカードの「できること」：
+   薬の日数に注意が出ているときは、1番目を「飲む日が多いこととの関係」の文に替える。吐き気の記録があるときは、2番目に吐き気止めの文を足す */
+function effectPoorTips(mohNotOk, nausea) {
+  var E = A.cards.effect_poor;
+  return (mohNotOk && E.tipOveruse ? [E.tipOveruse] : E.tips.slice(0, 1)).concat(nausea && E.tipNausea ? [E.tipNausea] : [], E.tips.slice(1));
 }
 
 function analyze(days, today, opts) {
@@ -1402,6 +1625,8 @@ function analyze(days, today, opts) {
 
   /* --- まず確認したいこと --- */
   if (W0.recorded < A.minRecordedDays) add('few_records', 'priority', 'info', { n: W0.recorded });
+  /* 頭痛薬の記録はあるが、痛みの強さが入っていない日（頭痛の日に数えられないので、記録をすすめる） */
+  if (A.painMissing.minDays > 0 && W0.medNoPain >= A.painMissing.minDays) add('pain_missing', 'priority', 'info', { n: W0.medNoPain });
   var chronic = W0.headache >= A.frequency.chronicDays;
   /* 「頭痛が月の半分以上」と「薬を飲む日が多い状態が続く」が重なったときは、1つのカードにまとめる */
   var criteria = chronic && moh.level === 'sustained';
@@ -1414,6 +1639,9 @@ function analyze(days, today, opts) {
     if (chronic) add('freq_chronic', 'priority', 'alert', { n: W0.headache });
     if (moh.level !== 'ok') add('moh_' + moh.level, 'priority', moh.level === 'sustained' ? 'alert' : 'caution', mohVars, { extraFacts: mohLines });
   }
+  /* 強い頭痛が何日も続いた記録 */
+  var run = severeRun(days, W0.from, W0.to);
+  if (A.severe.minRunDays > 0 && run >= A.severe.minRunDays) add('severe_long', 'priority', 'alert', { n: run });
   var mohHigh = RANK[moh.level] >= RANK.over;
   /* 予防の治療の相談：頭痛の日が多い、支障のあった日が多い、または、頭痛薬を飲んだ日が多い（薬の目安には当たっていない）とき */
   var F = A.cards.freq_prevent;
@@ -1427,33 +1655,42 @@ function analyze(days, today, opts) {
     if (byMeds) pf.push(fmt(F.factMeds, { period: P, n: W0.acuteDays }));
     add('freq_prevent', 'priority', 'info', {}, { extraFacts: pf });
   }
-  /* がまんした日：薬の日数が多いときは出さない（予防の相談を優先する） */
-  if (moh.level === 'ok' && W0.acuteDays < A.untreated.maxMedDays && W0.untreated >= A.untreated.minDays) add('untreated', 'priority', 'caution', { n: W0.untreated });
+  /* つらい頭痛の日に薬の記録がない：頭痛の日が月の半分以上あるとき、薬の日数に注意が出ているとき、
+     「薬を飲んだ日＋薬の記録がないつらい日」が maxSumDays 日以上になるときは出さない（予防の相談を優先する） */
+  var U = A.untreated;
+  if (U.minDays > 0 && moh.level === 'ok' && !chronic && W0.untreated >= U.minDays && W0.acuteDays + W0.untreated < U.maxSumDays) add('untreated', 'priority', 'caution', { n: W0.untreated });
   /* 薬ごとの効き目 */
   var eff = effectAnalysis(days, today);
   var effPoor = eff.filter(function (e) { return e.poor; }), effOk = eff.filter(function (e) { return e.enough && !e.poor; });
   function effLines(list) { return list.map(function (e) { return fmt(A.text.effItem, { name: e.name, rated: e.rated, good: e.good }); }); }
   var nausea90 = 0; W.forEach(function (w) { nausea90 += w.nausea; });
-  var lateShown = W0.lateDays >= A.late.minDays;
+  var lateShown = A.late.minDays > 0 && W0.lateDays >= A.late.minDays;
   if (effPoor.length) {
-    var E = A.cards.effect_poor;
     add('effect_poor', 'priority', 'caution', { days: A.effect.lookbackDays },
-      { extraFacts: effLines(effPoor).concat(lateShown ? [fmt(E.factLate, { hours: A.late.gapHours, n: W0.lateDays, period: P })] : []),
-        tips: E.tips.slice(0, 1).concat(nausea90 >= 1 ? [E.tipNausea] : [], E.tips.slice(1)) });
+      { extraFacts: effLines(effPoor).concat(lateShown ? [fmt(A.cards.effect_poor.factLate, { hours: A.late.gapHours, n: W0.lateDays, period: P })] : []),
+        tips: effectPoorTips(moh.level !== 'ok', nausea90 >= 1) });
   } else if (lateShown) {
     add('late_intake', 'priority', 'info', { hours: A.late.gapHours, n: W0.lateDays });
   }
+  /* 前の期間とのくらべ：日数の差に加えて、「頭痛の日÷記録した日」の割合も同じ向きに変わっているときだけ知らせる
+     （記録した日数がちがうだけで「増えた」「減った」と出ないようにするため） */
   var canCompare = W0.recorded >= A.trend.minRecorded && W1.recorded >= A.trend.minRecorded;
-  if (canCompare && W0.headache - W1.headache >= A.trend.up) add('trend_up', 'priority', 'caution', { n: W0.headache, prev: W1.headache });
+  var rate = W0.headache * W1.recorded - W1.headache * W0.recorded;
+  if (canCompare && W0.headache - W1.headache >= A.trend.up && rate > 0) add('trend_up', 'priority', 'caution', { n: W0.headache, prev: W1.headache });
   if (W0.aura >= 1) {
     var triptanUsed = W.some(function (w) { return (w.classDays.triptan || 0) > 0; });
     add('aura_note', 'priority', 'info', { n: W0.aura }, { tips: A.cards.aura_note.tips.concat(triptanUsed ? A.cards.aura_note.tipsTriptan : []) });
   }
 
   /* --- よい点 --- */
-  if (canCompare && W1.headache - W0.headache >= A.trend.down) add('trend_down', 'good', 'good', { n: W0.headache, prev: W1.headache });
+  if (canCompare && W1.headache - W0.headache >= A.trend.down && rate < 0) {
+    /* 「注意」「医師に相談」のカードが出ているときは、「このまま続けましょう」とは書かない */
+    var TD = A.cards.trend_down, mixed = cards.some(function (c) { return c.level === 'alert' || c.level === 'caution'; });
+    add('trend_down', 'good', 'good', { n: W0.headache, prev: W1.headache }, { tips: mixed && TD.tipsCaution ? TD.tipsCaution : TD.tips });
+  }
   if (!effPoor.length && effOk.length) add('effect_good', 'good', 'good', { days: A.effect.lookbackDays }, { extraFacts: effLines(effOk) });
-  if (W0.recorded >= A.minRecordedDays && W0.headache === 0) add('no_headache', 'good', 'good', { n: W0.recorded });
+  /* 頭痛なし：痛みを記録した日が十分にあり、頭痛・頭痛薬・支障・前兆の記録がどれもないとき */
+  if (W0.painEntered >= A.minRecordedDays && W0.headache === 0 && W0.acuteDays === 0 && W0.impactAny === 0 && W0.aura === 0) add('no_headache', 'good', 'good', { n: W0.painEntered });
 
   /* --- あなたの記録から --- */
   var trig = O.triggers.map(function (t, idx) { return { id: t.id, label: t.label, n: W0.triggers[t.id] || 0, idx: idx }; })
@@ -1472,60 +1709,77 @@ function analyze(days, today, opts) {
   if (wk.wr >= A.weekend.minWeekendRecorded && wk.dr >= A.weekend.minWeekdayRecorded && wk.wh >= A.weekend.minWeekendHeadache
       && (wk.wh / wk.wr) >= A.weekend.ratio * (wk.dh / wk.dr) && wk.p <= A.weekend.alpha) add('weekend', 'pattern', 'info', wk);
   var mo = morningAnalysis(days, today);
-  if (mo.am >= A.morning.minDays && mo.onset > 0 && mo.am / mo.onset >= A.morning.ratio) add('morning', 'pattern', 'info', { n: mo.am, hd: mo.onset, days: mo.days });
+  mo.p = binomTail(mo.am, mo.onset, A.morning.baseRate);   // 午前から始まる割合がもともと baseRate のとき、偶然にこれだけ午前に偏る確率
+  if (mo.am >= A.morning.minDays && mo.onset > 0 && mo.am / mo.onset >= A.morning.ratio && mo.p <= A.morning.alpha) add('morning', 'pattern', 'info', { n: mo.am, hd: mo.onset, days: mo.days });
   if (W0.migLike >= A.attack.minDays) add('attack_migraine_like', 'pattern', 'info', { n: W0.migLike });
   if (W0.tthLike >= A.attack.minDays) add('attack_tension_like', 'pattern', 'info', { n: W0.tthLike });
 
   return {
-    today: today, period: P, windows: W, moh: moh, effect: eff, mens: mens, weekend: wk, morning: mo, cards: cards,
+    today: today, period: P, windows: W, moh: moh, effect: eff, mens: mens, weekend: wk, morning: mo, severeRun: run, cards: cards,
     /* medDays＝頭痛のときに飲む薬（acute の種類）を飲んだ日数。漢方薬・吐き気止めだけの日は入れない */
     summary: { from: W0.from, to: W0.to, recorded: W0.recorded, headache: W0.headache, medDays: W0.acuteDays,
       prev: W1.recorded >= A.trend.minRecorded ? { recorded: W1.recorded, headache: W1.headache, medDays: W1.acuteDays } : null },
   };
 }
 
-/* 確認用：記録に関係なく、すべてのカードを例の数字で作る */
+/* 確認用：記録に関係なく、すべてのカードを例の数字で作る（例の数字は、設定の基準から作る） */
 function allCards() {
-  var P = A.periodDays, cards = [];
-  var ex = { period: P, n: 6, prev: 3, hours: A.late.gapHours, cycles: 3, hits: 2, days: A.weekend.lookbackDays, wr: 16, wh: 7, dr: 40, dh: 6, hd: 9,
-    months: Math.round(A.moh.sustainedWindows * P / 30) };
-  var exLine = fmt(A.text.mohItem, { label: classById('triptan').label, days: classById('triptan').limitDays + 1, limit: classById('triptan').limitDays, max: classById('triptan').limitDays - 1 });
-  var exLineNear = fmt(A.text.mohItem, { label: classById('triptan').label, days: classById('triptan').cautionDays, limit: classById('triptan').limitDays, max: classById('triptan').limitDays - 1 });
-  var exSus = fmt(A.text.mohSustained, ex);
-  var order = [['few_records', 'priority', 'info'], ['moh_criteria', 'priority', 'alert'], ['freq_chronic', 'priority', 'alert'], ['moh_sustained', 'priority', 'alert'], ['moh_over', 'priority', 'caution'],
-    ['moh_approach', 'priority', 'caution'], ['freq_prevent', 'priority', 'info'], ['untreated', 'priority', 'caution'], ['effect_poor', 'priority', 'caution'],
-    ['late_intake', 'priority', 'info'], ['trend_up', 'priority', 'caution'], ['aura_note', 'priority', 'info'],
-    ['trend_down', 'good', 'good'], ['effect_good', 'good', 'good'], ['no_headache', 'good', 'good']];
-  order.forEach(function (o) {
-    var EP = A.cards.effect_poor, FP = A.cards.freq_prevent;
-    var opt = o[0] === 'effect_poor' ? { extraFacts: [fmt(A.text.effItem, { name: classById('simple').keywords[0], rated: 4, good: 1 }), fmt(EP.factLate, ex)], tips: EP.tips.slice(0, 1).concat([EP.tipNausea], EP.tips.slice(1)) }
-      : o[0] === 'effect_good' ? { extraFacts: [fmt(A.text.effItem, { name: classById('triptan').keywords[0], rated: 5, good: 4 })] }
-      : o[0] === 'freq_prevent' ? { extraFacts: [fmt(FP.factHeadache, { period: P, n: A.frequency.frequentDays + 1 }), fmt(FP.factImpact, ex), fmt(FP.factMeds, { period: P, n: A.moh.manyDays + 2 })] }
-      : (o[0] === 'moh_criteria' || o[0] === 'moh_sustained') ? { extraFacts: [exLine, exSus] }
-      : o[0] === 'moh_over' ? { extraFacts: [exLine] } : o[0] === 'moh_approach' ? { extraFacts: [exLineNear] } : {};
-    var v = {}; for (var k in ex) v[k] = ex[k];
-    if (o[0] === 'moh_criteria' || o[0] === 'freq_chronic') { v.hd = A.frequency.chronicDays + 1; v.n = A.frequency.chronicDays + 1; }
-    if (o[0] === 'effect_poor' || o[0] === 'effect_good') v.days = A.effect.lookbackDays;
-    if (o[0] === 'aura_note') opt = { tips: A.cards.aura_note.tips.concat(A.cards.aura_note.tipsTriptan) };
-    cards.push(makeCard(o[0], o[1], o[2], v, opt));
+  var P = A.periodDays, T = A.text, E = A.effect, cards = [];
+  var tri = classById('triptan'), sim = classById('simple');
+  var months = Math.round(A.moh.sustainedWindows * P / 30);
+  function mohLine(days) { return fmt(T.mohItem, { label: tri.label, days: days, limit: tri.limitDays, max: tri.limitDays - 1 }); }
+  var exOver = mohLine(tri.limitDays + 1), exNear = mohLine(tri.cautionDays || tri.limitDays - 1), exSus = fmt(T.mohSustained, { months: months });
+  var EP = A.cards.effect_poor, FP = A.cards.freq_prevent, AU = A.cards.aura_note;
+  var ratedPoor = E.minRated + 1, goodPoor = Math.max(0, Math.ceil(ratedPoor * E.okNum / E.okDen) - 1);
+  var lateN = Math.max(1, A.late.minDays) + 1;
+  var wkR = Math.round(A.weekend.lookbackDays * 2 / 7), wdR = A.weekend.lookbackDays - wkR;
+  /* 午前から始まる頭痛の例：「{hd}日のうち{n}日」。カードが出る決まりに合う、いちばん小さい組み合わせを探す（見つからなければ、すべて午前の例） */
+  var moN = Math.max(1, A.morning.minDays), moHd = moN;
+  for (var mh = moN + 1; mh <= A.morning.lookbackDays; mh++) {
+    if ((mh - 1) / mh >= A.morning.ratio && binomTail(mh - 1, mh, A.morning.baseRate) <= A.morning.alpha) { moHd = mh; moN = mh - 1; break; }
+  }
+  var list = [
+    ['few_records', 'priority', 'info', { n: Math.max(1, A.minRecordedDays - 4) }],
+    ['pain_missing', 'priority', 'info', { n: Math.max(1, A.painMissing.minDays) + 1 }],
+    ['moh_criteria', 'priority', 'alert', { hd: A.frequency.chronicDays + 1, months: months }, { extraFacts: [exOver, exSus] }],
+    ['freq_chronic', 'priority', 'alert', { n: A.frequency.chronicDays + 1 }],
+    ['moh_sustained', 'priority', 'alert', { months: months }, { extraFacts: [exOver, exSus] }],
+    ['moh_over', 'priority', 'caution', {}, { extraFacts: [exOver] }],
+    ['moh_approach', 'priority', 'caution', {}, { extraFacts: [exNear] }],
+    ['severe_long', 'priority', 'alert', { n: Math.max(1, A.severe.minRunDays) }],
+    ['freq_prevent', 'priority', 'info', {}, { extraFacts: [fmt(FP.factHeadache, { period: P, n: A.frequency.frequentDays + 1 }), fmt(FP.factImpact, { period: P, n: A.frequency.impactDays + 1 }), fmt(FP.factMeds, { period: P, n: A.moh.manyDays + 2 })] }],
+    ['untreated', 'priority', 'caution', { n: Math.max(1, A.untreated.minDays) + 1 }],
+    ['effect_poor', 'priority', 'caution', { days: E.lookbackDays },
+      { extraFacts: [fmt(T.effItem, { name: sim.keywords[0], rated: ratedPoor, good: goodPoor }), fmt(EP.factLate, { hours: A.late.gapHours, n: lateN, period: P })], tips: effectPoorTips(false, true) }],
+    ['late_intake', 'priority', 'info', { hours: A.late.gapHours, n: lateN }],
+    ['trend_up', 'priority', 'caution', { prev: 3, n: 3 + A.trend.up }],
+    ['aura_note', 'priority', 'info', { n: 2 }, { tips: AU.tips.concat(AU.tipsTriptan) }],
+    ['trend_down', 'good', 'good', { prev: 3 + A.trend.down, n: 3 }],
+    ['effect_good', 'good', 'good', { days: E.lookbackDays }, { extraFacts: [fmt(T.effItem, { name: tri.keywords[0], rated: E.minRated + 2, good: E.minRated + 1 })] }],
+    ['no_headache', 'good', 'good', { n: Math.max(A.minRecordedDays, P - 2) }]
+  ];
+  list.forEach(function (o) {
+    var v = { period: P }; for (var k in o[3]) v[k] = o[3][k];
+    cards.push(makeCard(o[0], o[1], o[2], v, o[4]));
   });
   O.triggers.forEach(function (t) {
     if (!A.triggerTips[t.id]) return;
-    var v = {}; for (var k in ex) v[k] = ex[k]; v.name = t.label; v.n = A.trigger.minCount;
-    cards.push(makeCard('trigger_' + t.id, 'pattern', 'info', v, { textId: 'trigger', tips: A.triggerTips[t.id] }));
+    cards.push(makeCard('trigger_' + t.id, 'pattern', 'info', { period: P, name: t.label, n: A.trigger.minCount }, { textId: 'trigger', tips: A.triggerTips[t.id] }));
   });
-  ['mens', 'weekend', 'morning', 'attack_migraine_like', 'attack_tension_like'].forEach(function (id) {
-    var v = {}; for (var k in ex) v[k] = ex[k];
-    if (id === 'morning') { v.days = A.morning.lookbackDays; v.hd = 9; v.n = 7; }
-    if (id === 'mens') { v.before = A.mens.daysBefore; v.until = A.mens.daysAfterStart + 1; }
-    cards.push(makeCard(id, 'pattern', 'info', v));
+  [['mens', { cycles: 3, hits: Math.max(2, A.mens.minHits), before: A.mens.daysBefore, until: A.mens.daysAfterStart + 1 }],
+   ['weekend', { days: A.weekend.lookbackDays, wr: wkR, wh: Math.max(A.weekend.minWeekendHeadache, Math.round(wkR * 0.4)), dr: wdR, dh: Math.round(wdR * 0.15) }],
+   ['morning', { days: A.morning.lookbackDays, hd: moHd, n: moN }],
+   ['attack_migraine_like', { n: A.attack.minDays + 1 }], ['attack_tension_like', { n: A.attack.minDays + 1 }]
+  ].forEach(function (o) {
+    var v = { period: P }; for (var k in o[1]) v[k] = o[1][k];
+    cards.push(makeCard(o[0], 'pattern', 'info', v));
   });
   return cards;
 }
 
-return { analyze: analyze, allCards: allCards, classifyMed: classifyMed, classById: classById, normalizeName: normalizeName,
+return { analyze: analyze, allCards: allCards, classifyMed: classifyMed, classifyAll: classifyAll, classById: classById, normalizeName: normalizeName,
   windowMetrics: windowMetrics, mohStatus: mohStatus, effectAnalysis: effectAnalysis, mensStarts: mensStarts, mensAnalysis: mensAnalysis, weekendAnalysis: weekendAnalysis, morningAnalysis: morningAnalysis,
-  binomTail: binomTail, addDays: addDays, fmt: fmt };
+  severeRun: severeRun, binomTail: binomTail, addDays: addDays, dayOfWeek: dayOfWeek, fmt: fmt };
 })();
 </script>
 <script id="advice-examples">
@@ -1539,7 +1793,7 @@ var HDExamples = (function () {
 'use strict';
 var ad = HDAdvice.addDays;
 /* 記録を組み立てる道具。off＝何日前か（0＝今日）。
-   p＝[午前, 午後, 夜] の痛み（0なし 1軽い 2中くらい 3強い）、i＝支障（省略すると、痛みが中くらい以上なら1）、
+   p＝[午前, 午後, 夜] の痛み（0なし 1軽い 2中くらい 3強い。null は「入力なし」）、i＝支障（省略すると、痛みが中くらい以上なら1。null は「入力なし」）、
    m＝[[薬の名前, 時刻, 効き目(good/some/none)], …]、mens＝生理、type＝痛み方、sym＝症状、trig＝きっかけ */
 function B(today) {
   var days = {};
@@ -1550,7 +1804,7 @@ function B(today) {
       var p = o.p || [0, 0, 0];
       days[ad(today, -off)] = {
         pain: { am: p[0], pm: p[1], night: p[2] },
-        impact: o.i == null ? (Math.max(p[0], p[1], p[2]) >= 2 ? 1 : 0) : o.i,
+        impact: o.i === undefined ? (Math.max(p[0], p[1], p[2]) >= 2 ? 1 : 0) : o.i,
         meds: (o.m || []).map(function (x) { return { name: x[0], time: x[1] || '', effect: x[2] || null }; }),
         menstruation: !!o.mens, painType: o.type || null, symptoms: o.sym || [], triggers: o.trig || [], memo: o.memo || ''
       };
@@ -1558,7 +1812,7 @@ function B(today) {
     },
     /* まだ記録がない日を「頭痛なし」で埋める */
     fill: function (fromOff, toOff) { for (var k = fromOff; k <= toOff; k++) if (!days[ad(today, -k)]) b.set(k, {}); return b; },
-    dow: function (off) { var p = ad(today, -off).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]).getDay(); },
+    dow: function (off) { return HDAdvice.dayOfWeek(ad(today, -off)); },
     /* fromOff〜toOff のうち、平日（または土日）にあたる日を、新しい順に n 個えらぶ */
     pick: function (fromOff, toOff, weekend, n) {
       var out = [];
@@ -1594,7 +1848,7 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'triptan-10', title: '例4：トリプタンを飲んだ日が月10日', note: 'トリプタンの目安（月10日未満）に達したので、注意を出します。前の30日より頭痛も増えています。',
+  { id: 'triptan-10', title: '例4：トリプタンを飲んだ日が月10日', note: 'トリプタンを飲んだ日が、注意の目安（月10日以上）になったので、注意を出します。前の30日より頭痛も増えています。',
     expect: ['moh_over', 'trend_up', 'effect_good'],
     build: function (t) {
       var b = B(t);
@@ -1604,7 +1858,7 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'moh-tsuzuku', title: '例5：頭痛が月16日、トリプタン12日の状態が約3か月', note: '頭痛が月の半分以上あり、薬の日数が目安以上の状態も約3か月続いています。薬の使いすぎによる頭痛の可能性を伝え、早めの受診をすすめます。',
+  { id: 'moh-tsuzuku', title: '例5：頭痛が月16日、トリプタン12日の状態が約3か月', note: '頭痛が月の半分以上あり、薬の日数が目安以上の状態も約3か月続いています。薬の使いすぎによる頭痛についての一般的な説明をそえて、早めの受診をすすめます。',
     expect: ['moh_criteria'],
     build: function (t) {
       var b = B(t);
@@ -1615,7 +1869,7 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'shihan-8', title: '例6：市販薬を飲んだ日が月8日', note: '市販薬・複合鎮痛薬の目安（月10日未満）に近づいているので、早めに気づけるよう知らせます。',
+  { id: 'shihan-8', title: '例6：市販薬を飲んだ日が月8日', note: '市販薬・複合鎮痛薬を飲んだ日が、注意の目安（月10日以上）に近づいているので、早めに気づけるよう知らせます。',
     expect: ['moh_approach'],
     build: function (t) {
       var b = B(t);
@@ -1624,7 +1878,7 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'nsaids-12', title: '例7：ロキソニンを飲んだ日が月12日', note: 'アセトアミノフェン・NSAIDsだけのときの目安は月15日未満ですが、月10日以上で「増えてきています」と早めに知らせます。',
+  { id: 'nsaids-12', title: '例7：ロキソニンを飲んだ日が月12日', note: 'アセトアミノフェン・NSAIDsだけのときの注意の目安は月15日以上ですが、月10日以上で「目安に近い」と早めに知らせます。',
     expect: ['moh_approach', 'freq_prevent'],
     build: function (t) {
       var b = B(t);
@@ -1634,7 +1888,7 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'fukusuu-11', title: '例8：トリプタン6日＋市販薬5日（合わせて11日）', note: 'どちらも単独では目安未満ですが、複数の種類を合わせた日数が目安（月10日未満）に達しています。',
+  { id: 'fukusuu-11', title: '例8：トリプタン6日＋市販薬5日（合わせて11日）', note: 'どちらも単独では目安より少ないですが、複数の種類を合わせた日数が、注意の目安（月10日以上）になっています。',
     expect: ['moh_over'],
     build: function (t) {
       var b = B(t);
@@ -1643,7 +1897,7 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'gaman', title: '例9：中くらい以上の頭痛が6日あるのに、薬の記録がない', note: 'がまんせず頭痛薬をきちんと使うことと、予防の相談を案内します。',
+  { id: 'gaman', title: '例9：生活に支障のあった頭痛が6日あるのに、薬の記録がない', note: 'つらい頭痛の日に薬の記録がないことを知らせ、医師の指示どおりに頭痛薬を使うことと、予防の相談を案内します。',
     expect: ['freq_prevent', 'untreated'],
     build: function (t) {
       var b = B(t);
@@ -1656,8 +1910,8 @@ var list = [
     expect: ['freq_prevent', 'effect_poor'],
     build: function (t) {
       var b = B(t), eff = ['none', 'some', 'some', 'none', 'good'];
-      each(b.pick(1, 29, false, 5), function (k, i) { b.set(k, { p: [2, 3, 2], i: 2, m: [['トリプタン', '16:00', eff[i]]] }); });
-      each(b.pick(31, 59, false, 5), function (k, i) { b.set(k, { p: [2, 3, 1], i: 1, m: [['トリプタン', '16:30', eff[i]]] }); });
+      each(b.pick(1, 29, false, 5), function (k, i) { b.set(k, { p: [2, 2, 2], i: 2, m: [['トリプタン', '16:00', eff[i]]] }); });
+      each(b.pick(31, 59, false, 5), function (k, i) { b.set(k, { p: [2, 2, 1], i: 1, m: [['トリプタン', '16:30', eff[i]]] }); });
       return b.fill(0, 89);
     } },
 
@@ -1690,7 +1944,7 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'asa', title: '例14：午前から始まる頭痛が多い', note: '直近60日の、新しく始まった頭痛の日のうち、午前から痛みがある日が5日以上あり、7割以上のときに表示します。',
+  { id: 'asa', title: '例14：午前から始まる頭痛が多い', note: '直近60日の、新しく始まった頭痛の日のうち、午前から痛みがある日が5日以上あり、7割以上のときに表示します。偶然でも起こりやすい程度の偏りのときは、表示しません。',
     expect: ['morning'],
     build: function (t) {
       var b = B(t);
@@ -1736,7 +1990,7 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'lasmiditan-10', title: '例19：ラスミジタン（レイボー）を月10日', note: 'ラスミジタンは、トリプタンと同じ目安（月10日未満）で数える設定にしています（院長の確認が必要な点です）。',
+  { id: 'lasmiditan-10', title: '例19：ラスミジタン（レイボー）を月10日', note: 'ラスミジタンは、トリプタンと同じ目安（月10日以上で注意）で数える設定にしています（院長の確認が必要な点です）。',
     expect: ['moh_over', 'effect_good'],
     build: function (t) {
       var b = B(t);
@@ -1754,7 +2008,7 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'fumei-kusuri', title: '例21：種類がわからない名前の薬を月11日', note: '名前から種類を判別できない薬は、月10日未満を目安として注意を出します。',
+  { id: 'fumei-kusuri', title: '例21：種類がわからない名前の薬を月11日', note: '名前から種類を判別できない薬は、少ないほうの目安（月10日以上で注意）で数えます。',
     expect: ['moh_over'],
     build: function (t) {
       var b = B(t);
@@ -1763,7 +2017,7 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'zutsuu-nashi', title: '例22：頭痛のない日が続いている', note: '記録が10日以上あり、頭痛が1日もないときに表示します。',
+  { id: 'zutsuu-nashi', title: '例22：頭痛のない日が続いている', note: '痛みを記録した日が10日以上あり、頭痛・頭痛薬・支障・前兆の記録が1日もないときに表示します。',
     expect: ['no_headache'],
     build: function (t) { return B(t).fill(0, 59); } },
 
@@ -1804,7 +2058,7 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'shishou-gaman', title: '例27：軽い頭痛でも支障があった日に、薬の記録がない', note: '痛みが軽くても、生活に支障があった日は「がまんした日」に数えます（2日以上で表示）。',
+  { id: 'shishou-gaman', title: '例27：軽い頭痛でも支障があった日に、薬の記録がない', note: '痛みが軽くても、生活に支障があった日に薬の記録がなければ数えます（2日以上で表示）。',
     expect: ['untreated'],
     build: function (t) {
       var b = B(t);
@@ -1813,20 +2067,20 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'gaman-dasanai', title: '例28：薬を飲んだ日が月9日あり、がまんした日も3日ある', note: '頭痛薬を飲んだ日が月8日以上あるときは、「がまんした日」は表示せず、予防の治療の相談を案内します。',
+  { id: 'gaman-dasanai', title: '例28：薬を飲んだ日が月9日あり、薬の記録がないつらい日も3日ある', note: '「頭痛薬を飲んだ日」と「薬の記録がないつらい日」を合わせて月8日以上になるときは、薬をすすめるカードは出さず、予防の治療の相談を案内します。',
     expect: ['freq_prevent'],
     build: function (t) {
       var b = B(t);
-      each(b.pick(1, 29, false, 12), function (k, j) { b.set(k, j < 9 ? { p: [0, 2, 1], i: 0, m: [['ナルティーク', '13:00', null]] } : { p: [0, 2, 0], i: 0 }); });
+      each(b.pick(1, 29, false, 12), function (k, j) { b.set(k, j < 9 ? { p: [0, 2, 1], i: 0, m: [['ナルティーク', '13:00', null]] } : { p: [0, 2, 0], i: 1 }); });
       each(b.pick(31, 59, false, 10), function (k) { b.set(k, { p: [0, 2, 0], i: 0, m: [['ナルティーク', '13:00', null]] }); });
       return b.fill(0, 89);
     } },
 
-  { id: 'osome', title: '例29：薬を飲むのが遅めの日がある', note: '午前から痛みがあり、午後3時より後にはじめて頭痛薬を飲んだ日が2日以上あるときに、早めに飲むことを案内します。',
+  { id: 'osome', title: '例29：薬を飲むのが遅めの日がある', note: '午前から中くらい以上の痛みがあり、午後3時より後にはじめて頭痛薬を飲んだ日が2日以上あるときに、飲んだ時刻を確かめる案内を出します。',
     expect: ['late_intake'],
     build: function (t) {
       var b = B(t);
-      each(b.pick(1, 29, false, 3), function (k) { b.set(k, { p: [1, 1, 0], i: 0, m: [['カロナール', '16:30', null]] }); });
+      each(b.pick(1, 29, false, 3), function (k) { b.set(k, { p: [2, 2, 0], i: 0, m: [['カロナール', '16:30', null]] }); });
       each(b.pick(31, 59, false, 3), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
       return b.fill(0, 89);
     } },
@@ -1836,6 +2090,42 @@ var list = [
     build: function (t) {
       var b = B(t), names = ['トリプタン', '市販薬', 'トリプタン'], n = [10, 10, 11];
       for (var w = 0; w < 3; w++) (function (w) { each(b.pick(w * 30 + 1, w * 30 + 29, false, n[w]), function (k) { b.set(k, { p: [0, 2, 1], i: 0, m: [[names[w], '13:00', null]] }); }); })(w);
+      return b.fill(0, 89);
+    } },
+
+  { id: 'tsuyoi-tsuzuku', title: '例31：強い頭痛が4日続いた', note: '痛み「強い」の日が4日以上続けて記録されているときは、早めの受診をすすめます。',
+    expect: ['severe_long', 'freq_prevent'],
+    build: function (t) {
+      var b = B(t);
+      for (var k = 3; k <= 6; k++) b.set(k, { p: [3, 3, 3], i: 2, m: [['トリプタン', '09:00', null]] });
+      each(b.pick(31, 59, false, 4), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'kusuri-dake', title: '例32：薬の記録だけで、痛みの強さが入っていない日がある', note: '痛みの強さが入っていない日は、頭痛の日に数えられません。あとから記録できることを案内します。',
+    expect: ['pain_missing'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 2), function (k) { b.set(k, { p: [null, null, null], i: null, m: [['ロキソニン', '', null]] }); });
+      each(b.pick(31, 59, false, 2), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'matomete', title: '例33：2つの薬を、1つの名前にまとめて書いた（月8日）', note: '「イブとロキソニン」のように書いた名前は、それぞれの種類として数えます。',
+    expect: ['moh_approach'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 8), function (k) { b.set(k, { p: [0, 1, 1], i: 0, m: [['イブとロキソニン', '15:00', null]] }); });
+      each(b.pick(31, 59, false, 7), function (k) { b.set(k, { p: [0, 1, 0], i: 0, m: [['イブとロキソニン', '15:00', null]] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'hetta-chuui', title: '例34：頭痛の日は減ったが、薬を飲んだ日は月9日', note: '頭痛の日が減ったことは「よい点」として知らせますが、注意のカードが出ているので「このまま続けましょう」とは書きません。',
+    expect: ['moh_approach', 'trend_down'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 9), function (k) { b.set(k, { p: [0, 1, 1], i: 0, m: [['トリプタン', '13:00', null]] }); });
+      each(b.pick(31, 59, false, 14), function (k, j) { b.set(k, { p: [0, 1, 0], i: 0, m: j < 9 ? [['トリプタン', '13:00', null]] : [] }); });
       return b.fill(0, 89);
     } }
 ];
@@ -2101,7 +2391,8 @@ const ui = { optionalOpen: false, optionalTouched: false, newMedOpen: false, new
 let lastView = null, lastDate = null;
 
 function parseHash() {
-  const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  let h = '';
+  try { h = decodeURIComponent(location.hash.replace(/^#\/?/, '')); } catch (e) { h = ''; }
   const parts = h.split('/');
   route.view = VIEWS.indexOf(parts[0]) >= 0 ? parts[0] : 'record';
   const arg = parts[1] || '';
@@ -2376,7 +2667,7 @@ function buildPrintSheet(ym) {
   const u = esc(T.dayUnit);
   const byMed = st.byMed.length ? st.byMed.map(m => '<b>' + esc(m.name) + '</b>' + m.days + u).join('　') : esc(T.statByMedNone);
   $('#print-sheet').innerHTML =
-    '<div class="ph"><div class="t">' + esc(C.app.title) + '<span>' + fmtMonth(ym) + '</span></div><div class="c">' + (C.clinic.logo ? '<img src="' + esc(C.clinic.logo) + '" alt="">' : '') + '<div><div>' + esc(C.clinic.name) + '</div><div>' + esc(T.printedOn) + '：' + fmtIsoDate(new Date().toISOString()) + '</div></div></div></div>'
+    '<div class="ph"><div class="t">' + esc(C.app.printTitle || C.app.title) + '<span>' + fmtMonth(ym) + '</span></div><div class="c">' + (C.clinic.logo ? '<img src="' + esc(C.clinic.logo) + '" alt="">' : '') + '<div><div>' + esc(C.clinic.name) + '</div><div>' + esc(T.printedOn) + '：' + fmtIsoDate(new Date().toISOString()) + '</div></div></div></div>'
     + '<div class="blanks"><span>' + esc(T.nameBlank) + '：<span class="line"></span></span><span>' + esc(T.idBlank) + '：<span class="line short"></span></span><span class="hint">' + esc(T.printBlankHint) + '</span></div>'
     + '<table class="pt"><colgroup><col style="width:12mm"><col style="width:9mm"><col style="width:9mm"><col style="width:9mm"><col style="width:54mm"><col style="width:8mm"><col style="width:9mm"><col></colgroup>'
     + tableHead() + '<tbody>' + tableRows(ym, true) + '</tbody></table>'
@@ -2464,10 +2755,10 @@ function viewHelp() {
 /* ---------- 画面：アドバイス ---------- */
 function fmtShort(s) { const d = parseYmd(s); return (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
 function advItem(c) {
-  const X = AD.text;
-  return '<article class="adv ' + c.level + '"><h3><span class="adv-tag">' + esc(X.levelTags[c.level] || '') + '</span><span>' + esc(c.title) + '</span></h3>'
-    + (c.facts.length ? '<p class="adv-fact"><b>' + esc(X.factLabel) + '</b>' + c.facts.map(esc).join('<br>') + '</p>' : '')
-    + (c.tips.length ? '<ul>' + c.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') + '</article>';
+  const X = AD.text, tag = c.level === 'good' ? '' : (X.levelTags[c.level] || '');   // 「よい点」は上に見出しがあるので、しるしは付けない
+  return '<article class="adv ' + c.level + '"><h3>' + (tag ? '<span class="adv-tag">' + esc(tag) + '</span>' : '') + '<span>' + esc(c.title) + '</span></h3>'
+    + (c.facts.length ? '<div class="adv-fact"><b>' + esc(X.factLabel) + '</b>' + c.facts.map(f => '<span>' + esc(f) + '</span>').join('') + '</div>' : '')
+    + (c.tips.length ? (X.tipsLabel ? '<p class="adv-do">' + esc(X.tipsLabel) + '</p>' : '') + '<ul>' + c.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') + '</article>';
 }
 function advMedTable(an) {
   const X = AD.text, u = esc(T.dayUnit), moh = an.moh;
@@ -2476,35 +2767,56 @@ function advMedTable(an) {
     + '<div class="sub2">' + esc(counted && limit > 0 ? fmt(X.medTableLimit, { limit, max: limit - 1 }) + (note ? '　' + note : '') : (note || X.medTableNoLimit)) + '</div>'
     + (names && names.length ? '<div class="sub2">' + esc(fmt(X.medTableNames, { names: names.join('、') })) + '</div>' : '') + '</li>';
   const rows = [];
-  AD.medClasses.concat([AD.unknownClass]).forEach(c => {
-    const it = moh.items.find(x => x.id === c.id);
-    if (it) rows.push(row(it.label, it.days, it.limit, it.counted, it.names, it.state, c.tableNote));
-    else if (AD.medTableAlways.indexOf(c.id) >= 0) rows.push(row(c.label, 0, c.limitDays, c.countTowardMoh, [], 'ok', c.tableNote));
-  });
-  if (moh.multi.classes >= 2) rows.push(row(X.medRowMulti, moh.multi.days, moh.multi.limit, true, [], moh.multi.state, ''));
-  return '<h3>' + esc(fmt(X.medTableTitle, { period: an.period })) + '</h3><ul class="medrows">' + rows.join('') + '</ul><p class="help small">' + esc(X.medTableNote) + '</p>';
+  if (moh.items.length) {   // 薬の記録が1つもないときは、表を出さず、一文だけにする
+    AD.medClasses.concat([AD.unknownClass]).forEach(c => {
+      const it = moh.items.find(x => x.id === c.id);
+      if (it) rows.push(row(it.label, it.days, it.limit, it.counted, it.names, it.state, c.tableNote));
+      else if (AD.medTableAlways.indexOf(c.id) >= 0) rows.push(row(c.label, 0, c.limitDays, c.countTowardMoh, [], 'ok', c.tableNote));
+    });
+    /* 「合わせて」の行は、どの種類も単独では目安以上でないときだけ出す（単独で目安以上のときは、その種類の行のしるしで伝える）。
+       目安の計算に入れない頭痛薬（ゲパントなど）の記録があるときは、その日を入れていないことを添える */
+    const anyOver = moh.items.some(it => it.state === 'over' || it.state === 'sustained');
+    const uncounted = moh.items.some(it => !it.counted && HDAdvice.classById(it.id).acute);
+    if (moh.multi.classes >= 2 && !anyOver) rows.push(row(X.medRowMulti, moh.multi.days, moh.multi.limit, true, [], moh.multi.state, uncounted ? X.mohMultiNote : ''));
+  }
+  return '<section class="card"><h2>' + esc(fmt(X.medTableTitle, { period: an.period })) + '</h2>'
+    + (rows.length ? '<ul class="medrows">' + rows.join('') + '</ul><p class="help small">' + esc(X.medTableNote) + '</p>'
+      : '<p class="help">' + esc(fmt(X.medTableNone, { period: an.period })) + '</p>') + '</section>';
 }
 function viewAdvice() {
   const X = AD.text, u = esc(T.dayUnit);
-  const an = HDAdvice.analyze(data.days, todayStr(), { showMenstruation: data.settings.showMenstruation });
-  const cards = ui.adviceAll ? HDAdvice.allCards() : an.cards;
+  /* 計算の途中で問題が起きても、画面が真っ白にならないようにする（いつも出す説明だけを表示する） */
+  let an = null, cards = [];
+  try {
+    an = HDAdvice.analyze(data.days, todayStr(), { showMenstruation: data.settings.showMenstruation });
+    cards = ui.adviceAll ? HDAdvice.allCards() : an.cards;
+  } catch (e) { console.warn('advice failed', e); an = null; cards = []; }
   const by = g => cards.filter(c => c.group === g);
-  const P = an.period, s = an.summary;
+  const P = AD.periodDays, s = an ? an.summary : null;
   const tile = (label, n, unit, prev) => '<div class="stat"><div class="k">' + esc(label) + '</div><div class="v">' + n + '<small>' + unit + '</small></div>'
     + (prev == null ? '' : '<div class="note">' + esc(fmt(X.sumPrev, { period: P, n: prev })) + '</div>') + '</div>';
-  let h = charaRow('koala', X.intro) || '<p>' + esc(X.intro) + '</p>';
+  const noRecords = !ui.adviceAll && Object.keys(data.days).length === 0;   // まだ1日も記録がない
+  const intro = noRecords && X.introEmpty ? X.introEmpty : X.intro;
+  let h = charaRow('koala', intro) || '<p>' + esc(intro) + '</p>';
+  if (X.introNote) h += '<p class="help adv-pos">' + esc(X.introNote) + '</p>';
+  if (X.topNotice) h += '<div class="notice emergency">' + esc(X.topNotice) + '</div>';
   const exm = DEMO && DEMO_ID ? HDExamples.find(DEMO_ID) : null;
   if (exm) h += '<div class="notice"><b>' + esc(T.demoNote) + '：</b>' + esc(exm.title) + '<br>' + esc(exm.note) + '</div>';
-  if (ui.adviceAll) h += '<div class="notice">' + esc(X.reviewNote) + '</div>';
-  h += '<section class="card"><h2>' + esc(fmt(X.summaryTitle, { period: P })) + '<span class="opt">' + fmtShort(s.from) + '〜' + fmtShort(s.to) + '</span></h2><div class="stats">'
+  if (ui.adviceAll && an) h += '<div class="notice">' + esc(X.reviewNote) + '</div>';
+  if (!an) h += '<div class="notice">' + esc(X.errorNote) + '</div>';
+  if (an) h += '<section class="card"><h2>' + esc(fmt(X.summaryTitle, { period: P })) + '<span class="opt">' + fmtShort(s.from) + '〜' + fmtShort(s.to) + '</span></h2><div class="stats">'
     + tile(X.sumRecorded, s.recorded, '／' + P + u, null) + tile(X.sumHeadache, s.headache, u, s.prev ? s.prev.headache : null) + tile(X.sumMed, s.medDays, u, s.prev ? s.prev.medDays : null)
-    + '</div></section>';
-  const pri = by('priority'), good = by('good'), pat = by('pattern');
-  h += '<section class="card"><h2>' + esc(X.priorityTitle) + '</h2>' + (pri.length ? pri.map(advItem).join('') : '<p>' + esc(X.priorityNone) + '</p>')
+    + '</div>' + (!s.prev && s.recorded > 0 && X.sumPrevNone ? '<p class="help small">' + esc(fmt(X.sumPrevNone, { period: P })) + '</p>' : '') + '</section>';
+  /* 「まず確認したいこと」は、重さの順（医師に相談 → 注意 → ヒント）に並べる。同じ重さの中は、計算で出た順のまま */
+  const LV = { alert: 0, caution: 1, info: 2, good: 3 };
+  const pri = by('priority').map((c, i) => [c, i]).sort((a, b) => (LV[a[0].level] - LV[b[0].level]) || (a[1] - b[1])).map(x => x[0]);
+  const good = by('good'), pat = by('pattern');
+  if (an) h += '<section class="card"><h2>' + esc(X.priorityTitle) + '</h2>' + (pri.length ? pri.map(advItem).join('') : '<p>' + esc(X.priorityNone) + '</p>')
     + (good.length ? '<h3 class="adv-sub">' + esc(X.goodTitle) + '</h3>' + good.map(advItem).join('') : '') + '</section>';
-  h += '<section class="card"><h2>' + esc(X.patternTitle) + '</h2>' + (pat.length ? pat.map(advItem).join('') : '<p class="help">' + esc(X.patternNone) + '</p>') + '</section>';
+  if (an) h += advMedTable(an);   // 自分の薬の日数は、共通の説明より前に出す
+  if (an) h += '<section class="card"><h2>' + esc(X.patternTitle) + '</h2>' + (pat.length ? pat.map(advItem).join('') : '<p class="help">' + esc(X.patternNone) + '</p>') + '</section>';
+  if (X.generalLead) h += '<p class="adv-lead">' + esc(X.generalLead) + '</p>';
   h += '<section class="card"><h2>' + esc(X.medTitle) + '</h2><ul class="basic-list">' + AD.medBasics.map(b => '<li><b>' + esc(b.head) + '</b>' + esc(b.body) + '</li>').join('') + '</ul>'
-    + advMedTable(an)
     + (AD.medNew && AD.medNew.items.length ? '<h3>' + esc(AD.medNew.title) + '</h3><ul class="tips">' + AD.medNew.items.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') + '</section>';
   h += '<section class="card"><h2>' + esc(X.basicTitle) + '</h2><ul class="basic-list">' + AD.basics.map(b => '<li><b>' + esc(b.head) + '</b>' + esc(b.body) + '</li>').join('') + '</ul></section>';
   h += '<section class="card"><h2>' + esc(X.aboutTitle) + '</h2>' + AD.about.map(t => '<p>' + esc(t) + '</p>').join('')
@@ -2530,8 +2842,9 @@ function renderBanners() {
   let h = '';
   if (DEMO) {
     h += '<div class="banner demo"><div class="container"><span>' + esc(T.demoBanner) + '</span>'
-      + '<label class="demo-pick">' + esc(T.demoPick) + '<select data-change="demo-pick"><option value="">' + esc(T.demoDefault) + '</option>'
+      + '<label class="demo-pick">' + esc(T.demoPick) + '<select data-change="demo-pick" autocomplete="off"><option value="">' + esc(T.demoDefault) + '</option>'
       + HDExamples.list.map(e => '<option value="' + esc(e.id) + '"' + (e.id === DEMO_ID ? ' selected' : '') + '>' + esc(e.title) + '</option>').join('') + '</select></label>'
+      + (DEMO_ID && !HDExamples.find(DEMO_ID) ? '<span class="demo-unknown">' + esc(T.demoUnknown) + '</span>' : '')
       + '<button type="button" class="btn" data-action="demo-exit">' + esc(T.demoExit) + '</button></div></div>';
   }
   if (!DEMO && !storageOk) h += '<div class="banner error"><div class="container"><span>' + esc(T.storageErrorBanner) + '</span></div></div>';
@@ -2849,10 +3162,23 @@ document.addEventListener('keydown', e => {
 window.addEventListener('beforeprint', () => { buildPrintSheet(printMonth()); fitPrintSheet(); });
 window.addEventListener('pagehide', flushMemo);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushMemo(); });
+/* ほかのタブや、もとの「頭痛ダイアリー」で記録が変わったときは、保存されている最新の記録を読み直す
+   （古い画面のまま保存して、新しい記録を上書きしないため）。メモを入力している途中は読み直さない */
+function reloadFromStorage() {
+  if (DEMO || memoTimer) return;
+  let raw;
+  try { raw = localStorage.getItem(C.app.storageKey); } catch (e) { return; }
+  if (raw === JSON.stringify(data)) return;   // 変わっていなければ、何もしない
+  data = loadData();
+  render();
+}
+window.addEventListener('pageshow', e => { if (e.persisted) { reloadFromStorage(); renderBanners(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reloadFromStorage(); });
+window.addEventListener('storage', e => { if (e.key === C.app.storageKey || e.key === null) reloadFromStorage(); });
 
 /* ---------- 起動 ---------- */
 function init() {
-  document.title = C.app.title + '｜' + C.clinic.name;
+  document.title = C.app.title + (C.app.draftLabel ? '（' + C.app.draftLabel + '）' : '') + '｜' + C.clinic.name;
   $('#appTitle').textContent = C.app.title;
   $('#clinicName').textContent = C.clinic.name;
   const dl = $('#draftLabel');
