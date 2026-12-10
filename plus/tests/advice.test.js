@@ -1634,6 +1634,33 @@ group('確認用の表示（すべてのカード）', () => {
     eq(tips, base.map(s => put(s, pv({ months: MONTHS }))), '確認用の表示の「できること」: ' + c.id);
     ok(c.title === put(t.title, pv({ name: (O.triggers.find(x => 'trigger_' + x.id === c.id) || {}).label, n: A.trigger.minCount })) || c.id.indexOf('trigger_') !== 0, '確認用の表示の見出し: ' + c.id);
   });
+  /* 設定にある「できること」の文（tips、tip…、tips… のどの項目も）は、確認用の表示に必ず出ている。
+     あとで「場面によって出す文」を足したときに、確認用の表示への入れ忘れに気づくための点検 */
+  {
+    const shownIn = id => { const o = {}; all.filter(c => c.id === id || (id === 'trigger' && c.id.indexOf('trigger_') === 0)).forEach(c => Array.from(c.tips).forEach(x => { o[x] = 1; })); return o; };
+    let seen = 0;
+    Object.keys(A.cards).forEach(id => Object.keys(A.cards[id]).filter(k => /^tip/.test(k)).forEach(k => [].concat(A.cards[id][k]).forEach(x => {
+      if (typeof x !== 'string' || x === '') return;
+      const v = put(x, pv({ months: MONTHS })), sh = shownIn(id); seen++;
+      ok(!!(sh[v] || sh[A.text.reviewAlt + v]), '設定の文が、確認用の表示に出ていません: cards.' + id + '.' + k + ' / ' + x);
+    })));
+    ok(seen > 20, '確認用の表示とくらべる文が少なすぎます');
+    O.triggers.filter(t => A.triggerTips[t.id]).forEach(t => { const sh = shownIn('trigger_' + t.id); A.triggerTips[t.id].forEach(x => ok(!!sh[x], 'きっかけの文が、確認用の表示に出ていません: ' + t.id + ' / ' + x)); });
+  }
+  /* 設定にある「記録から」の文（fact、fact… のどの項目も）も、確認用の表示に必ず出ている（文を目じるしに置き換えて確かめ、元に戻す） */
+  {
+    const saved = [], marks = [];
+    const before = JSON.stringify(A);
+    try {
+      Object.keys(A.cards).forEach(id => Object.keys(A.cards[id]).filter(k => /^fact/.test(k) && typeof A.cards[id][k] === 'string' && A.cards[id][k] !== '').forEach(k => {
+        const mark = '〔' + id + '.' + k + '〕'; saved.push([A.cards[id], k, A.cards[id][k]]); A.cards[id][k] = mark; marks.push([id, mark]);
+      }));
+      const shown = H.allCards();
+      marks.forEach(m => ok(shown.some(c => (c.id === m[0] || (m[0] === 'trigger' && c.id.indexOf('trigger_') === 0)) && Array.from(c.facts).indexOf(m[1]) >= 0), '設定の「記録から」の文が、確認用の表示に出ていません: ' + m[1]));
+      ok(marks.length > 20, '確認用の表示とくらべる「記録から」の文が少なすぎます');
+    } finally { saved.forEach(x => { x[0][x[1]] = x[2]; }); }
+    eq(JSON.stringify(A), before, '確かめるために置き換えた文を、元に戻している');
+  }
   /* 例の数字は、設定の基準から作る（基準に当たる数字になっている） */
   const num = (c, re) => { const m = Array.from(c.facts).join(' ').match(re); return m ? Number(m[1]) : null; };
   const byId = id => all.find(c => c.id === id);
@@ -1765,6 +1792,68 @@ group('形のくずれた記録でも、こわれない', () => {
   });
 });
 
+/* ============ 設定の境目（基準を1にしたとき・続けてみる期間を少なくしたとき）と、痛みの欄がない日 ============ */
+group('設定の境目（基準が1のとき・続けてみる期間が3より少ないとき）と、痛みの欄がない日', () => {
+  /* 続けてみる期間の数を1や2にしても、「3つの期間のどこかにトリプタンの記録」は、3つめの期間まで見る */
+  [1, 2, 3].forEach(n => withConfig(A.moh, { sustainedWindows: n }, () => {
+    const AU = A.cards.aura_note, b = builder(TODAY);
+    b.set(0, { p: [0, 1, 0], sym: ['aura'] }); b.set(2 * P + 3, { p: [0, 2, 0], m: [['トリプタン', '10:00', null]] });
+    const an = run(b), c = cardOf(an, 'aura_note');
+    ok(an.windows.length >= 3, '続けてみる期間が' + n + 'でも、期間は3つ以上数える');
+    eq(c ? Array.from(c.tips) : null, AU.tips.concat(AU.tipsTriptan), '続けてみる期間が' + n + 'でも、3つめの期間のトリプタンの記録を見る');
+    const b2 = builder(TODAY); b2.set(0, { p: [0, 1, 0], sym: ['aura'] }); b2.set(3 * P + 3, { p: [0, 2, 0], m: [['トリプタン', '10:00', null]] });
+    const c2 = cardOf(run(b2), 'aura_note');
+    eq(c2 ? Array.from(c2.tips) : null, n > 3 ? AU.tips.concat(AU.tipsTriptan) : AU.tips, '続けてみる期間が' + n + 'のとき、4つめの期間の記録は見ない');
+  }));
+  /* 支障のあった日の基準を1にすると、1日で予防の相談を出す（0日では出さない） */
+  withConfig(A.frequency, { impactDays: 1 }, () => {
+    const mk = n => { const b = builder(TODAY); for (let j = 0; j < n; j++) b.set(j * 3, { p: [0, 1, 0], i: 1 }); b.fill(0, P - 1); return run(b); };
+    eq([hasCard(mk(0), 'freq_prevent'), hasCard(mk(1), 'freq_prevent'), hasCard(mk(2), 'freq_prevent')], [false, true, true], '支障のあった日の基準が1のとき');
+    { const b = builder(TODAY); b.set(0, { p: [0, 1, 0], i: 1 }); b.fill(0, P - 1); eq(view(run(b)), cardsOracle(b.days, TODAY, {}), '支障のあった日の基準が1のとき（別の計算と同じ）'); }
+  });
+  /* 痛み方のカードの基準を1にすると、1日で出す（0日では出さない） */
+  withConfig(A.attack, { minDays: 1 }, () => {
+    const mk = (type, pain, n) => { const b = builder(TODAY); for (let j = 0; j < n; j++) b.set(j * 3, { p: [0, pain, 0], type }); b.fill(0, P - 1); return run(b); };
+    eq([hasCard(mk('throb', A.attack.throbMinPain, 0), 'attack_migraine_like'), hasCard(mk('throb', A.attack.throbMinPain, 1), 'attack_migraine_like')], [false, true], '片頭痛らしい日の基準が1のとき');
+    eq([hasCard(mk('tight', 1, 0), 'attack_tension_like'), hasCard(mk('tight', 1, 1), 'attack_tension_like')], [false, true], '緊張型らしい日の基準が1のとき');
+  });
+  /* 頭痛薬・頭痛薬でない薬・辞書にない名前を、1つの名前にまとめて書いたとき：頭痛薬が1つでも見つかれば、「種類がわからない薬」は足さない */
+  [['ロキソニン、ナウゼリン、なぞの薬', ['simple', 'antiemetic']], ['ナウゼリン、なぞの薬、ロキソニン', ['antiemetic', 'simple']], ['ミグシス、なぞの薬、トリプタン', ['prevent', 'triptan']],
+    ['ナウゼリン、なぞの薬', ['antiemetic', 'other']], ['なぞの薬、ロキソニン', ['simple']]].forEach(x => eq(Array.from(H.classifyAll(x[0])), x[1], '「' + x[0] + '」の種類分け'));
+  /* 痛みの欄そのものがない日（読み込んだ記録など）：痛みを入れていない日として数える（「痛みなし」とはみなさない） */
+  {
+    const k = n => addDays(TODAY, -n);
+    const days = { [k(0)]: { meds: [{ name: 'トリプタン', time: '09:00', effect: 'good' }] }, [k(1)]: { pain: null, meds: [{ name: 'ロキソニン' }] } };
+    const an = H.analyze(days, TODAY, {});
+    eq([an.windows[0].medNoPain, an.summary.recorded, an.summary.headache, an.summary.medDays], [2, 2, 0, 2], '痛みの欄がない日の数え方');
+    eq(hasCard(an, 'pain_missing'), A.painMissing.minDays > 0 && 2 >= A.painMissing.minDays, '痛みの欄がない日は、痛みの入っていない日として知らせる');
+    ok(!hasCard(an, 'no_headache'), '痛みの欄がない日は、「頭痛なし」に数えない');
+  }
+});
+
+/* ============ 長く使いつづけたとき ============ */
+group('計算を何度もくり返しても、結果が変わらない（日付と薬の名前の覚え書きがいっぱいになったあとも）', () => {
+  const e = EX.find('moh-tsuzuku'), days = e.build(TODAY).days;
+  const first = JSON.stringify(view(H.analyze(days, TODAY, { showMenstruation: true })));
+  /* 日付を1日ずつ変えて、400日分の計算をする（日付の覚え書きの上限をこえる量）。毎回、別計算と合うことも見る */
+  let bad = 0, crashed = '';
+  try {
+    for (let i = 0; i < 400; i++) {
+      const t = addDays('2024-01-01', i), ex = EX.list[i % EX.list.length], dd = ex.build(t).days;
+      const an = H.analyze(dd, t, { showMenstruation: true });
+      if (i % 8 === 0 && JSON.stringify(view(an)) !== JSON.stringify(cardsOracle(dd, t, { showMenstruation: true }))) bad++;
+    }
+  } catch (err) { crashed = String(err && err.message); }
+  eq(crashed, '', '計算を400日分くり返しても、止まらない');
+  eq(bad, 0, '計算を400日分くり返しても、別計算と合う');
+  /* 薬の名前を700種類、種類分けする（名前の覚え書きの上限をこえる量）。そのあとも、種類分けは同じ */
+  const before = ['イミグラン', 'イブ', 'ロキソニン', 'なぞの薬', 'プリンペラン ロキソニン'].map(n => H.classifyAll(n));
+  for (let i = 0; i < 700; i++) eq(H.classifyAll('なぞの薬その' + i), [A.unknownClass.id], 'はじめて見る名前の種類分け ' + i);
+  eq(['イミグラン', 'イブ', 'ロキソニン', 'なぞの薬', 'プリンペラン ロキソニン'].map(n => H.classifyAll(n)), before, '名前を700種類調べたあとも、種類分けは同じ');
+  eq(H.classifyAll('レイボーその701'), [clsOf('ditan').id], '覚え書きがいっぱいのあとに見た名前も、正しく分ける');
+  eq(JSON.stringify(view(H.analyze(days, TODAY, { showMenstruation: true }))), first, 'くり返したあとも、はじめと同じ結果');
+});
+
 /* ============ 設定がくずれているとき ============ */
 group('設定がくずれていても、固まらない・変な文字を出さない', () => {
   /* 期間の長さが数字でないとき：計算が終わらなくならず、理由を出して止まる */
@@ -1775,6 +1864,31 @@ group('設定がくずれていても、固まらない・変な文字を出さ�
     ok(/periodDays/.test(m1), 'periodDays が「' + String(bad) + '」のとき、理由を出して止まる');
     ok(/periodDays/.test(m2), 'periodDays が「' + String(bad) + '」のとき、確認用の表示も理由を出して止まる');
   }));
+  /* 期間の長さが1以上の整数なら、止まらずに、その長さで期間を区切る（1日でもよい） */
+  [1, 7, 45].forEach(len => withConfig(A, { periodDays: len }, () => {
+    const b = builder(TODAY); b.set(0, { p: [0, 2, 0] }); b.set(len, { p: [0, 1, 0] }); b.set(len * 2, { p: [0, 0, 3] });
+    let an = null, all = null, msg = '';
+    try { an = H.analyze(b.days, TODAY, {}); all = H.allCards(); } catch (e) { msg = String(e && e.message); }
+    ok(!!an && !!all, 'periodDays が ' + len + ' のとき、止まらない ' + msg);
+    if (!an) return;
+    eq(an.period, len, 'periodDays が ' + len + ' のときの、期間の長さ');
+    eq([an.summary.from, an.summary.to], [addDays(TODAY, -(len - 1)), TODAY], 'periodDays が ' + len + ' のときの、直近の期間');
+    eq(an.windows.slice(0, 3).map(w => [w.from, w.to, w.headache]), [0, 1, 2].map(i => [addDays(TODAY, -(len * (i + 1) - 1)), addDays(TODAY, -(len * i)), 1]), 'periodDays が ' + len + ' のときの、3つの期間と頭痛の日数');
+  }));
+  /* 「約◯か月」の数字は、期間の長さ × 続けてみる期間の数 ÷ 30 を、四捨五入したもの（設定を一時的に書き換えて確かめる）。
+     45日は約2か月（1.5）、44日は約1か月（1.47）、84日は約3か月（2.8）、120日は約4か月 */
+  [[15, 3, 2], [22, 2, 1], [28, 3, 3], [30, 4, 4]].forEach(row => withConfig(A, { periodDays: row[0] }, () => withConfig(A.moh, { sustainedWindows: row[1] }, () => {
+    const tri = clsOf('triptan'), b = builder(TODAY);
+    for (let w = 0; w < row[1]; w++) for (let d = 0; d < tri.limitDays; d++) b.set(w * row[0] + d, { p: [0, 2, 0], m: [[sampleName(tri), '', null]] });
+    const line = put(A.text.mohSustained, { months: row[2] });
+    let an = null, all = null, msg = '';
+    try { an = H.analyze(b.days, TODAY, {}); all = H.allCards(); } catch (e) { msg = String(e && e.message); }
+    ok(!!an && !!all, '期間' + row[0] + '日 × ' + row[1] + 'つで、止まらない ' + msg);
+    if (!an || !all) return;
+    const card = an.cards.find(c => c.id === 'moh_sustained' || c.id === 'moh_criteria');
+    ok(!!card && Array.from(card.facts).indexOf(line) >= 0, '期間' + row[0] + '日 × ' + row[1] + 'つのとき「約' + row[2] + 'か月」と出る ' + (card ? JSON.stringify(Array.from(card.facts)) : 'カードなし'));
+    ['moh_sustained', 'moh_criteria'].forEach(id => { const c = all.find(x => x.id === id); ok(!!c && Array.from(c.facts).indexOf(line) >= 0, '確認用の表示（' + id + '）も「約' + row[2] + 'か月」と出る（期間' + row[0] + '日 × ' + row[1] + 'つ）'); });
+  })));
   /* 薬の種類を設定から消しても、確認用の表示（すべてのカード）がこわれない */
   [['triptan'], ['simple'], ['triptan', 'simple'], ['gepant', 'combo']].forEach(drop => withConfig(A, { medClasses: A.medClasses.filter(c => drop.indexOf(c.id) < 0) }, () => {
     let all = null, msg = '';
