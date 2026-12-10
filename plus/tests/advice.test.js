@@ -303,9 +303,10 @@ function cardsOracle(days, today, opts) {
   const runLen = severeOracle(days, today);
   if (A.severe.minRunDays > 0 && runLen >= A.severe.minRunDays) mk('severe_long', { n: runLen });
   const byH = F.frequentDays > 0 && m0.hd >= F.frequentDays, byI = F.impactDays > 0 && m0.imp >= F.impactDays, byM = moh.level === 'ok' && A.moh.manyDays > 0 && m0.acute >= A.moh.manyDays;
-  if (!chronic && RANK[moh.level] < RANK.over && (byH || byI || byM)) mk('freq_prevent', {}, { facts: [].concat(
+  const prevent = !chronic && RANK[moh.level] < RANK.over && (byH || byI || byM);
+  if (prevent) mk('freq_prevent', {}, { facts: [].concat(
     byH ? [put(C.freq_prevent.factHeadache, pv({ n: m0.hd }))] : [], byI ? [put(C.freq_prevent.factImpact, pv({ n: m0.imp }))] : [], byM ? [put(C.freq_prevent.factMeds, pv({ n: m0.acute }))] : []) });
-  if (U.minDays > 0 && moh.level === 'ok' && !chronic && m0.unt >= U.minDays && m0.acute + m0.unt < U.maxSumDays) mk('untreated', { n: m0.unt });
+  if (U.minDays > 0 && moh.level === 'ok' && !chronic && m0.unt >= U.minDays && !(m0.acute + m0.unt >= U.maxSumDays && prevent)) mk('untreated', { n: m0.unt });
   const eff = effectOracle(days, today), line = c => effLine(c.name, c.r, c.g);
   const nausea = M.reduce((a, m) => a + m.nausea, 0), lateShown = A.late.minDays > 0 && m0.late >= A.late.minDays;
   if (eff.poor.length) mk('effect_poor', { days: E.lookbackDays }, { facts: eff.poor.map(line).concat(lateShown ? [put(C.effect_poor.factLate, pv({ hours: A.late.gapHours, n: m0.late }))] : []), tips: effTips(moh.level !== 'ok', nausea >= 1) });
@@ -764,9 +765,9 @@ group('頭痛の日数 × 支障のあった日数（薬の記録なし）', () 
       eq(Array.from(cardOf(an, 'freq_prevent').facts), [].concat(byH ? [put(FP.factHeadache, pv({ n: h }))] : [], byI ? [put(FP.factImpact, pv({ n: i }))] : []), tag + ' の「記録から」');
       eq(Array.from(cardOf(an, 'freq_prevent').tips), tipsOf('freq_prevent'), tag + ' の「できること」');
     }
-    /* 薬の記録がないつらい日：頭痛が月の半分以上あるときは出さない。日数が maxSumDays 以上のときも出さない */
+    /* 薬の記録がないつらい日：頭痛が月の半分以上あるときは出さない。日数が maxSumDays 以上で、予防の相談が出ているときも出さない */
     const unt = (U.minPain > 0 && 1 >= U.minPain) ? h : (U.minImpact > 0 && 1 >= U.minImpact ? i : 0);
-    const untCard = U.minDays > 0 && !chronic && unt >= U.minDays && unt < U.maxSumDays;
+    const untCard = U.minDays > 0 && !chronic && unt >= U.minDays && (unt < U.maxSumDays ? true : !(byH || byI));
     eq([an.summary.headache, an.windows[0].impactAny, an.windows[0].untreated], [h, i, unt], tag + ' の数え方');
     eq(hasCard(an, 'untreated'), untCard, tag + ' → 薬の記録がないつらい日');
     if (untCard && hasCard(an, 'untreated')) eq([Array.from(cardOf(an, 'untreated').facts), Array.from(cardOf(an, 'untreated').tips)], [[factOf('untreated', { n: unt })], tipsOf('untreated', { n: unt })], tag + ' の「薬の記録がないつらい日」の文');
@@ -829,7 +830,11 @@ group('薬の記録がないつらい日：痛みの強さ × 支障 × 薬を�
         const level = c.countTowardMoh && t > 0 ? stateOracle(t, c.limitDays, c.cautionDays, [0, 0]) : 'ok';
         const counts = (U.minPain > 0 && pain >= U.minPain) || (U.minImpact > 0 && imp != null && imp >= U.minImpact);
         const cnt = counts ? u : 0, acuteDays = c.acute ? t : 0, chronic = u + t >= CHRONIC;
-        const exp = U.minDays > 0 && level === 'ok' && !chronic && cnt >= U.minDays && acuteDays + cnt < U.maxSumDays;
+        /* 予防の相談のカードが出るか（ここでは、日数から直接数える）。日数の合計が多くても、予防の相談が出ないときは、このカードを出す */
+        const FQ = A.frequency, impDays = (imp != null && imp >= 1 ? u : 0) + t;
+        const prevent = !chronic && RANK[level] < RANK.over && ((FQ.frequentDays > 0 && u + t >= FQ.frequentDays) || (FQ.impactDays > 0 && impDays >= FQ.impactDays) || (level === 'ok' && A.moh.manyDays > 0 && acuteDays >= A.moh.manyDays));
+        const exp = U.minDays > 0 && level === 'ok' && !chronic && cnt >= U.minDays && (acuteDays + cnt >= U.maxSumDays ? !prevent : true);
+        eq(hasCard(an, 'freq_prevent'), prevent, label + id + ' 薬なし' + u + '日（痛み' + pain + '・支障' + imp + '）・薬' + t + '日 → 予防の相談');
         const tag = label + id + ' 薬なし' + u + '日（痛み' + pain + '・支障' + imp + '）・薬' + t + '日';
         eq(an.windows[0].untreated, cnt, tag + ' の数え方');
         eq(hasCard(an, 'untreated'), exp, tag + ' のカード');
@@ -843,6 +848,17 @@ group('薬の記録がないつらい日：痛みの強さ × 支障 × 薬を�
   /* 頭痛のない日は、支障があっても数えない。薬の記録がある日は、どの薬でも数えない */
   const b1 = builder(TODAY); for (let j = 0; j < 5; j++) b1.set(j, { p: [0, 0, 0], i: 2 });
   eq(run(b1).windows[0].untreated, 0, '頭痛のない日は数えない');
+  /* つらい日が多くても、予防の相談のカードが出ないときは、このカードを出す（どちらの案内も出ない、ということがないように） */
+  {
+    const mk = (n, imp, fill) => { const b = builder(TODAY); for (let j = 0; j < n; j++) b.set(j * 3, { p: [0, 3, 0], i: imp }); if (fill) b.fill(0, P - 1); return run(b); };
+    const U0 = A.untreated, FQ = A.frequency, n = U0.maxSumDays;
+    if (U0.minDays > 0 && U0.minPain > 0 && U0.minPain <= 3 && n >= U0.minDays && n < FQ.frequentDays && n < CHRONIC && n * 3 < P) {
+      const a = mk(n, null, true);
+      eq([hasCard(a, 'untreated'), hasCard(a, 'freq_prevent')], [true, false], '薬の記録がないつらい日が' + n + '日（支障の記録なし）：予防の相談が出ないので、このカードを出す');
+      eq(cardOf(a, 'untreated') && Array.from(cardOf(a, 'untreated').facts), [factOf('untreated', { n })], 'そのときの「記録から」');
+      if (FQ.impactDays > 0 && n >= FQ.impactDays) { const c = mk(n, 1, true); eq([hasCard(c, 'untreated'), hasCard(c, 'freq_prevent')], [false, true], '同じ日数で、支障の記録があるとき：予防の相談を出し、このカードは出さない'); }
+    }
+  }
   const b2 = builder(TODAY); for (let j = 0; j < 5; j++) b2.set(j, { p: [0, 3, 0], i: 2, m: [['ナウゼリン', '', null]] });
   eq(run(b2).windows[0].untreated, 0, '薬の記録がある日は数えない');
   const b4 = builder(TODAY); for (let j = 0; j < 5; j++) b4.set(j, { p: [null, null, null], i: 2 });
