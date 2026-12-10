@@ -1,0 +1,2708 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* =====================================================================================
+   頭痛ダイアリー ― 設定（クリニック名・画面の文言・選択肢・注意書き）
+   -------------------------------------------------------------------------------------
+   文言を直すときは、この CONFIG の中だけを書き換えてください。
+   ・文字は「"」で囲みます。行の終わりの「,」は消さないでください。
+   ・空（""）にした注意書きは画面に表示されません。
+   ・選択肢の id / value / cls は保存データと結びついているので変えないでください（label・desc は変えられます）。
+   ・色（クリニックカラー）は、この下の <style> の先頭「クリニックカラー」のところで変えられます。
+   ===================================================================================== */
+const CONFIG = {
+
+  /* ■ クリニック名（画面上部・印刷物・書き出しファイルに入ります） */
+  clinic: {
+    name: "福岡天神頭痛と肺のクリニック",
+    logo: "logo.png",   // タイトルの左と印刷物に出すロゴ画像（"" にすると表示しません）
+  },
+
+  /* ■ キャラクターの画像（"" にすると表示しません。せりふは下の「画面の文言」にあります） */
+  characters: {
+    koala: "chara-koala.jpg",     // 記録画面のいちばん上
+    doctor: "chara-doctor.jpg",   // 「医師に見せる」画面のいちばん上
+  },
+
+  /* ■ アプリの基本設定 */
+  app: {
+    title: "頭痛ダイアリー プラス",
+    draftLabel: "下書き版",                    // タイトルの横に出す印（医師の確認が済んだら "" にすると消えます）
+    version: "2.0.0-draft",
+    storageKey: "ftz-headache-diary-v1",      // 端末内の保存キー（変えると今までの記録が見えなくなります）
+    exportTag: "ftz-headache-diary",           // 書き出しファイルの識別子（読み込み時の確認に使います）
+    exportFilePrefix: "頭痛ダイアリー_記録",      // 書き出しファイル名の先頭（例：頭痛ダイアリー_記録_20261105.json）
+    weekStart: 0,                              // カレンダーの始まり 0=日曜 1=月曜
+    exportReminderDays: 30,                    // 書き出し（バックアップ）を促す間隔（日）
+    exportReminderMinRecords: 7,               // 記録がこの日数以上あるときだけ促す
+  },
+
+  /* ■ 機能の初期設定 */
+  features: {
+    menstruationDefault: true,   // 生理の欄を最初から表示する（患者さんは「設定」で表示／非表示を変えられます）
+    serviceWorker: true,         // 一度開いたあとは電波のない場所でも開けるようにする（false で無効）
+  },
+
+  /* ■ 注意書き ―― 公開前に医師が文面を確認してください */
+  notices: {
+    // 画面上部と「設定」に表示
+    privacy: "記録はこのスマホ（この端末のブラウザ）の中だけに保存されます。クリニックを含め、どこにも送信されません。",
+    // 各画面の下部と印刷物に表示
+    disclaimer: "このページは記録用です。診断や治療の判断はできません。",
+    // 各画面の下部に表示
+    emergency: "突然の激しい頭痛、いつもと違う頭痛、手足のしびれやまひ、ろれつが回らない、熱を伴う頭痛などがあるときは、すぐに医療機関を受診してください。",
+    // 薬の欄の説明
+    preventiveMedNote: "毎日決まって飲む予防の薬は、ここに書かなくてよいです。頭痛のときに飲んだ薬だけを記録してください。",
+    // 服用日数の下に表示する文言。医師の確認後に記入してください（空のときは何も表示しません）
+    medicationNote: "",
+  },
+
+  /* ■ 選択肢 */
+  options: {
+    // 痛みの強さ（value・cls は変えない。symbol はカレンダー・表で使う1文字）
+    painLevels: [
+      { value: 0, label: "なし",     symbol: "－", desc: "",                          cls: "p0" },
+      { value: 1, label: "軽い",     symbol: "軽", desc: "仕事や家事はふつうにできる",     cls: "p1" },
+      { value: 2, label: "中くらい", symbol: "中", desc: "仕事や家事に差しつかえる",       cls: "p2" },
+      { value: 3, label: "強い",     symbol: "強", desc: "寝込む、仕事や家事ができない",   cls: "p3" },
+    ],
+    // 1日の区分（id は変えない）
+    timeSlots: [
+      { id: "am",    label: "午前" },
+      { id: "pm",    label: "午後" },
+      { id: "night", label: "夜" },
+    ],
+    // 生活への支障（value は変えない。short は表で使う短い表記）
+    impactLevels: [
+      { value: 0, label: "なし",       sub: "",                 short: "－" },
+      { value: 1, label: "少しあった", sub: "",                 short: "少し" },
+      { value: 2, label: "大きかった", sub: "休んだ・寝込んだ", short: "大" },
+    ],
+    // 薬の効き目（id は変えない）
+    effects: [
+      { id: "good", symbol: "○", label: "よく効いた" },
+      { id: "some", symbol: "△", label: "少し効いた" },
+      { id: "none", symbol: "×", label: "効かなかった" },
+    ],
+    // 痛み方（id は変えない）
+    painTypes: [
+      { id: "throb", label: "ズキズキ脈打つ",       short: "ズキズキ" },
+      { id: "tight", label: "締めつけられる・重い", short: "締めつけ・重い" },
+      { id: "other", label: "その他",               short: "その他" },
+    ],
+    // 一緒に出た症状（id は変えない）
+    symptoms: [
+      { id: "nausea", label: "吐き気・吐いた",                 short: "吐き気" },
+      { id: "photo",  label: "光がまぶしい",                   short: "光" },
+      { id: "phono",  label: "音がつらい",                     short: "音" },
+      { id: "aura",   label: "目の前がチカチカする（前兆）",   short: "前兆" },
+      { id: "dizzy",  label: "めまい",                         short: "めまい" },
+    ],
+    // きっかけ（id は変えない）
+    triggers: [
+      { id: "sleepless", label: "寝不足" },
+      { id: "oversleep", label: "寝すぎ" },
+      { id: "stress",    label: "ストレス" },
+      { id: "weather",   label: "天気・気圧" },
+      { id: "alcohol",   label: "お酒" },
+      { id: "hunger",    label: "空腹" },
+      { id: "crowd",     label: "人混み" },
+    ],
+    // よく使う頭痛薬（記録画面に、はじめから並ぶ候補。患者さんは「設定」で使わないものを消せます）
+    presetMeds: ["市販薬", "カロナール", "ロキソニン", "イブ", "トリプタン", "レイボー", "ナルティーク"],
+    // 薬を飲んだ時刻のかんたん入力
+    quickTimes: [
+      { label: "朝", time: "07:00" },
+      { label: "昼", time: "12:00" },
+      { label: "夕", time: "18:00" },
+      { label: "夜", time: "22:00" },
+    ],
+  },
+
+  /* ■ 画面の文言 */
+  text: {
+    /* 共通 */
+    privacyBadge: "記録はこのスマホの中だけに保存",
+    nav: { record: "記録", month: "カレンダー", advice: "アドバイス", doctor: "医師に|見せる", settings: "設定" },   // 「|」は、せまい画面で折り返してよい位置（画面には出ません）
+    demoBanner: "見本データを表示しています。この画面での入力は保存されません。",
+    demoExit: "見本を終了する",
+    demoPick: "見本の種類",
+    demoDefault: "標準の見本",
+    demoNote: "この見本について",
+    storageErrorBanner: "この端末・ブラウザでは記録を保存できない状態です（プライベートブラウズなど）。通常のブラウザで開き直してください。",
+    saved: "保存しました",
+    saveError: "保存できませんでした。端末の空き容量やブラウザの設定を確認してください。",
+    cancel: "やめる",
+    close: "閉じる",
+    add: "追加する",
+    remove: "削除",
+    now: "いま",
+    back: "もどる",
+    dayUnit: "日",
+    noticesTitle: "ご注意",
+
+    /* 記録 */
+    recordTitle: "記録",
+    prevDay: "前の日",
+    nextDay: "次の日",
+    goToday: "今日にもどる",
+    pickDate: "日付を選ぶ",
+    todayBadge: "今日",
+    recordedBadge: "記録あり",
+    notRecordedBadge: "まだ記録なし",
+    autosave: "入力は自動で保存されます。あとから直すこともできます。",
+    charaToday: "今日の頭痛を記録しましょう。タップするだけで、自動で保存されます。",
+    charaTodayDone: "今日の記録ができています。あとから直すこともできます。",
+    charaPast: "過ぎた日の記録も、ここで入力したり直したりできます。",
+    quickNoneToday: "今日は頭痛なし",
+    quickNoneDay: "この日は頭痛なし",
+    quickNoneSub: "午前・午後・夜をすべて「なし」にします",
+    painTitle: "1. 痛みの強さ",
+    painGroupLabel: "{slot}の痛みの強さ",
+    impactTitle: "2. 生活への支障（その日全体）",
+    medsTitle: "3. 頭痛のときに飲んだ薬",
+    medsEmpty: "この日の薬の記録はまだありません。",
+    medsAddHint: "飲んだ薬をタップすると追加されます（1日に何回でも）。ここにない薬は「ほかの薬の名前を入れる」から入れてください。",
+    medsAddFirstHint: "はじめは「ほかの薬の名前を入れる」から薬の名前を入れてください。次からはタップで選べます。",
+    medsNew: "ほかの薬の名前を入れる",
+    medsNamePlaceholder: "薬の名前（例：ロキソニン）",
+    medsNameEmpty: "薬の名前を入れてください",
+    medsTime: "飲んだ時刻",
+    medsEffect: "効き目",
+    medsEffectHint: "効き目は、あとで分かってから選んでもかまいません。",
+    medsRemoved: "薬の記録を削除しました",
+    mensTitle: "4. 生理",
+    mensToggle: "この日は生理だった",
+    mensHelp: "生理の日はタップして印を付けてください。生理の欄は「設定」で非表示にできます。",
+    optionalTitle: "くわしく記録する（任意）",
+    optionalHelp: "分かる範囲でよいです。あとから足すこともできます。",
+    painTypeTitle: "5. 痛み方",
+    symptomsTitle: "6. 一緒に出た症状（いくつでも）",
+    triggersTitle: "7. きっかけ（いくつでも）",
+    memoTitle: "メモ（自由に）",
+    memoPlaceholder: "例：夕方から雨。残業で帰りが遅かった。",
+    deleteDay: "この日の記録を消す",
+    deleteDayTitle: "この日の記録を消しますか？",
+    deleteDayBody: "{date} の記録をすべて消します。元に戻せません。",
+    deleteConfirm: "消す",
+    deletedDay: "この日の記録を消しました",
+
+    /* 月のまとめ（カレンダー） */
+    monthTitle: "月のまとめ",
+    prevMonth: "前の月",
+    nextMonth: "次の月",
+    thisMonth: "今月",
+    calHint: "日付をタップすると、その日の記録を開いて直せます。",
+    legendTitle: "見かた",
+    legendPain: "その日いちばん強かった痛み",
+    legendNoRecord: "空欄＝記録なし",
+    markMed: "薬",
+    markMens: "生理",
+    legendMed: "頭痛薬を飲んだ日",
+    legendMens: "生理の日",
+    statsTitle: "この月の集計",
+    statRecorded: "記録した日数",
+    statHeadache: "頭痛があった日数",
+    statSevere: "強い頭痛の日数",
+    statImpact: "生活に支障があった日数",
+    statImpactMajor: "うち大きかった日",
+    statMedDays: "頭痛薬を飲んだ日数",
+    statByMed: "薬の名前ごとの服用日数",
+    statByMedNone: "この月は薬の記録がありません。",
+    toDoctor: "医師に見せる画面を開く",
+
+    /* 医師に見せる */
+    doctorTitle: "医師に見せる",
+    doctorIntro: "受診のときは、この画面をそのまま医師にお見せください。",
+    printBtn: "印刷する（A4 1枚）",
+    printHint: "印刷の画面で用紙を「A4・縦」にしてください。iPhoneはSafariで開いているときに印刷できます。氏名と診察券番号は印刷したあとに手書きしてください。",
+    col: { day: "日", am: "午前", pm: "午後", night: "夜", meds: "飲んだ薬（時刻・効き目）", mens: "生理", impact: "支障", memo: "痛み方・症状・きっかけ・メモ" },
+    nameBlank: "氏名",
+    idBlank: "診察券番号",
+    printBlankHint: "（手書きしてください）",
+    printedOn: "印刷日",
+    legendImpact: "支障",
+    legendEffect: "効き目",
+    legendMensSymbol: "●＝生理",
+    moreDoses: "ほか{n}回",   // 印刷で、1日の薬が3回以上のとき2行目の後ろに付ける
+
+    /* 設定とデータ */
+    settingsTitle: "設定とデータ",
+    storageTitle: "記録の保存について",
+    storageWhere: "保存先：このスマホ（この端末のブラウザの中）",
+    persistOk: "保存の保護：有効（ブラウザが自動で消しにくくなっています）",
+    persistNo: "保存の保護：未確認（記録を続けると自動でブラウザに求めます）",
+    recordedCount: "記録した日数：{n}日",
+    lastExport: "最後の書き出し：{date}",
+    neverExported: "まだ書き出し（バックアップ）をしていません。",
+    exportTitle: "記録の書き出し（バックアップ）",
+    exportDesc: "記録をファイルにして、この端末やクラウド（iCloud・Googleドライブなど）に保存できます。機種変更やデータ削除に備えて、月に1回ほどの書き出しをおすすめします。",
+    exportFile: "ファイルに保存する",
+    exportShare: "共有メニューで送る",
+    exportCopy: "文字としてコピーする",
+    exported: "書き出しました",
+    exportFailed: "書き出せませんでした。「共有メニューで送る」や「文字としてコピーする」をお試しください。",
+    copied: "コピーしました。メモアプリなどに貼り付けて保存してください。",
+    copyFailed: "自動でコピーできませんでした。下の文字を長押しして全部選び、コピーしてください。",
+    copyFallbackLabel: "書き出した文字",
+    shareFailed: "共有できませんでした",
+    importTitle: "記録の読み込み",
+    importDesc: "書き出したファイルを読み込むと、記録を戻せます（機種変更のときなど）。",
+    importFile: "ファイルを選んで読み込む",
+    importPasteToggle: "文字を貼り付けて読み込む",
+    importPastePlaceholder: "「文字としてコピーする」で保存した文字を、ここに貼り付けてください",
+    importPasteRun: "読み込む",
+    importInvalid: "読み込めませんでした。頭痛ダイアリーで書き出したファイル（文字）を選んでください。",
+    importEmpty: "記録が入っていないファイルです。",
+    importConfirmTitle: "記録を読み込みますか？",
+    importConfirmBody: "{n}日分の記録（{from} 〜 {to}）が見つかりました。",
+    importMerge: "いまの記録に追加する",
+    importMergeHint: "同じ日付は、読み込んだ内容で上書きされます。",
+    importReplace: "いまの記録を消して置き換える",
+    imported: "読み込みました",
+    displayTitle: "表示の設定",
+    mensSetting: "生理の欄を表示する",
+    on: "表示する",
+    off: "表示しない",
+    medsCandTitle: "薬の名前の候補",
+    medsCandDesc: "記録画面でタップして選べる薬の名前です。使わないものは消せます（過去の記録は消えません）。",
+    medsCandEmpty: "まだ薬の名前はありません。記録画面で薬を追加すると、ここに並びます。",
+    medsCandRestore: "消した候補を元に戻す",
+    homeTitle: "ホーム画面に追加する",
+    homeDesc: "ホーム画面から開くと、アプリのように使えて、記録が消えにくくなります。",
+    homeLink: "追加のしかたを見る",
+    dangerTitle: "すべての記録を消す",
+    dangerDesc: "この端末に保存されているすべての記録を消します。先に「書き出し」をしておくと安心です。",
+    deleteAll: "すべての記録を消す",
+    deleteAllTitle: "本当にすべての記録を消しますか？",
+    deleteAllBody: "{n}日分の記録と、自分で追加した薬の名前をすべて消します。元に戻せません。",
+    deleteAllConfirm: "すべて消す",
+    deletedAll: "すべての記録を消しました",
+    reminderTitle: "記録の書き出し（バックアップ）のおすすめ",
+    reminderBody: "記録はこのスマホの中だけに保存されています。月に1回ほどファイルに書き出しておくと、機種変更やデータ削除のときも安心です。",
+    reminderNow: "いま書き出す",
+    reminderLater: "あとで",
+    aboutTitle: "このページについて",
+    aboutBody: "{clinic} の患者さん向けの頭痛の記録表です。記録はこの端末の中だけに保存され、どこにも送信されません。",
+
+    /* ホーム画面に追加する方法 */
+    help: {
+      title: "ホーム画面に追加する方法",
+      intro: "ホーム画面に追加すると、アプリのように開けて、記録が消えにくくなります。追加したあとは、いつもホーム画面のアイコンから開いてください。",
+      iphoneTitle: "iPhone（Safari）の場合",
+      iphoneSteps: [
+        "Safariでこのページを開きます。",
+        "画面の下（または上）にある「共有」ボタン（四角から上向きの矢印が出ているマーク）を押します。",
+        "メニューをスクロールして「ホーム画面に追加」を選びます。",
+        "右上の「追加」を押すと、ホーム画面に「頭痛ダイアリー」のアイコンができます。",
+      ],
+      androidTitle: "Android（Chrome）の場合",
+      androidSteps: [
+        "Chromeでこのページを開きます。",
+        "右上の「⋮」（縦に点が3つ）を押します。",
+        "「ホーム画面に追加」または「アプリをインストール」を選びます。",
+        "「追加」（または「インストール」）を押すと、ホーム画面にアイコンができます。",
+      ],
+      cautionTitle: "大切な注意",
+      cautions: [
+        "iPhoneでは、ホーム画面のアイコンから開いた記録と、Safariで開いた記録は別々に保存されます。追加したあとは、いつも同じアイコンから開いてください。",
+        "すでにSafariで記録していた場合は、Safari側の「設定」→「ファイルに保存する」で書き出してから、ホーム画面のアイコンから開いて「読み込み」をすると、記録を移せます。",
+        "ブラウザの「履歴とWebサイトデータを消去」などをすると、記録も消えます。月に1回ほど「書き出し」をしておくと安心です。",
+        "プライベートブラウズ（シークレットモード）では、記録は保存されません。",
+      ],
+    },
+  },
+
+  /* ■ アドバイス画面 ―― 判定の基準と文面（公開前に医師が確認してください）
+     ・記録をもとに「まず確認したいこと」「あなたの記録から」「頭痛薬の使い方の基本」「毎日のセルフケアの基本」を表示します。
+     ・数字（日数や回数の基準）と文章は、すべてこの中にあります。変えたいときはここだけ直してください。
+     ・文中の {n} {limit} などは、記録から計算した数字に置き換わります（消さないでください）。 */
+  advice: {
+    periodDays: 30,          // 1つの期間の長さ（直近30日・その前の30日・さらに前の30日をくらべます）
+    minRecordedDays: 10,     // 直近の期間で、記録がこの日数より少ないときは「記録が少ない」と表示
+
+    /* 薬の種類分け：薬の名前に keywords の文字が入っていれば、その種類として数えます（いちばん長く一致したものを採用）。
+       limitDays＝1か月（30日）あたりの目安の日数。この日数「以上」で「目安以上」と表示します（画面では「月◯日未満」と案内）。0＝目安なし。
+       cautionDays＝この日数以上で「増えてきています」と早めに知らせます（0＝知らせない）。
+       countTowardMoh＝「薬の使いすぎによる頭痛」の目安の計算に入れるか。
+       acute＝頭痛が起きたときに飲む薬か（「頭痛薬を飲んだ日」の合計に入れるか）。
+       tableNote＝日数の表で、その種類の行に添える説明（なくてもよい）。 */
+    medClasses: [
+      { id: "gepant",  label: "ゲパント",       limitDays: 0,  cautionDays: 0,  countTowardMoh: false, acute: true,
+        tableNote: "日数の目安は決まっていません。",
+        keywords: ["ナルティーク", "リメゲパント", "アクイプタ", "アトゲパント", "ゲパント"] },
+      { id: "ditan",   label: "ラスミジタン",   limitDays: 10, cautionDays: 8,  countTowardMoh: true,  acute: true,
+        tableNote: "トリプタンと同じ目安で数えています。",
+        keywords: ["レイボー", "ラスミジタン"] },
+      { id: "triptan", label: "トリプタン",     limitDays: 10, cautionDays: 8,  countTowardMoh: true,  acute: true,
+        keywords: ["トリプタン", "イミグラン", "スマトリプタン", "ゾーミッグ", "ゾルミトリプタン", "レルパックス", "エレトリプタン", "マクサルト", "リザトリプタン", "アマージ", "ナラトリプタン"] },
+      { id: "ergot",   label: "エルゴタミン",   limitDays: 10, cautionDays: 8,  countTowardMoh: true,  acute: true,
+        keywords: ["エルゴタミン", "クリアミン"] },
+      { id: "opioid",  label: "オピオイドを含む痛み止め", limitDays: 10, cautionDays: 8, countTowardMoh: true, acute: true,
+        keywords: ["トラムセット", "トアラセット", "トラマール", "トラマドール", "ワントラム", "ツートラム", "コデイン"] },
+      { id: "combo",   label: "市販の頭痛薬・複合鎮痛薬", limitDays: 10, cautionDays: 8, countTowardMoh: true, acute: true,
+        tableNote: "複合鎮痛薬は、痛み止めにカフェインなどを合わせた薬です。",
+        keywords: ["市販", "イブ", "バファリン", "ノーシン", "セデス", "ナロン", "エキセドリン", "サリドン", "ロキソニンSプレミアム", "プレミアム", "SG配合", "SG顆粒", "複合", "配合"] },
+      { id: "simple",  label: "痛み止め（アセトアミノフェン・NSAIDs）", limitDays: 15, cautionDays: 10, countTowardMoh: true, acute: true,
+        keywords: ["カロナール", "アセトアミノフェン", "タイレノール", "ロキソニン", "ロキソプロフェン", "イブプロフェン", "ブルフェン", "リングルアイビー", "ボルタレン", "ジクロフェナク", "ナイキサン", "ナプロキセン", "セレコックス", "セレコキシブ", "アスピリン", "ポンタール", "メフェナム酸", "インドメタシン", "インテバン"] },
+      { id: "kampo",   label: "漢方薬",         limitDays: 0,  cautionDays: 0,  countTowardMoh: false, acute: false,
+        keywords: ["呉茱萸湯", "ごしゅゆとう", "五苓散", "ごれいさん", "葛根湯", "かっこんとう", "釣藤散", "ちょうとうさん", "川芎茶調散", "漢方"] },
+      { id: "antiemetic", label: "吐き気止め",  limitDays: 0,  cautionDays: 0,  countTowardMoh: false, acute: false,
+        keywords: ["ナウゼリン", "ドンペリドン", "プリンペラン", "メトクロプラミド", "吐き気止め"] },
+    ],
+    /* 名前から種類がわからない薬（成分がわからない市販薬などを含む）は、少ないほうの目安（月10日未満）で数えます */
+    unknownClass: { id: "other", label: "種類がわからない薬", limitDays: 10, cautionDays: 8, countTowardMoh: true, acute: true },
+    medTableAlways: ["triptan", "combo", "simple"],   // 記録がなくても、日数の表にいつも出す種類
+
+    /* 薬の使いすぎによる頭痛（薬剤の使用過多による頭痛）の目安 */
+    moh: {
+      multiLimitDays: 10,     // 2種類以上を使ったとき、合わせた日数の目安（この日数以上で「目安以上」）
+      multiCautionDays: 8,    // 合わせた日数がこの日数以上で「増えてきています」（0＝知らせない）
+      sustainedWindows: 3,    // 「目安以上」がこの数の期間（＝約3か月）続いたら「続いています」と表示
+      manyDays: 10,           // 目安に当たらなくても、頭痛薬を飲んだ日がこの日数以上なら「予防の治療を相談できます」と案内（0＝案内しない）
+    },
+    /* 頭痛をがまんした日（薬の記録がない日） */
+    untreated: { minPain: 2, minDays: 2 },      // minPain：2＝中くらい以上／minDays：直近の期間でこの日数以上あれば表示
+    /* 薬の効き目 */
+    effect: { minRated: 3, poorRatio: 0.5, goodRatio: 0.7 },   // 効き目の記録がminRated回以上あるとき、△と×の割合・○の割合で判定
+    /* 飲むのが遅めだった日：痛みがあった時間帯の終わりから gapHours 時間以上あとに、その日はじめての薬を飲んだ日 */
+    late: { slotEnd: { am: "12:00", pm: "18:00" }, gapHours: 3, minDays: 2 },
+    /* 頭痛の日数 */
+    frequency: { chronicDays: 15, impactDays: 3 },   // chronicDays：頭痛の日がこの日数以上で「早めに受診」／impactDays：支障があった日がこの日数以上で「予防の治療を相談」
+    /* 前の期間とのくらべ */
+    trend: { minRecorded: 20, up: 3, down: 3 },
+    /* きっかけ */
+    trigger: { minCount: 2, maxCards: 3 },
+    /* 生理の前後：生理が始まる daysBefore 日前〜始まって daysAfterStart 日後までを「生理の前後」とみます。
+       直近の最大3回のうち minHits 回以上で頭痛が重なり、かつ、偶然とは考えにくい偏り（確率 alpha 以下）のときだけ表示 */
+    mens: { lookbackDays: 100, daysBefore: 2, daysAfterStart: 2, newCycleGapDays: 10, minCycles: 2, minHits: 2, alpha: 0.05 },
+    /* 土日：土日の頭痛の割合が平日の ratio 倍以上で、かつ、偶然とは考えにくい偏り（確率 alpha 以下）のときだけ表示 */
+    weekend: { lookbackDays: 60, minWeekendRecorded: 6, minWeekdayRecorded: 10, minWeekendHeadache: 3, ratio: 1.5, alpha: 0.05 },
+    /* 朝（午前）から */
+    morning: { minDays: 4, ratio: 0.6 },
+    /* 頭痛が起きたときの過ごし方（痛み方・症状の記録がこの日数以上あれば表示） */
+    attack: { minDays: 2 },
+
+    /* ---- ここから文面 ---- */
+    text: {
+      navLabel: "アドバイス",
+      title: "アドバイス",
+      intro: "記録をもとに、ふだんの生活で工夫できることをまとめました。",
+      summaryTitle: "直近{period}日のまとめ",
+      sumRecorded: "記録した日",
+      sumHeadache: "頭痛があった日",
+      sumMed: "頭痛薬を飲んだ日",
+      sumPrev: "前の{period}日：{n}日",
+      sumPrevNone: "前の{period}日：記録が少ないため表示しません",
+      priorityTitle: "まず確認したいこと",
+      priorityNone: "いまの記録の範囲では、とくに急いで確認したい点は見当たりません。",
+      patternTitle: "あなたの記録から",
+      patternNone: "きっかけや痛み方の記録が増えると、ここにあなたに合った工夫が表示されます。",
+      goodTitle: "よい点",
+      medTitle: "頭痛薬の使い方の基本",
+      basicTitle: "毎日のセルフケアの基本",
+      aboutTitle: "このアドバイスについて",
+      factLabel: "記録から",
+      tipsLabel: "できること",
+      levelTags: { alert: "医師に相談", caution: "注意", info: "ヒント", good: "よい点" },
+      medTableTitle: "直近{period}日に頭痛薬を飲んだ日数（種類ごと）",
+      medTableLimit: "目安：月{limit}日未満",
+      medTableNoLimit: "日数の目安はありません。",
+      medTableNames: "記録された名前：{names}",
+      medTableNone: "直近{period}日に、頭痛薬の記録はありません。",
+      medTableNote: "薬の名前から自動で種類を分けています。ちがっているときは、医師や薬剤師に確認してください。",
+      medRowMulti: "複数の種類を合わせて",
+      medStateTags: { approach: "増えています", over: "目安以上", sustained: "目安以上が続く" },
+      mohItem: "{label}を飲んだ日：{days}日（目安は月{limit}日未満）",
+      mohMulti: "2種類以上の頭痛薬を合わせた日数：{days}日（目安は月{limit}日未満）",
+      mohSustained: "目安以上の状態が、約{months}か月続いています。",
+      reviewToggleOn: "確認用：すべてのアドバイスを表示する",
+      reviewToggleOff: "確認用の表示をやめる",
+      reviewNote: "確認用の表示です。記録に関係なく、すべてのアドバイス文を表示しています（数字は例です）。",
+    },
+
+    /* 「まず確認したいこと」「あなたの記録から」に出るカード。title＝見出し、fact＝記録の数字、tips＝できること */
+    cards: {
+      few_records: {
+        title: "記録がまだ少ないようです",
+        fact: "直近{period}日のうち、記録があるのは{n}日です。",
+        tips: [
+          "頭痛がない日も「今日は頭痛なし」を押しておくと、変化がわかりやすくなります。",
+          "2週間ほど記録がたまると、あなたの記録に合ったアドバイスが増えます。",
+        ],
+      },
+      freq_chronic: {
+        title: "頭痛のある日が、月の半分以上あります",
+        fact: "直近{period}日で、頭痛があった日は{n}日でした。",
+        tips: [
+          "頭痛の日が多いときは、治療を見直すことで楽になることがあります。",
+          "「医師に見せる」の画面を持って、早めに受診してください。",
+          "頭痛薬を飲んだ日数も、あわせて医師に伝えてください。",
+        ],
+      },
+      /* 頭痛が月の半分以上あり、かつ、薬の日数が目安以上の状態が約3か月続いているとき（上の freq_chronic と下の moh_sustained を1つにまとめたもの） */
+      moh_criteria: {
+        title: "頭痛が月の半分以上あり、薬を飲む日が多い状態も続いています",
+        fact: "直近{period}日で、頭痛があった日は{hd}日でした。",
+        tips: [
+          "薬の使いすぎによる頭痛（薬剤の使用過多による頭痛）の可能性があります。",
+          "これは診断ではありません。早めに受診して、この記録を医師に見せてください。",
+          "自己判断で急に薬をやめたり、痛みをがまんしたりしないでください。",
+          "治療によって、頭痛の日が減ることがあります。",
+        ],
+      },
+      moh_sustained: {
+        title: "頭痛薬を飲む日が多い状態が、続いています",
+        tips: [
+          "薬を飲む日が多い状態が続くと、かえって頭痛が増えることがあります。",
+          "早めに受診して、頭痛の回数を減らす治療（予防の治療）を相談してください。",
+          "自己判断で急に薬をやめたり、痛みをがまんしたりしないでください。",
+        ],
+      },
+      moh_over: {
+        title: "頭痛薬を飲んだ日が、目安の日数以上になっています",
+        tips: [
+          "この状態が3か月をこえて続くと、薬の使いすぎによる頭痛が起こることがあります。",
+          "痛みをがまんして減らすのではなく、頭痛そのものを減らす方法があります。",
+          "次の受診のとき、この記録を見せて、予防の治療を相談してください。",
+        ],
+      },
+      moh_approach: {
+        title: "頭痛薬を飲んだ日が、増えてきています",
+        tips: [
+          "数えるのは「飲んだ回数」ではなく「飲んだ日数」です。",
+          "痛みをがまんする必要はありません。",
+          "飲む日が増えてきたときは、予防の治療で減らせることがあります。",
+          "受診のとき、この記録を見せてご相談ください。",
+        ],
+      },
+      freq_prevent: {
+        title: "頭痛を減らす治療（予防の治療）を相談できます",
+        factImpact: "直近{period}日で、生活に支障があった日は{n}日でした。",
+        factMeds: "直近{period}日で、頭痛薬を飲んだ日は{n}日でした。",
+        tips: [
+          "予防の治療は、頭痛の回数や強さを減らすことを目指すものです。",
+          "支障のある頭痛が月3日以上ある、薬を飲む日が多い、というときに検討されます。",
+          "次の受診のとき、この記録を見せて相談してみてください。",
+        ],
+      },
+      untreated: {
+        title: "頭痛をがまんした日があるようです",
+        fact: "中くらい以上の頭痛があり、薬の記録がない日が{n}日ありました。",
+        tips: [
+          "頭痛がある日は、がまんせずに頭痛薬をきちんと使うことがすすめられています。",
+          "痛みが軽いうちに早めに飲むと、効きやすいとされています。",
+          "薬が合わない、飲みたくない理由があるときは、医師に相談してください。",
+        ],
+      },
+      effect_poor: {
+        title: "頭痛薬が十分に効いていない日があるようです",
+        fact: "効き目を記録した{rated}回のうち、「少し効いた」「効かなかった」が{poor}回でした。",
+        factLate: "痛みが出た時間帯から{hours}時間以上あとに薬を飲んだ日が、{n}日ありました。",
+        tips: [
+          "痛みが軽いうち、頭痛が始まって早いうちに飲むと、効きやすいとされています。",
+          "早めに飲んでも効きにくいときは、薬の種類や飲み方を見直すことができます。",
+          "受診のとき、「医師に見せる」の画面で効き目の記録を見せてください。",
+        ],
+      },
+      late_intake: {
+        title: "薬を飲むタイミングが、遅めの日があるようです",
+        fact: "痛みが出た時間帯から{hours}時間以上あとに薬を飲んだ日が、{n}日ありました。",
+        tips: [
+          "痛みが軽いうち、頭痛が始まって早いうちに飲むと、効きやすいとされています。",
+          "強くなるまでがまんしてから飲むと、効きにくくなることがあります。",
+        ],
+      },
+      trend_up: {
+        title: "頭痛の日が、前の{period}日より増えています",
+        fact: "前の{period}日は{prev}日、直近の{period}日は{n}日でした。",
+        tips: [
+          "睡眠・食事・忙しさなど、生活に変化がなかったか振り返ってみてください。",
+          "増えた状態が続くときは、受診して相談してください。",
+        ],
+      },
+      aura_note: {
+        title: "前兆（目の前がチカチカする）の記録があります",
+        fact: "直近{period}日で{n}日ありました。",
+        tips: [
+          "前兆があることを、受診のとき医師に伝えてください。",
+          "ほかの病院や薬局で薬をもらうときも、前兆のある頭痛があることを伝えてください。",
+        ],
+      },
+      trend_down: {
+        title: "頭痛の日が、前の{period}日より減っています",
+        fact: "前の{period}日は{prev}日、直近の{period}日は{n}日でした。",
+        tips: ["今の生活や治療が合っているのかもしれません。このまま続けていきましょう。"],
+      },
+      effect_good: {
+        title: "頭痛薬がよく効いているようです",
+        fact: "効き目を記録した{rated}回のうち、「よく効いた」が{good}回でした。",
+        tips: ["効き方が変わってきたら、早めに医師に伝えてください。"],
+      },
+      no_headache: {
+        title: "この{period}日、頭痛の記録はありませんでした",
+        fact: "記録した{n}日すべてで、頭痛は「なし」でした。",
+        tips: ["よい状態が続いています。生活のリズムを保っていきましょう。"],
+      },
+      trigger: {
+        title: "「{name}」を選んだ日が{n}日ありました",
+        fact: "直近{period}日の記録です。きっかけは人によってちがいます。",
+      },
+      mens: {
+        title: "生理の前後に、頭痛が出やすいようです",
+        fact: "直近{cycles}回の生理のうち{hits}回で、生理が始まる2日前から3日目までに頭痛の記録がありました。",
+        tips: [
+          "生理の前後は、睡眠や食事などの生活リズムを、とくに整えてみてください。",
+          "生理の時期の頭痛には、時期に合わせた治療の工夫があります。",
+          "受診のとき、生理と頭痛の記録を医師に見せて相談してください。",
+        ],
+      },
+      weekend: {
+        title: "土日に頭痛が多いようです",
+        fact: "直近{days}日で、土日は{wr}日のうち{wh}日、平日は{dr}日のうち{dh}日に頭痛がありました。",
+        tips: [
+          "休みの日も、起きる時刻と朝食の時刻を平日とそろえてみてください。",
+          "寝すぎや、いつものコーヒーの時間がずれることが、きっかけになることがあります。",
+          "忙しさから解放されたあとに、頭痛が出ることもあります。",
+        ],
+      },
+      morning: {
+        title: "朝（午前）から頭痛がある日が多いようです",
+        fact: "頭痛があった{hd}日のうち{n}日は、午前から痛みがありました。",
+        tips: [
+          "寝不足や寝すぎ、寝る前のお酒が関係することがあります。",
+          "いびきが大きい、日中の眠気が強いという方は、医師に伝えてください。",
+          "頭痛薬を飲む日が多い方では、朝の頭痛が増えることがあります。",
+        ],
+      },
+      attack_migraine_like: {
+        title: "ズキズキする頭痛や、吐き気・光・音がつらい頭痛のとき",
+        fact: "直近{period}日で{n}日ありました。",
+        tips: [
+          "暗くて静かな場所で横になって休むと、楽になることがあります。",
+          "動くと痛みが強くなることがあるので、無理をしないようにしましょう。",
+          "痛むところを冷やすと、楽になることがあります。",
+        ],
+      },
+      attack_tension_like: {
+        title: "締めつけられる・重い頭痛のとき",
+        fact: "直近{period}日で{n}日ありました。",
+        tips: [
+          "首や肩をゆっくり動かす体操やストレッチが、役に立つことがあります。",
+          "入浴や蒸しタオルで首や肩を温めると、楽になることがあります。",
+          "同じ姿勢が続くときは、ときどき体を動かしてみてください。",
+        ],
+      },
+    },
+
+    /* きっかけごとの「できること」（id は options.triggers と同じ） */
+    triggerTips: {
+      sleepless: [
+        "寝る時刻と起きる時刻を、できるだけ毎日そろえてみてください。",
+        "寝る前のスマホやカフェインをひかえると、眠りやすくなることがあります。",
+      ],
+      oversleep: [
+        "休みの日も、起きる時刻を平日と大きく変えないのがおすすめです。",
+        "「寝だめ」より、毎日の睡眠時間をそろえる方がよいとされています。",
+      ],
+      stress: [
+        "深呼吸や軽いストレッチなど、短い休けいをこまめに入れてみてください。",
+        "予定をつめこみすぎず、休む時間を先に決めておく方法もあります。",
+        "忙しさが一段落したあとに、頭痛が出ることもあります。",
+      ],
+      weather: [
+        "天気は変えられないので、くずれそうな日は睡眠と食事を整えておきましょう。",
+        "天気予報を見て、無理のない予定にしておくのも一つの方法です。",
+        "頭痛薬を手元に用意しておくと安心です。",
+      ],
+      alcohol: [
+        "お酒は、頭痛のきっかけになることがあります。",
+        "量をひかえる、頭痛が続く時期は飲まない、などを試してみてください。",
+        "飲むときは水も一緒にとり、空腹で飲まないようにしましょう。",
+      ],
+      hunger: [
+        "食事を抜くと、頭痛のきっかけになることがあります。",
+        "1日3食を、できるだけ決まった時間にとってみてください。",
+        "食事の間があくときは、軽いものを口にする工夫もあります。",
+      ],
+      crowd: [
+        "人混みでは、光・音・においが重なって負担になることがあります。",
+        "こまめに休けいをとる、静かな場所で休む、などを試してみてください。",
+        "まぶしさがつらいときは、サングラスや帽子が役に立つことがあります。",
+      ],
+    },
+
+    /* 頭痛薬の使い方の基本（いつも表示） */
+    medBasics: [
+      "頭痛薬は、痛みが軽いうち、頭痛が始まって早いうちに飲むと、効きやすいとされています。",
+      "強くなるまでがまんしてから飲むと、効きにくくなることがあります。",
+      "頭痛がある日は、がまんせずにきちんと使って、しっかり抑えることが大切です。",
+      "数えるのは「飲んだ回数」ではなく「飲んだ日数」です。",
+      "飲む日が多い状態が3か月をこえて続くと、薬の使いすぎによる頭痛が起こることがあります。",
+      "飲む日が増えてきたら、がまんするのではなく、予防の治療を医師に相談してください。",
+      "医師から飲み方の指示があるときは、その指示を優先してください。",
+    ],
+    /* 新しい種類の頭痛薬の説明（いつも表示）。公開前に、医師がかならず文面を確認してください。items を空の [] にすると表示しません。
+       薬の名前は「一般名（商品名：〇〇）」の形で書いています。 */
+    medNew: {
+      title: "新しい種類の頭痛薬について",
+      items: [
+        "ゲパントという種類の薬があります。リメゲパント（商品名：ナルティーク）などです。",
+        "ゲパントは、薬の使いすぎによる頭痛を起こしにくいと考えられています。",
+        "ただし、わかっているのは主に1年までの研究の結果です。飲む日が増えたときは、医師にご相談ください。",
+        "ラスミジタン（商品名：レイボー）は、起こしにくいかどうか、まだはっきりわかっていません。",
+        "そのため、このアプリではトリプタンと同じ目安（月10日未満）で数えています。",
+        "どの薬が合うかは、人によってちがいます。受診のときに医師にご相談ください。",
+      ],
+    },
+
+    /* 毎日のセルフケアの基本（いつも表示） */
+    basics: [
+      { head: "睡眠", body: "寝る時刻と起きる時刻を、休みの日もできるだけそろえましょう。" },
+      { head: "食事", body: "食事を抜かず、できるだけ決まった時間にとりましょう。水分もこまめに。" },
+      { head: "運動", body: "体調のよい日に、無理のない範囲で体を動かす習慣をつけましょう。" },
+      { head: "ストレス", body: "がんばったあとの休み方も大切です。深呼吸や軽い体操を取り入れてみてください。" },
+      { head: "きっかけ", body: "自分のきっかけを知っておくと役に立ちます。全部を避けようとしすぎなくて大丈夫です。" },
+      { head: "記録", body: "頭痛がない日も記録を続けて、受診のとき医師に見せましょう。" },
+    ],
+
+    /* このアドバイスについて（いつも表示） */
+    about: [
+      "このアドバイスは、あなたがこのスマホに記録した内容を、決まった基準にあてはめて表示しています。",
+      "診断ではありません。治療については、医師と相談して決めてください。",
+      "基準は『頭痛の診療ガイドライン2021』などを参考にしています。",
+    ],
+  },
+
+  /* ■ 見本データ（アドレスの末尾に ?demo を付けたときに表示。保存はされません）
+     ?demo=（例のid） で、アドバイス確認用の例（下のほうの「見本の例」）に切り替わります。 */
+  demo: {
+    medNames: ["ロキソニン", "トリプタン"],
+    memosHeadache: ["夕方から雨", "残業で帰りが遅かった", "朝から首こり", "昼ごはんを抜いた", "人混みで疲れた", "寝る前にスマホを長く見た"],
+    memosNone: ["よく眠れた", "休みの日", "散歩した"],
+  },
+};
+</script>
+<title>頭痛ダイアリー</title>
+<meta name="description" content="頭痛の記録表（頭痛ダイアリー）。記録はこの端末の中だけに保存され、どこにも送信されません。">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="頭痛ダイアリー＋">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/* ===== クリニックカラー（ロゴ由来）。色を変えるときは、ここだけ直します ===== */
+:root{
+  --navy:#2E449A;   /* 主色：見出し・主なボタン */
+  --cyan:#1DC2DD;   /* 副色：アクセント */
+  --cl:#E6F7FB;     /* 淡色：囲み・表の見出し */
+  --deep:#1F2E5C;   /* 濃紺 */
+  --red:#C00000;    /* 注意・強調 */
+  --ink:#1A1A1A;    /* 本文 */
+  --gray:#595959;   /* 補助の文字 */
+  --line:#D9D9D9;   /* 区切り線 */
+  --primary:var(--navy);--primary-dark:var(--navy);--primary-light:var(--cl);
+  --bg:#ffffff;--card:#ffffff;--tint:#F5FBFD;--text:var(--ink);--muted:var(--gray);--border:#BFC5CC;--field:#868E96;
+  /* 痛みの強さ：なし → 軽い → 中くらい → 強い（色が濃いほど強い） */
+  --p0-bg:#EFEFEF;--p0-fg:#595959;
+  --p1-bg:#B0EAF3;--p1-fg:#1F2E5C;
+  --p2-bg:#1DC2DD;--p2-fg:#1F2E5C;
+  --p3-bg:#2E449A;--p3-fg:#ffffff;
+  --med-bg:#ffffff;--med-fg:#2E449A;
+  --mens-bg:#FBEAEA;--mens-fg:#C00000;
+  --danger:var(--red);--danger-bg:#FBEAEA;--danger-line:#E3A3A3;--ok:var(--navy);--ok-bg:var(--cl);
+  --radius:12px;--nav-h:72px;
+}
+/* 游ゴシック（端末に入っているときだけ使う。外部からは読み込みません） */
+@font-face{font-family:"ClinicGothic";src:local("Yu Gothic Medium"),local("YuGothic-Medium"),local("YuGothic Medium");font-weight:400}
+@font-face{font-family:"ClinicGothic";src:local("Yu Gothic Bold"),local("YuGothic-Bold"),local("YuGothic Bold");font-weight:700}
+*{box-sizing:border-box}
+html{font-size:17px;-webkit-text-size-adjust:100%;background:var(--bg);scroll-padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px)}
+body{margin:0;font-family:"ClinicGothic","游ゴシック体",YuGothic,"游ゴシック","Yu Gothic","Hiragino Sans","Hiragino Kaku Gothic ProN",Meiryo,"Noto Sans JP","Noto Sans CJK JP",sans-serif;color:var(--text);background:var(--bg);line-height:1.5;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit;color:inherit}
+button{touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,.08);cursor:pointer;user-select:none;-webkit-user-select:none}
+h1,h2,h3{margin:0;line-height:1.3}
+h3{font-size:1rem;margin:14px 0 6px;color:var(--navy)}
+p{margin:0 0 .6em}
+ul,ol{margin:.2em 0 .6em;padding-left:1.4em}
+li{margin:.25em 0}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.container{max-width:760px;margin:0 auto;padding:0 16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ヘッダー */
+.app-header{background:#fff;color:var(--ink);padding:calc(10px + env(safe-area-inset-top)) 0 10px;border-bottom:1px solid var(--line)}
+.app-header .container{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{width:44px;height:44px;flex:none;display:block}
+.app-header h1{font-size:1.2rem;font-weight:700;color:var(--navy)}
+.app-header .clinic{font-size:.85rem;display:block;font-weight:400;color:var(--gray)}
+.privacy{display:inline-flex;align-items:center;gap:6px;background:var(--cl);color:var(--navy);border-radius:999px;padding:5px 12px;font-size:.85rem;line-height:1.3;font-weight:600}
+.privacy svg{flex:none}
+.banner{padding:10px 0;font-size:.95rem}
+.banner .container{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.banner.demo{background:var(--cl);color:var(--deep);border-bottom:1px solid var(--line)}
+.banner.error{background:var(--danger-bg);color:var(--danger)}
+.banner .btn{min-height:44px;padding:4px 12px;font-size:.95rem}
+
+/* カード・ボタン */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin:12px 0}
+.card h2{font-size:1.05rem;color:var(--navy);margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 .opt{font-size:.95rem;color:var(--muted);font-weight:400}
+.help{color:var(--muted);font-size:.95rem;margin:4px 0 8px}
+.help.small{font-size:.95rem}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-size:1rem;line-height:1.25;text-align:center;text-decoration:none;color:var(--text)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
+.btn.outline{border-color:var(--primary);color:var(--primary-dark);font-weight:700}
+.btn.danger{color:var(--danger);border-color:var(--danger-line);background:#fff}
+.btn.block{display:flex;width:100%}
+.btn.small{min-height:44px;padding:6px 12px;font-size:.95rem}
+.btn[disabled]{opacity:.4;cursor:default;transform:none}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn-row .btn{flex:1 1 auto}
+.btn-row.right{justify-content:flex-end}
+.center{text-align:center;margin:14px 0}
+.field{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.field label{font-weight:600}
+.lbl{font-weight:600;min-width:4.5em}
+
+/* 選択ボタン（セグメント・チップ） */
+.seg{display:grid;gap:6px}
+.seg.c2{grid-template-columns:repeat(2,1fr)}
+.seg.c2 .btn:only-child{grid-column:1 / -1}
+.seg.c3{grid-template-columns:repeat(3,auto)}
+.seg.c4{grid-template-columns:repeat(4,minmax(max-content,1fr))}
+.seg .btn{padding:14px 4px;flex-direction:column;gap:1px;min-height:54px}
+.seg .btn .sub{font-size:.95rem;color:var(--muted);font-weight:400;line-height:1.2}
+.seg .btn .big{font-size:1.35rem;line-height:1.1;display:block}
+.seg.effects{grid-template-columns:1fr}
+.seg.effects .btn{flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 40px 8px 14px;min-height:48px;text-align:left}
+.seg.effects .btn .lab{display:flex;align-items:center;gap:10px}
+.seg.effects .btn[aria-pressed="true"]::before{top:50%;left:auto;right:14px;transform:translateY(-50%);font-size:1rem}
+.btn[aria-pressed="true"]{border-color:var(--navy);background:var(--cl);color:var(--navy);font-weight:700;box-shadow:inset 0 0 0 2px var(--navy)}
+.seg .btn[aria-pressed="true"]::before{content:"✓";position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:.8rem;line-height:1;font-weight:700}
+.btn.lvl.p0[aria-pressed="true"]{background:var(--p0-bg);color:var(--p0-fg)}
+.btn.lvl.p1[aria-pressed="true"]{background:var(--p1-bg);color:var(--p1-fg)}
+.btn.lvl.p2[aria-pressed="true"]{background:var(--p2-bg);color:var(--p2-fg)}
+.btn.lvl.p3[aria-pressed="true"]{background:var(--p3-bg);color:var(--p3-fg);border-color:var(--deep);box-shadow:inset 0 0 0 2px var(--deep)}
+.quick{margin:4px 0 10px;flex-direction:column;gap:2px}
+.quick .sub{display:block;font-size:.95rem;font-weight:400;color:var(--muted)}
+.quick[aria-pressed="true"] .sub{color:var(--primary-dark)}
+.slot{margin:10px 0 4px}
+.slot .slot-label{font-weight:700;margin-bottom:4px}
+.legend-pain{font-size:.95rem;color:var(--muted);margin:6px 0 10px;display:grid;gap:3px}
+.legend-pain b{color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--border);background:#fff;font-size:1rem;line-height:1.25;color:var(--text)}
+.chip[aria-pressed="true"]{border-color:var(--navy);background:var(--cl);color:var(--navy);font-weight:700;box-shadow:inset 0 0 0 2px var(--navy)}
+.chip.add{border-color:var(--primary);color:var(--primary-dark);font-weight:700}
+.chip.ghost{border-style:dashed;color:var(--muted)}
+.chip.small{min-height:44px;padding:4px 12px;font-size:.95rem}
+.chip:active{transform:scale(.98)}
+
+/* 日付 */
+.datebar{display:grid;grid-template-columns:62px 1fr 62px;align-items:center;gap:6px}
+.datebar .date{text-align:center}
+.datebar .date-text{font-weight:700;font-size:1.12rem;color:var(--navy)}
+.nav-day{padding:4px 0;flex-direction:column;gap:0;min-height:52px;white-space:nowrap}
+.nav-day span[aria-hidden]{font-size:1.5rem;line-height:1}
+.nav-day .tiny{font-size:.88rem;color:var(--muted);white-space:nowrap}
+.badges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:2px}
+.badge{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.85rem;font-weight:700;line-height:1.5}
+.badge.today{background:var(--navy);color:#fff}
+.badge.done{background:var(--ok-bg);color:var(--ok)}
+.badge.none{background:#EFEFEF;color:var(--muted)}
+input[type=time],input[type=date],input[type=text]{min-height:46px;border:1.5px solid var(--field);border-radius:10px;padding:6px 10px;font-size:1rem;background:#fff;max-width:100%;-webkit-appearance:none;appearance:none}
+input[type=text]{flex:1 1 160px}
+input[type=time],input[type=date]{min-width:8.5em}
+input::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
+textarea{width:100%;min-height:84px;border:1.5px solid var(--field);border-radius:10px;padding:10px;font-size:1rem;line-height:1.5;resize:vertical;background:#fff}
+
+/* 薬 */
+.med{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--tint)}
+.med-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.med-name{font-weight:700;font-size:1.05rem}
+.med .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.med .row .seg{flex:1 1 240px}
+.newmed{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.newmed .btn{flex:0 0 auto}
+
+/* キャラクターと吹き出し */
+.chara-row{display:flex;align-items:center;gap:14px;margin:12px 0 4px}
+.chara-row .chara{flex:none;display:block;height:76px;width:auto}
+.chara-row .chara.doctor{height:84px}
+.bubble{position:relative;flex:1 1 auto;min-width:0;margin:0;background:var(--cl);color:var(--ink);border-radius:14px;padding:10px 14px;line-height:1.5}
+.bubble::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:0;border-right:9px solid var(--cl)}
+
+/* 下書きの印 */
+.draft{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;background:var(--navy);color:#fff;font-size:.75rem;font-weight:700;line-height:1.6;vertical-align:middle;white-space:nowrap}
+/* アドバイス */
+.adv{border:1px solid var(--line);border-left:5px solid var(--cyan);border-radius:10px;padding:12px 12px 8px;margin:10px 0;background:#fff}
+.adv.alert{border-left-color:var(--red)}
+.adv.caution{border-left-color:var(--navy)}
+.adv.good{background:var(--tint)}
+.adv h3{margin:0 0 6px;font-size:1.05rem;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.adv-tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.85rem;font-weight:700;line-height:1.6;background:var(--cl);color:var(--navy)}
+.adv.alert .adv-tag{background:var(--red);color:#fff}
+.adv.caution .adv-tag{background:var(--navy);color:#fff}
+.adv-fact{margin:6px 0;padding:8px 10px;background:var(--tint);border-radius:8px}
+.adv.good .adv-fact{background:#fff}
+.adv-fact b{color:var(--navy);margin-right:6px}
+.adv ul,.tips{margin:6px 0 2px;padding-left:1.3em}
+.adv li,.tips li{margin:.4em 0}
+.adv-sub{margin:16px 0 4px}
+.medrows{list-style:none;margin:8px 0 4px;padding:0}
+.medrows li{padding:9px 0;border-bottom:1px solid var(--line)}
+.medrows li:last-child{border-bottom:0}
+.medrows .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700}
+.medrows .top .d{color:var(--navy);white-space:nowrap}
+.medrows .sub2{color:var(--muted);font-size:.95rem}
+.medrows .st{display:inline-block;margin-left:6px;border-radius:999px;padding:0 8px;font-size:.85rem;font-weight:700;line-height:1.6;background:var(--navy);color:#fff;white-space:nowrap}
+.basic-list{list-style:none;margin:0;padding:0}
+.basic-list li{padding:9px 0;border-bottom:1px solid var(--line)}
+.basic-list li:last-child{border-bottom:0}
+.basic-list b{display:block;color:var(--navy)}
+.demo-pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;flex:1 1 100%;min-width:0;max-width:100%}
+.demo-pick select{flex:1 1 200px;min-width:0;width:100%}
+select{min-height:44px;font-size:1rem;border:1.5px solid var(--field);border-radius:10px;padding:6px 10px;background:#fff;color:var(--text);max-width:100%}
+.nav button span{word-break:keep-all;overflow-wrap:normal;text-align:center}
+
+/* 折りたたみ */
+.collapse-head{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:4px 0;min-height:44px;text-align:left}
+.collapse-head h2{margin:0}
+.collapse-head .chev{color:var(--muted);font-size:.95rem;flex:none;margin-left:8px}
+
+/* カレンダー */
+.monthbar{display:grid;grid-template-columns:62px 1fr 62px;align-items:center;gap:6px;margin-bottom:8px}
+.monthbar .month{text-align:center;font-weight:700;font-size:1.15rem;color:var(--navy)}
+.monthbar .thismonth-btn{display:block;margin:4px auto 0;font-weight:400}
+.cal-head{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+.cal-head .sun{color:var(--red)}.cal-head .sat{color:var(--navy)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-cell{position:relative;min-height:66px;border:1px solid var(--border);border-radius:8px;background:#fff;padding:19px 1px 3px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;color:var(--text)}
+.cal-cell.empty{background:transparent;border-color:transparent}
+.cal-cell.today{border-color:var(--primary);border-width:2px}
+.cal-cell.future{background:#FAFAFA}
+.cal-cell[disabled]{cursor:default}
+.cal-cell .d{position:absolute;top:3px;left:5px;font-size:.82rem;color:var(--muted);line-height:1;font-weight:600}
+.cal-cell.sun .d{color:var(--red)}.cal-cell.sat .d{color:var(--navy)}
+.sym{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-weight:700;font-size:1rem;line-height:1;flex:none}
+.sym.p0{background:var(--p0-bg);color:var(--p0-fg)}
+.sym.p1{background:var(--p1-bg);color:var(--p1-fg)}
+.sym.p2{background:var(--p2-bg);color:var(--p2-fg)}
+.sym.p3{background:var(--p3-bg);color:var(--p3-fg)}
+.cal-cell .marks{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.mark{font-size:.7rem;line-height:1.25;border-radius:4px;padding:0 3px;margin:0;font-weight:700;white-space:nowrap;border:1px solid transparent}
+.mark.med{background:var(--med-bg);color:var(--med-fg);border-color:var(--navy)}
+.mark.mens{background:var(--mens-bg);color:var(--mens-fg);border-color:var(--danger-line)}
+.legend{font-size:.95rem;color:var(--muted);margin-top:10px;display:grid;gap:6px}
+.legend .row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.legend .item{display:inline-flex;align-items:center;gap:4px}
+.legend b{color:var(--text)}
+
+/* 集計 */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{border-radius:10px;padding:10px 12px;background:var(--cl)}
+.stat .k{font-size:.95rem;color:var(--muted);line-height:1.3}
+.stat .v{font-size:1.55rem;font-weight:700;line-height:1.2;color:var(--navy)}
+.stat .v small{font-size:.9rem;font-weight:400}
+.stat .note{font-size:.95rem;color:var(--muted)}
+.medlist{margin:6px 0 0;padding:0;list-style:none}
+.medlist li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.medlist li:last-child{border-bottom:0}
+.medlist .n{font-weight:700}
+.doctor-note{margin-top:10px;padding:10px 12px;background:var(--tint);border-radius:8px;font-size:.95rem}
+
+/* 医師に見せる */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px -16px 4px;padding:0 16px}
+.doc{border-collapse:collapse;width:100%;table-layout:fixed;font-size:.88rem;background:#fff}
+.doc th,.doc td{border:1px solid var(--line);padding:4px 3px;text-align:center;vertical-align:middle;overflow-wrap:anywhere;word-break:break-all}
+.doc th{background:var(--cl);color:var(--navy);font-weight:700;line-height:1.2}
+.doc td.l{text-align:left}
+.doc td.day{font-weight:600;line-height:1.2;white-space:nowrap}
+.doc td.day small{font-weight:400;color:var(--muted);margin-left:1px;display:block;font-size:.8rem}
+.doc tr.sun td.day{color:var(--red)}.doc tr.sat td.day{color:var(--navy)}
+.doc tr.future td{color:var(--muted);background:#FAFAFA}
+.doc td.p0{background:var(--p0-bg);color:var(--p0-fg)}
+.doc td.p1{background:var(--p1-bg);color:var(--p1-fg);font-weight:700}
+.doc td.p2{background:var(--p2-bg);color:var(--p2-fg);font-weight:700}
+.doc td.p3{background:var(--p3-bg);color:var(--p3-fg);font-weight:700}
+.doc td.mens{color:var(--mens-fg);font-weight:700}
+.stats.compact .stat{padding:8px 10px}
+.stats.compact .v{font-size:1.3rem}
+
+/* 設定 */
+.status-list{margin:0;padding:0;list-style:none}
+.status-list li{padding:6px 0;border-bottom:1px solid var(--line)}
+.status-list li:last-child{border-bottom:0}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;min-height:52px;text-align:left}
+.switch .state{font-weight:700;color:var(--muted)}
+.switch[aria-checked="true"] .state{color:var(--navy)}
+.candlist{list-style:none;margin:0;padding:0}
+.candlist li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.candlist li:last-child{border-bottom:0}
+.filebtn input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.filebtn{position:relative;overflow:hidden}
+.filebtn:focus-within{outline:3px solid var(--deep);outline-offset:2px}
+.reminder{border:2px solid var(--cyan);background:var(--cl)}
+.step-list li{margin:.4em 0}
+.danger-zone{border:1px solid var(--danger-line)}
+.footer{color:var(--muted);font-size:.9rem;text-align:center;margin:18px 0 6px}
+
+/* 注意書き */
+.notice{border-left:4px solid var(--navy);background:var(--tint);padding:10px 12px;margin:10px 0;font-size:.95rem;border-radius:0 8px 8px 0}
+.notice.emergency{border-left-color:var(--danger);background:#FFF5F5}
+.notice.privacy-note{border-left-color:var(--cyan)}
+
+/* 下のナビ */
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+.nav .container{display:flex;padding:0}
+.nav button{flex:1;min-height:var(--nav-h);border:0;background:none;color:var(--muted);font-size:clamp(12px,3.4vw,15px);font-weight:600;border-top:3px solid transparent;padding:4px 0 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2}
+.nav button[aria-current="page"]{color:var(--navy);border-top-color:var(--navy);background:var(--cl)}
+.nav svg{width:22px;height:22px;flex:none}
+
+/* モーダル・トースト */
+#modal:empty{display:none}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:#fff;border-radius:14px;padding:18px;max-width:460px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.modal h3{font-size:1.1rem;margin:0 0 10px}
+.modal .btn-row{flex-direction:column}
+.modal .btn-row .btn{width:100%}
+.modal .hint{font-size:.95rem;color:var(--muted);margin:-4px 0 6px}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:999px;font-size:.95rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;max-width:92vw;text-align:center}
+.toast.show{opacity:.95}
+
+@media (min-width:600px){
+  .seg.effects{grid-template-columns:repeat(3,1fr)}
+  .seg.effects .btn{justify-content:center;padding:8px 34px 8px 10px}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .cal-cell{min-height:72px}
+  .doc{font-size:.95rem}
+  .doc th,.doc td{padding:5px 6px}
+  .doc td.day small{display:inline;font-size:.85rem}
+}
+@media (max-width:359px){
+  .seg.c4{gap:4px}
+  .seg.c4 .btn{padding:14px 2px;font-size:.95rem}
+  .doc th,.doc td.day,.doc td.mens{padding-left:0;padding-right:0}
+  .cal-cell .mark{padding:0 1px;font-size:.66rem}
+  .datebar,.monthbar{grid-template-columns:56px 1fr 56px}
+}
+
+/* 印刷（A4 縦 1枚） */
+#print-sheet{display:none;font-size:10pt;line-height:1.3;color:#000}
+#print-sheet.measure{display:block;position:fixed;left:-300mm;top:0;width:190mm;visibility:hidden}
+@media print{
+  @page{size:A4 portrait;margin:10mm}
+  html{font-size:10pt;background:#fff}
+  body{background:#fff;padding:0!important;color:#000;line-height:1.3}
+  #app,#modal,#toast,.nav{display:none!important}
+  #print-sheet{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/* ここから下は印刷シート（#print-sheet）の中だけで使うクラス */
+  .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1pt solid var(--navy);padding-bottom:1.5mm;gap:4mm}
+  .ph .t{font-size:14pt;font-weight:700;color:var(--navy)}
+  .ph .t span{font-size:11pt;font-weight:400;margin-left:3mm;color:#000}
+  .ph .c{font-size:8.5pt;text-align:right;color:var(--gray);line-height:1.35;display:flex;align-items:center;justify-content:flex-end;gap:1.5mm}
+  .ph .c img{width:6.5mm;height:6.5mm;display:block;flex:none}
+  .blanks{font-size:10pt;margin:2mm 0 2mm;display:flex;align-items:flex-end;gap:5mm;flex-wrap:wrap}
+  .blanks .line{display:inline-block;border-bottom:1pt solid #000;width:58mm;height:7mm;vertical-align:bottom;margin-left:1.5mm}
+  .blanks .line.short{width:36mm}
+  .blanks .hint{font-size:8pt;color:#333}
+  .pt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt}
+  .pt th,.pt td{border:0.5pt solid var(--gray);padding:0.7mm 1mm;line-height:1.25;vertical-align:middle;text-align:center;overflow:hidden}
+  .pt th{background:var(--cl);color:var(--navy);font-weight:700}
+  .pt td.l{text-align:left}
+  .pt td.day{white-space:nowrap}
+  .pt td.day small{font-size:7.5pt;margin-left:0.5mm}
+  .pt td.p0{color:#555}
+  .pt td.p1{background:#D9F3F9}
+  .pt td.p2{background:#8FDDEB;font-weight:700}
+  .pt td.p3{background:#96A3D6;font-weight:700}
+  .pt td.mens{color:var(--red)}
+  .pt .cell{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:break-all}
+  .pt .dose{display:flex;white-space:nowrap}
+  .pt .dose .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .pt .dose .more{flex:none;margin-left:1.5mm}
+  .pt tr{page-break-inside:avoid;break-inside:avoid}
+  .ps{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5mm;margin-top:2.5mm;font-size:9pt}
+  .ps .box{border:0.5pt solid var(--gray);padding:1mm 1.5mm;border-radius:1mm}
+  .ps .box .k{font-size:7.5pt;line-height:1.2}
+  .ps .box .v{font-size:12pt;font-weight:700;line-height:1.2;color:var(--navy)}
+  .ps .box .v small{font-size:8pt;font-weight:400}
+  .ps .box.wide{grid-column:1 / -1;font-size:9pt}
+  .ps .box.wide b{margin-right:2mm}
+  .pl{font-size:7.5pt;margin-top:2mm;line-height:1.4}
+  .pn{font-size:7.5pt;margin-top:1.5mm;border-top:0.5pt solid var(--gray);padding-top:1mm;display:flex;justify-content:space-between;gap:4mm}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="app-header">
+    <div class="container">
+      <div class="brand"><img id="brandLogo" class="logo" alt="" width="44" height="44"><h1><span id="appTitle">頭痛ダイアリー</span><span class="draft" id="draftLabel" hidden></span><span class="clinic" id="clinicName"></span></h1></div>
+      <span class="privacy" id="privacyBadge"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="privacyText"></span></span>
+    </div>
+  </header>
+  <div id="banners"></div>
+  <main class="container" id="view"></main>
+  <nav class="nav" aria-label="画面の切り替え"><div class="container" id="navButtons"></div></nav>
+</div>
+<div id="print-sheet" aria-hidden="true"></div>
+<div id="modal"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script id="advice-engine">
+/* =====================================================================================
+   アドバイスの計算（画面に依存しない部分）
+   ・記録（days）と今日の日付から、数字のまとめと、表示するアドバイスの一覧を作ります。
+   ・判定の基準と文面は、すべて CONFIG.advice にあります。ここには基準の数字や文章を直接書きません。
+   ・tests/ のテストは、このブロックだけを読み込んで実行します（画面は使いません）。
+   ===================================================================================== */
+var HDAdvice = (function () {
+'use strict';
+var A = CONFIG.advice, O = CONFIG.options;
+var SLOT_IDS = O.timeSlots.map(function (s) { return s.id; });
+var TOP_PAIN = Math.max.apply(null, O.painLevels.map(function (l) { return l.value; }));
+var TOP_IMPACT = Math.max.apply(null, O.impactLevels.map(function (l) { return l.value; }));
+
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function parseYmd(s) { var p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function addDays(s, n) { var d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); }
+function fmt(s, vars) { return String(s).replace(/\{(\w+)\}/g, function (_, k) { return vars && vars[k] != null ? vars[k] : ''; }); }
+function toMin(t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
+
+/* ---------- 薬の種類分け ---------- */
+/* 名前のゆれを吸収する：全角・半角をそろえ、ひらがなはカタカナに、空白や「・」は取りのぞく */
+function normalizeName(s) {
+  var t = String(s == null ? '' : s);
+  if (t.normalize) t = t.normalize('NFKC');
+  t = t.replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); });
+  return t.replace(/[\s　・･]/g, '').toLowerCase();
+}
+function allClasses() { return A.medClasses.concat([A.unknownClass]); }
+function classById(id) {
+  var list = allClasses();
+  for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+  return A.unknownClass;
+}
+/* 薬の名前に入っている keywords のうち、いちばん長く一致したものの種類にする（同じ長さなら先に書いた種類） */
+function classifyMed(name) {
+  var n = normalizeName(name), best = null, bestLen = 0;
+  A.medClasses.forEach(function (c) {
+    c.keywords.forEach(function (k) {
+      var kk = normalizeName(k);
+      if (kk && n.indexOf(kk) >= 0 && kk.length > bestLen) { best = c; bestLen = kk.length; }
+    });
+  });
+  return best ? best.id : A.unknownClass.id;
+}
+
+/* ---------- 1日の見かた ---------- */
+function dayMax(day) {
+  var mx = null;
+  SLOT_IDS.forEach(function (s) { var v = day.pain ? day.pain[s] : null; if (v != null && (mx == null || v > mx)) mx = v; });
+  return mx;
+}
+function firstPainSlot(day) {
+  for (var i = 0; i < SLOT_IDS.length; i++) { var v = day.pain ? day.pain[SLOT_IDS[i]] : null; if (v != null && v >= 1) return SLOT_IDS[i]; }
+  return null;
+}
+function has(arr, v) { return !!arr && arr.indexOf(v) >= 0; }
+
+/* ---------- 期間ごとの集計 ---------- */
+function windowMetrics(days, from, to) {
+  var m = { from: from, to: to, recorded: 0, headache: 0, severe: 0, impactAny: 0, impactMajor: 0, medDays: 0, doses: 0,
+    classDays: {}, classNames: {}, countedDays: 0, countedClasses: [], acuteDays: 0, untreated: 0,
+    eff: { good: 0, some: 0, none: 0, unrated: 0 }, lateDays: 0, triggers: {}, onset: {}, migLike: 0, tthLike: 0, aura: 0 };
+  var gap = A.late.gapHours * 60;
+  for (var key = from; key <= to; key = addDays(key, 1)) {
+    var day = days[key];
+    if (!day) continue;
+    m.recorded++;
+    var mx = dayMax(day), hd = mx != null && mx >= 1;
+    var meds = day.meds || [];
+    if (hd) m.headache++;
+    if (mx === TOP_PAIN) m.severe++;
+    if (day.impact != null && day.impact >= 1) m.impactAny++;
+    if (day.impact === TOP_IMPACT) m.impactMajor++;
+    if (meds.length) {
+      m.medDays++;
+      var seen = {}, counted = false, acute = false, firstMin = null;
+      meds.forEach(function (md) {
+        m.doses++;
+        var cid = classifyMed(md.name);
+        if (!seen[cid]) { seen[cid] = true; m.classDays[cid] = (m.classDays[cid] || 0) + 1; }
+        var names = m.classNames[cid] || (m.classNames[cid] = []);
+        if (names.indexOf(md.name) < 0) names.push(md.name);
+        var cls = classById(cid);
+        if (cls.acute) acute = true;
+        if (cls.countTowardMoh) { counted = true; if (m.countedClasses.indexOf(cid) < 0) m.countedClasses.push(cid); }
+        if (md.effect === 'good') m.eff.good++; else if (md.effect === 'some') m.eff.some++; else if (md.effect === 'none') m.eff.none++; else m.eff.unrated++;
+        var t = toMin(md.time);
+        if (t != null && (firstMin == null || t < firstMin)) firstMin = t;
+      });
+      if (counted) m.countedDays++;
+      if (acute) m.acuteDays++;
+      var slot = firstPainSlot(day), end = slot ? toMin(A.late.slotEnd[slot]) : null;
+      if (firstMin != null && end != null && firstMin >= end + gap) m.lateDays++;
+    } else if (mx != null && mx >= A.untreated.minPain) {
+      m.untreated++;
+    }
+    if (hd) {
+      (day.triggers || []).forEach(function (t) { m.triggers[t] = (m.triggers[t] || 0) + 1; });
+      var fs = firstPainSlot(day);
+      if (fs) m.onset[fs] = (m.onset[fs] || 0) + 1;
+      var sy = day.symptoms || [];
+      var migSign = has(sy, 'nausea') || has(sy, 'photo') || has(sy, 'phono');
+      if (day.painType === 'throb' || migSign) m.migLike++;
+      else if (day.painType === 'tight') m.tthLike++;
+      if (has(sy, 'aura')) m.aura++;
+    }
+  }
+  return m;
+}
+
+/* ---------- 薬の使いすぎによる頭痛の目安 ---------- */
+var RANK = { ok: 0, approach: 1, over: 2, sustained: 3 };
+function mohStatus(W) {
+  var need = A.moh.sustainedWindows;
+  var items = [], level = 'ok';
+  /* limit＝目安の日数（この日数以上で「目安以上」）、caution＝この日数以上で「増えています」 */
+  function stateOf(d0, limit, caution, prevDays) {
+    if (!(limit > 0)) return 'ok';
+    if (d0 >= limit) {
+      var all = need > 1;
+      for (var i = 0; i < need - 1; i++) if (!(prevDays[i] >= limit)) all = false;
+      return all ? 'sustained' : 'over';
+    }
+    if (caution > 0 && d0 >= caution) return 'approach';
+    return 'ok';
+  }
+  allClasses().forEach(function (c) {
+    var d0 = W[0].classDays[c.id] || 0;
+    if (!d0) return;
+    var prev = [];
+    for (var i = 1; i < need; i++) prev.push(W[i] ? (W[i].classDays[c.id] || 0) : 0);
+    var it = { id: c.id, label: c.label, days: d0, limit: c.limitDays, counted: !!c.countTowardMoh, names: (W[0].classNames[c.id] || []).slice(),
+      state: c.countTowardMoh ? stateOf(d0, c.limitDays, c.cautionDays, prev) : 'ok' };
+    if (RANK[it.state] > RANK[level]) level = it.state;
+    items.push(it);
+  });
+  /* 複数の種類を合わせた日数（どの種類も単独では目安に達していないとき） */
+  var multi = { days: W[0].countedDays, limit: A.moh.multiLimitDays, classes: W[0].countedClasses.length, state: 'ok' };
+  var anyOver = items.some(function (it) { return RANK[it.state] >= RANK.over; });
+  if (multi.classes >= 2 && !anyOver) {
+    var prevM = [];
+    for (var j = 1; j < need; j++) prevM.push(W[j] ? W[j].countedDays : 0);
+    multi.state = stateOf(multi.days, multi.limit, A.moh.multiCautionDays, prevM);
+    if (RANK[multi.state] > RANK[level]) level = multi.state;
+  }
+  return { level: level, items: items, multi: multi };
+}
+
+/* ---------- 偶然かどうかの目安 ---------- */
+/* 二項分布の上側の確率 P(X >= k)。n 回のうち k 回以上が、割合 p のところに偶然かたよる確率 */
+function binomTail(k, n, p) {
+  if (k <= 0) return 1;
+  if (k > n || p <= 0) return 0;
+  if (p >= 1) return 1;
+  var q = 1 - p, term = Math.pow(q, n), sum = 0;
+  for (var i = 0; i <= n; i++) { if (i >= k) sum += term; term = term * (n - i) / (i + 1) * p / q; }
+  return Math.min(1, sum);
+}
+
+/* ---------- 生理の前後 ---------- */
+function mensAnalysis(days, today) {
+  var c = A.mens, from = addDays(today, -(c.lookbackDays - 1)), scanFrom = addDays(from, -(c.newCycleGapDays + 2));
+  var starts = [], prevMarked = null;
+  for (var key = scanFrom; key <= today; key = addDays(key, 1)) {
+    var day = days[key];
+    if (!day || day.menstruation !== true) continue;
+    if (prevMarked == null || (parseYmd(key) - parseYmd(prevMarked)) / 86400000 > c.newCycleGapDays) starts.push(key);
+    prevMarked = key;
+  }
+  /* 期間の中で始まった生理だけを、新しい順に最大3回みる */
+  var recent = starts.filter(function (s) { return s >= from; }).slice(-3);
+  var cycles = 0, hits = 0, inWin = {};
+  recent.forEach(function (s) {
+    var recorded = false, hit = false;
+    for (var k = addDays(s, -c.daysBefore); k <= addDays(s, c.daysAfterStart) && k <= today; k = addDays(k, 1)) {
+      var d = days[k];
+      if (!d) continue;
+      recorded = true;
+      inWin[k] = true;
+      var mx = dayMax(d);
+      if (mx != null && mx >= 1) hit = true;
+    }
+    if (recorded) { cycles++; if (hit) hits++; }
+  });
+  /* 期間全体で、頭痛の日がどれだけ「生理の前後」にかたよっているか */
+  var allRec = 0, allHead = 0, inDays = 0, inHead = 0;
+  for (var key2 = addDays(from, -c.daysBefore); key2 <= today; key2 = addDays(key2, 1)) {
+    var d2 = days[key2];
+    if (!d2) continue;
+    var m2 = dayMax(d2), hd2 = m2 != null && m2 >= 1;
+    allRec++; if (hd2) allHead++;
+    if (inWin[key2]) { inDays++; if (hd2) inHead++; }
+  }
+  var pv = allRec ? binomTail(inHead, allHead, inDays / allRec) : 1;
+  return { cycles: cycles, hits: hits, inDays: inDays, inHead: inHead, allRec: allRec, allHead: allHead, p: pv };
+}
+
+/* ---------- 土日と平日 ---------- */
+function weekendAnalysis(days, today) {
+  var c = A.weekend, from = addDays(today, -(c.lookbackDays - 1));
+  var r = { days: c.lookbackDays, wr: 0, wh: 0, dr: 0, dh: 0 };
+  for (var key = from; key <= today; key = addDays(key, 1)) {
+    var day = days[key];
+    if (!day) continue;
+    var w = parseYmd(key).getDay(), mx = dayMax(day), hd = mx != null && mx >= 1;
+    if (w === 0 || w === 6) { r.wr++; if (hd) r.wh++; } else { r.dr++; if (hd) r.dh++; }
+  }
+  return r;
+}
+
+/* ---------- カードを作る ---------- */
+function makeCard(id, group, level, vars, opt) {
+  opt = opt || {};
+  var t = A.cards[opt.textId || id] || {};
+  var v = vars || {};
+  var facts = [];
+  if (t.fact) facts.push(fmt(t.fact, v));
+  (opt.extraFacts || []).forEach(function (f) { facts.push(f); });
+  return { id: id, group: group, level: level, title: fmt(t.title || '', v), facts: facts,
+    tips: (opt.tips || t.tips || []).map(function (s) { return fmt(s, v); }) };
+}
+/* 薬の日数のカードの「記録から」の行（目安に近い・目安以上の種類を1行ずつ） */
+function mohFactLines(moh) {
+  var T = A.text, lines = [];
+  moh.items.forEach(function (it) {
+    if (RANK[it.state] >= RANK.approach) lines.push(fmt(T.mohItem, { label: it.label, days: it.days, limit: it.limit }));
+  });
+  if (RANK[moh.multi.state] >= RANK.approach) lines.push(fmt(T.mohMulti, { days: moh.multi.days, limit: moh.multi.limit }));
+  return lines;
+}
+
+function analyze(days, today, opts) {
+  opts = opts || {};
+  days = days || {};
+  var P = A.periodDays, W = [];
+  for (var i = 0; i < Math.max(3, A.moh.sustainedWindows); i++) W.push(windowMetrics(days, addDays(today, -(P * (i + 1)) + 1), addDays(today, -(P * i))));
+  var W0 = W[0], W1 = W[1];
+  var moh = mohStatus(W);
+  var base = { period: P };
+  var cards = [];
+  function add(id, group, level, vars, opt) {
+    var v = {}; for (var k in base) v[k] = base[k]; for (var k2 in (vars || {})) v[k2] = vars[k2];
+    cards.push(makeCard(id, group, level, v, opt));
+  }
+
+  /* --- まず確認したいこと --- */
+  if (W0.recorded < A.minRecordedDays) add('few_records', 'priority', 'info', { n: W0.recorded });
+  var chronic = W0.headache >= A.frequency.chronicDays;
+  /* 「頭痛が月の半分以上」と「薬を飲む日が多い状態が続く」が重なったときは、1つのカードにまとめる */
+  var criteria = chronic && moh.level === 'sustained';
+  moh.criteria = criteria;
+  var mohVars = { months: Math.round(A.moh.sustainedWindows * P / 30), hd: W0.headache };
+  var mohLines = mohFactLines(moh);
+  if (moh.level === 'sustained') mohLines.push(fmt(A.text.mohSustained, mohVars));
+  if (criteria) add('moh_criteria', 'priority', 'alert', mohVars, { extraFacts: mohLines });
+  else {
+    if (chronic) add('freq_chronic', 'priority', 'alert', { n: W0.headache });
+    if (moh.level !== 'ok') add('moh_' + moh.level, 'priority', moh.level === 'sustained' ? 'alert' : 'caution', mohVars, { extraFacts: mohLines });
+  }
+  var mohHigh = RANK[moh.level] >= RANK.over;
+  /* 予防の治療の相談：支障のあった日が多い、または、発作のときの薬を飲んだ日が多い（薬の目安には当たっていない）とき */
+  var byImpact = W0.impactAny >= A.frequency.impactDays;
+  var byMeds = moh.level === 'ok' && A.moh.manyDays > 0 && W0.acuteDays >= A.moh.manyDays;
+  if (!chronic && !mohHigh && (byImpact || byMeds)) {
+    var pf = [];
+    if (byImpact) pf.push(fmt(A.cards.freq_prevent.factImpact, { period: P, n: W0.impactAny }));
+    if (byMeds) pf.push(fmt(A.cards.freq_prevent.factMeds, { period: P, n: W0.acuteDays }));
+    add('freq_prevent', 'priority', 'info', { n: W0.impactAny }, { extraFacts: pf });
+  }
+  if (moh.level === 'ok' && W0.untreated >= A.untreated.minDays) add('untreated', 'priority', 'caution', { n: W0.untreated });
+  var rated = W0.eff.good + W0.eff.some + W0.eff.none, poor = W0.eff.some + W0.eff.none;
+  var lateShown = W0.lateDays >= A.late.minDays;
+  if (rated >= A.effect.minRated && poor / rated >= A.effect.poorRatio) {
+    add('effect_poor', 'priority', 'caution', { rated: rated, poor: poor },
+      { extraFacts: lateShown ? [fmt(A.cards.effect_poor.factLate, { hours: A.late.gapHours, n: W0.lateDays })] : [] });
+  } else if (lateShown) {
+    add('late_intake', 'priority', 'info', { hours: A.late.gapHours, n: W0.lateDays });
+  }
+  var canCompare = W0.recorded >= A.trend.minRecorded && W1.recorded >= A.trend.minRecorded;
+  if (canCompare && W0.headache - W1.headache >= A.trend.up) add('trend_up', 'priority', 'caution', { n: W0.headache, prev: W1.headache });
+  if (W0.aura >= 1) add('aura_note', 'priority', 'info', { n: W0.aura });
+
+  /* --- よい点 --- */
+  if (canCompare && W1.headache - W0.headache >= A.trend.down) add('trend_down', 'good', 'good', { n: W0.headache, prev: W1.headache });
+  if (rated >= A.effect.minRated && W0.eff.good / rated >= A.effect.goodRatio) add('effect_good', 'good', 'good', { rated: rated, good: W0.eff.good });
+  if (W0.recorded >= A.minRecordedDays && W0.headache === 0) add('no_headache', 'good', 'good', { n: W0.recorded });
+
+  /* --- あなたの記録から --- */
+  var trig = O.triggers.map(function (t, idx) { return { id: t.id, label: t.label, n: W0.triggers[t.id] || 0, idx: idx }; })
+    .filter(function (t) { return t.n >= A.trigger.minCount && A.triggerTips[t.id]; })
+    .sort(function (a, b) { return b.n - a.n || a.idx - b.idx; })
+    .slice(0, A.trigger.maxCards);
+  trig.forEach(function (t) { add('trigger_' + t.id, 'pattern', 'info', { name: t.label, n: t.n }, { textId: 'trigger', tips: A.triggerTips[t.id] }); });
+
+  var mens = null;
+  if (opts.showMenstruation !== false) {
+    mens = mensAnalysis(days, today);
+    if (mens.cycles >= A.mens.minCycles && mens.hits >= A.mens.minHits && mens.p <= A.mens.alpha) add('mens', 'pattern', 'info', { cycles: mens.cycles, hits: mens.hits });
+  }
+  var wk = weekendAnalysis(days, today);
+  wk.p = (wk.wr + wk.dr) ? binomTail(wk.wh, wk.wh + wk.dh, wk.wr / (wk.wr + wk.dr)) : 1;
+  if (wk.wr >= A.weekend.minWeekendRecorded && wk.dr >= A.weekend.minWeekdayRecorded && wk.wh >= A.weekend.minWeekendHeadache
+      && (wk.wh / wk.wr) >= A.weekend.ratio * (wk.dh / wk.dr) && wk.p <= A.weekend.alpha) add('weekend', 'pattern', 'info', wk);
+  var am = W0.onset[SLOT_IDS[0]] || 0;
+  if (am >= A.morning.minDays && W0.headache > 0 && am / W0.headache >= A.morning.ratio) add('morning', 'pattern', 'info', { n: am, hd: W0.headache });
+  if (W0.migLike >= A.attack.minDays) add('attack_migraine_like', 'pattern', 'info', { n: W0.migLike });
+  if (W0.tthLike >= A.attack.minDays) add('attack_tension_like', 'pattern', 'info', { n: W0.tthLike });
+
+  return {
+    today: today, period: P, windows: W, moh: moh, mens: mens, weekend: wk, cards: cards,
+    summary: { from: W0.from, to: W0.to, recorded: W0.recorded, headache: W0.headache, medDays: W0.medDays, acuteDays: W0.acuteDays,
+      prev: W1.recorded >= A.trend.minRecorded ? { recorded: W1.recorded, headache: W1.headache, medDays: W1.medDays } : null },
+  };
+}
+
+/* 確認用：記録に関係なく、すべてのカードを例の数字で作る */
+function allCards() {
+  var P = A.periodDays, cards = [];
+  var ex = { period: P, n: 6, prev: 3, rated: 6, poor: 4, good: 5, hours: A.late.gapHours, cycles: 3, hits: 2, days: A.weekend.lookbackDays, wr: 16, wh: 7, dr: 40, dh: 6, hd: 9,
+    months: Math.round(A.moh.sustainedWindows * P / 30),
+    many: A.moh.manyDays };
+  var exLine = fmt(A.text.mohItem, { label: classById('triptan').label, days: classById('triptan').limitDays + 1, limit: classById('triptan').limitDays });
+  var exLineNear = fmt(A.text.mohItem, { label: classById('triptan').label, days: classById('triptan').cautionDays, limit: classById('triptan').limitDays });
+  var exSus = fmt(A.text.mohSustained, ex);
+  var order = [['few_records', 'priority', 'info'], ['moh_criteria', 'priority', 'alert'], ['freq_chronic', 'priority', 'alert'], ['moh_sustained', 'priority', 'alert'], ['moh_over', 'priority', 'caution'],
+    ['moh_approach', 'priority', 'caution'], ['freq_prevent', 'priority', 'info'], ['untreated', 'priority', 'caution'], ['effect_poor', 'priority', 'caution'],
+    ['late_intake', 'priority', 'info'], ['trend_up', 'priority', 'caution'], ['aura_note', 'priority', 'info'],
+    ['trend_down', 'good', 'good'], ['effect_good', 'good', 'good'], ['no_headache', 'good', 'good']];
+  order.forEach(function (o) {
+    var opt = o[0] === 'effect_poor' ? { extraFacts: [fmt(A.cards.effect_poor.factLate, ex)] }
+      : o[0] === 'freq_prevent' ? { extraFacts: [fmt(A.cards.freq_prevent.factImpact, ex), fmt(A.cards.freq_prevent.factMeds, { period: P, n: A.moh.manyDays + 2 })] }
+      : (o[0] === 'moh_criteria' || o[0] === 'moh_sustained') ? { extraFacts: [exLine, exSus] }
+      : o[0] === 'moh_over' ? { extraFacts: [exLine] } : o[0] === 'moh_approach' ? { extraFacts: [exLineNear] } : {};
+    var v = {}; for (var k in ex) v[k] = ex[k];
+    if (o[0] === 'moh_criteria' || o[0] === 'freq_chronic') { v.hd = A.frequency.chronicDays + 1; v.n = A.frequency.chronicDays + 1; }
+    cards.push(makeCard(o[0], o[1], o[2], v, opt));
+  });
+  O.triggers.forEach(function (t) {
+    if (!A.triggerTips[t.id]) return;
+    var v = {}; for (var k in ex) v[k] = ex[k]; v.name = t.label; v.n = 3;
+    cards.push(makeCard('trigger_' + t.id, 'pattern', 'info', v, { textId: 'trigger', tips: A.triggerTips[t.id] }));
+  });
+  ['mens', 'weekend', 'morning', 'attack_migraine_like', 'attack_tension_like'].forEach(function (id) { cards.push(makeCard(id, 'pattern', 'info', ex)); });
+  return cards;
+}
+
+return { analyze: analyze, allCards: allCards, classifyMed: classifyMed, classById: classById, normalizeName: normalizeName,
+  windowMetrics: windowMetrics, mohStatus: mohStatus, mensAnalysis: mensAnalysis, weekendAnalysis: weekendAnalysis, binomTail: binomTail, addDays: addDays, fmt: fmt };
+})();
+</script>
+<script id="advice-examples">
+/* =====================================================================================
+   見本の例（確認用）
+   ・アドレスの末尾に ?demo=（例のid） を付けると、その例の記録で画面を確認できます（保存はされません）。
+   ・tests/ のテストも同じ例を使い、「出るはずのアドバイス（expect）」と実際の表示が一致するかを確かめます。
+   ・例を足すときは、この一覧に1つ足してください。
+   ===================================================================================== */
+var HDExamples = (function () {
+'use strict';
+var ad = HDAdvice.addDays;
+/* 記録を組み立てる道具。off＝何日前か（0＝今日）。
+   p＝[午前, 午後, 夜] の痛み（0なし 1軽い 2中くらい 3強い）、i＝支障（省略すると、痛みが中くらい以上なら1）、
+   m＝[[薬の名前, 時刻, 効き目(good/some/none)], …]、mens＝生理、type＝痛み方、sym＝症状、trig＝きっかけ */
+function B(today) {
+  var days = {};
+  var b = {
+    days: days,
+    set: function (off, o) {
+      o = o || {};
+      var p = o.p || [0, 0, 0];
+      days[ad(today, -off)] = {
+        pain: { am: p[0], pm: p[1], night: p[2] },
+        impact: o.i == null ? (Math.max(p[0], p[1], p[2]) >= 2 ? 1 : 0) : o.i,
+        meds: (o.m || []).map(function (x) { return { name: x[0], time: x[1] || '', effect: x[2] || null }; }),
+        menstruation: !!o.mens, painType: o.type || null, symptoms: o.sym || [], triggers: o.trig || [], memo: o.memo || ''
+      };
+      return b;
+    },
+    /* まだ記録がない日を「頭痛なし」で埋める */
+    fill: function (fromOff, toOff) { for (var k = fromOff; k <= toOff; k++) if (!days[ad(today, -k)]) b.set(k, {}); return b; },
+    dow: function (off) { var p = ad(today, -off).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]).getDay(); },
+    /* fromOff〜toOff のうち、平日（または土日）にあたる日を、新しい順に n 個えらぶ */
+    pick: function (fromOff, toOff, weekend, n) {
+      var out = [];
+      for (var k = fromOff; k <= toOff && out.length < n; k++) { var w = b.dow(k), we = (w === 0 || w === 6); if (we === weekend) out.push(k); }
+      return out;
+    }
+  };
+  return b;
+}
+function each(list, fn) { list.forEach(fn); }
+
+var list = [
+  { id: 'kiroku-sukunai', title: '例1：記録がまだ3日分', note: '記録が少ないときは、記録をすすめる案内だけが出ます。',
+    expect: ['few_records'],
+    build: function (t) { return B(t).set(0, {}).set(1, { p: [0, 1, 0] }).set(3, {}); } },
+
+  { id: 'ochitsuite-iru', title: '例2：頭痛が少なく、薬がよく効いている', note: '急いで確認する点はなく、「よい点」だけが出ます。',
+    expect: ['effect_good'],
+    build: function (t) {
+      var b = B(t);
+      var a = b.pick(3, 29, false, 3), c = b.pick(33, 59, false, 3);
+      b.set(a[0], { p: [0, 2, 1], m: [['ロキソニン', '13:00', 'good']] }).set(a[1], { p: [1, 0, 0], m: [['カロナール', '09:00', 'good']] }).set(a[2], { p: [0, 2, 0], m: [['ロキソニン', '14:00', 'good']] });
+      b.set(c[0], { p: [0, 2, 0], m: [['ロキソニン', '13:00', 'good']] }).set(c[1], { p: [1, 0, 0] }).set(c[2], { p: [0, 1, 0], m: [['カロナール', '15:00', 'good']] });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'yobou-soudan', title: '例3：ズキズキする頭痛が月5日、生活に支障あり', note: '生活に支障のある日が月3日以上あるので、予防の治療を相談できることを案内します。',
+    expect: ['freq_prevent', 'effect_good', 'attack_migraine_like'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(2, 29, false, 5), function (k, i) { b.set(k, { p: i % 2 ? [2, 2, 0] : [0, 3, 2], i: i % 2 ? 1 : 2, type: 'throb', sym: ['nausea', 'photo'], m: [['トリプタン', i % 2 ? '09:30' : '13:30', 'good']] }); });
+      each(b.pick(32, 59, false, 5), function (k) { b.set(k, { p: [0, 2, 1], type: 'throb', sym: ['nausea'], m: [['トリプタン', '13:30', 'good']] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'triptan-10', title: '例4：トリプタンを飲んだ日が月10日', note: 'トリプタンの目安（月10日未満）に達したので、注意を出します。前の30日より頭痛も増えています。',
+    expect: ['moh_over', 'trend_up', 'effect_good'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 10), function (k) { b.set(k, { p: [0, 2, 1], i: 1, m: [['トリプタン', '13:00', 'good']] }); });
+      each(b.pick(31, 59, false, 4), function (k) { b.set(k, { p: [0, 2, 0], m: [['トリプタン', '13:00', 'good']] }); });
+      each(b.pick(61, 89, false, 3), function (k) { b.set(k, { p: [0, 2, 0], m: [['トリプタン', '13:00', 'good']] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'moh-tsuzuku', title: '例5：頭痛が月16日、トリプタン12日の状態が約3か月', note: '頭痛が月の半分以上あり、薬の日数が目安以上の状態も約3か月続いています。薬の使いすぎによる頭痛の可能性を伝え、早めの受診をすすめます。',
+    expect: ['moh_criteria', 'morning'],
+    build: function (t) {
+      var b = B(t);
+      for (var w = 0; w < 3; w++) for (var j = 0; j < 16; j++) {
+        var k = w * 30 + 1 + Math.floor(j * 29 / 16);
+        b.set(k, j < 12 ? { p: [1, 2, 1], i: 1, m: [['トリプタン', '10:00', null]] } : { p: [0, 1, 0], i: 0 });
+      }
+      return b.fill(0, 89);
+    } },
+
+  { id: 'shihan-8', title: '例6：市販薬を飲んだ日が月8日', note: '市販薬・複合鎮痛薬の目安（月10日未満）に近づいているので、早めに気づけるよう知らせます。',
+    expect: ['moh_approach'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 8), function (k) { b.set(k, { p: [0, 1, 1], m: [['市販薬', '15:00', null]] }); });
+      each(b.pick(31, 59, false, 7), function (k) { b.set(k, { p: [0, 1, 0], m: [['市販薬', '15:00', null]] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'nsaids-12', title: '例7：ロキソニンを飲んだ日が月12日', note: 'アセトアミノフェン・NSAIDsだけのときの目安は月15日未満ですが、月10日以上で「増えてきています」と早めに知らせます。',
+    expect: ['moh_approach', 'freq_prevent'],
+    build: function (t) {
+      var b = B(t);
+      for (var w = 0; w < 3; w++) each(b.pick(w * 30 + 1, w * 30 + 29, false, 12), function (k, j) {
+        b.set(k, { p: [0, 1, 1], i: j < 4 ? 1 : 0, m: [['ロキソニン', '14:00', null]] });
+      });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'fukusuu-11', title: '例8：トリプタン6日＋市販薬5日（合わせて11日）', note: 'どちらも単独では目安未満ですが、複数の種類を合わせた日数が目安（月10日未満）に達しています。',
+    expect: ['moh_over'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 11), function (k, j) { b.set(k, j % 2 ? { p: [0, 1, 0], i: 0, m: [['イブ', '15:00', null]] } : { p: [0, 1, 1], i: 0, m: [['トリプタン', '13:00', null]] }); });
+      each(b.pick(31, 59, false, 9), function (k) { b.set(k, { p: [0, 1, 0], i: 0, m: [['トリプタン', '13:00', null]] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'gaman', title: '例9：中くらい以上の頭痛が6日あるのに、薬の記録がない', note: 'がまんせず頭痛薬をきちんと使うことと、予防の相談を案内します。',
+    expect: ['freq_prevent', 'untreated'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 6), function (k, i) { b.set(k, { p: i % 2 ? [0, 2, 2] : [0, 3, 2], i: i % 2 ? 1 : 2 }); });
+      each(b.pick(31, 59, false, 6), function (k) { b.set(k, { p: [0, 2, 1], i: 1 }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'kikinikui', title: '例10：薬が効きにくく、飲むのが遅めの日が多い', note: '効き目の記録から、早めに飲むことと、薬の見直しの相談を案内します。',
+    expect: ['freq_prevent', 'effect_poor', 'morning'],
+    build: function (t) {
+      var b = B(t), eff = ['none', 'some', 'some', 'none', 'good'];
+      each(b.pick(1, 29, false, 5), function (k, i) { b.set(k, { p: [2, 3, 2], i: 2, m: [['トリプタン', '16:00', eff[i]]] }); });
+      each(b.pick(31, 59, false, 5), function (k, i) { b.set(k, { p: [2, 3, 1], i: 1, m: [['トリプタン', '16:30', eff[i]]] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'kikkake', title: '例11：寝不足とストレスをきっかけに選んだ日が多い', note: '2日以上選んだきっかけについて、生活の工夫を表示します（天気は1日だけなので出ません）。',
+    expect: ['effect_good', 'trigger_sleepless', 'trigger_stress'],
+    build: function (t) {
+      var b = B(t);
+      var tr = [['sleepless', 'stress'], ['sleepless'], ['stress', 'weather'], ['sleepless'], ['sleepless', 'stress'], []];
+      each(b.pick(1, 29, false, 6), function (k, i) { b.set(k, { p: [0, 1, 1], i: 0, trig: tr[i], m: i < 3 ? [['カロナール', '14:00', 'good']] : [] }); });
+      each(b.pick(31, 59, false, 6), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'seiri', title: '例12：生理の前後に頭痛がある（3回分）', note: '生理が始まる2日前から3日目までに頭痛が重なる回が、3回のうち2回以上あるときに表示します。',
+    expect: ['freq_prevent', 'effect_good', 'mens', 'attack_migraine_like'],
+    build: function (t) {
+      var b = B(t);
+      each([18, 48, 77], function (s) {   // 生理が始まった日（何日前か）。間隔は30日と29日
+        for (var d = 0; d < 5; d++) b.set(s - d, { mens: true });
+        each([s + 1, s, s - 1], function (k) { b.set(k, { p: [0, 2, 1], i: 1, mens: k <= s, type: 'throb', sym: ['nausea'], m: [['トリプタン', '13:00', 'good']] }); });
+      });
+      return b.fill(0, 99);
+    } },
+
+  { id: 'donichi', title: '例13：土曜日に頭痛が多い', note: '土日と平日で、頭痛のあった日の割合をくらべます。',
+    expect: ['weekend'],
+    build: function (t) {
+      var b = B(t);
+      for (var k = 0; k < 90; k++) if (b.dow(k) === 6) b.set(k, { p: [0, 1, 1], i: 0 });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'asa', title: '例14：午前から頭痛がある日が多い', note: '頭痛のある日のうち、午前から痛みがある日が6割以上のときに表示します。',
+    expect: ['morning'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 7), function (k) { b.set(k, { p: [1, 1, 0], i: 0 }); });
+      each(b.pick(31, 59, false, 6), function (k) { b.set(k, { p: [1, 0, 0], i: 0 }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'shimetsuke', title: '例15：締めつけられる・重い頭痛が多い', note: '痛み方の記録から、頭痛のときの過ごし方（体操・温める）を表示します。',
+    expect: ['attack_tension_like'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(2, 29, false, 5), function (k, i) { b.set(k, { p: [0, 1, 1], i: 0, type: 'tight', trig: i === 0 ? ['stress'] : [] }); });
+      each(b.pick(32, 59, false, 4), function (k) { b.set(k, { p: [0, 1, 0], i: 0, type: 'tight' }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'fueta', title: '例16：頭痛の日が、前の30日より増えた', note: '前の30日より3日以上増えたときに知らせます（どちらの期間も20日以上記録があるとき）。',
+    expect: ['trend_up'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 8), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
+      each(b.pick(31, 59, false, 3), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'hetta', title: '例17：頭痛の日が、前の30日より減った', note: '前の30日より3日以上減ったときに「よい点」として知らせます。',
+    expect: ['trend_down'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 3), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
+      each(b.pick(31, 59, false, 9), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'gepant-12', title: '例18：リメゲパント（ナルティーク）だけを月12日', note: 'ゲパントは、薬の日数の目安の計算に入れていません。薬を飲んだ日が月10日以上あるので、予防の治療を相談できることを案内します（院長の確認が必要な点です）。',
+    expect: ['freq_prevent', 'effect_good'],
+    build: function (t) {
+      var b = B(t);
+      for (var w = 0; w < 2; w++) each(b.pick(w * 30 + 1, w * 30 + 29, false, 12), function (k) {
+        b.set(k, { p: [0, 2, 1], i: 1, m: [['ナルティーク', '13:00', 'good']] });
+      });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'lasmiditan-10', title: '例19：ラスミジタン（レイボー）を月10日', note: 'ラスミジタンは、トリプタンと同じ目安（月10日未満）で数える設定にしています（院長の確認が必要な点です）。',
+    expect: ['moh_over', 'effect_good'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 10), function (k) { b.set(k, { p: [0, 2, 1], i: 1, m: [['レイボー', '13:00', 'good']] }); });
+      each(b.pick(31, 59, false, 9), function (k) { b.set(k, { p: [0, 2, 1], i: 1, m: [['レイボー', '13:00', 'good']] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'zencho', title: '例20：前兆（チカチカ）の記録がある', note: '前兆の記録があるときは、医師に伝えるよう案内します。',
+    expect: ['freq_prevent', 'aura_note', 'effect_good', 'attack_migraine_like'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(2, 29, false, 3), function (k) { b.set(k, { p: [0, 2, 1], i: 1, type: 'throb', sym: ['photo', 'aura'], m: [['トリプタン', '13:00', 'good']] }); });
+      each(b.pick(32, 59, false, 3), function (k) { b.set(k, { p: [0, 2, 1], i: 1, type: 'throb', sym: ['aura'], m: [['トリプタン', '13:00', 'good']] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'fumei-kusuri', title: '例21：種類がわからない名前の薬を月11日', note: '名前から種類を判別できない薬は、月10日未満を目安として注意を出します。',
+    expect: ['moh_over'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 11), function (k) { b.set(k, { p: [0, 1, 1], i: 0, m: [['頭痛の薬A', '13:00', null]] }); });
+      each(b.pick(31, 59, false, 10), function (k) { b.set(k, { p: [0, 1, 0], i: 0, m: [['頭痛の薬A', '13:00', null]] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'zutsuu-nashi', title: '例22：頭痛のない日が続いている', note: '記録が10日以上あり、頭痛が1日もないときに表示します。',
+    expect: ['no_headache'],
+    build: function (t) { return B(t).fill(0, 59); } },
+
+  { id: 'moh-3kagetsu', title: '例23：トリプタン11日の状態が約3か月（頭痛は月11日）', note: '薬の日数が目安以上の状態が約3か月続いていますが、頭痛は月15日未満です。「薬の使いすぎによる頭痛」とは表示せず、早めの相談をすすめます。',
+    expect: ['moh_sustained'],
+    build: function (t) {
+      var b = B(t);
+      for (var w = 0; w < 3; w++) each(b.pick(w * 30 + 1, w * 30 + 29, false, 11), function (k) { b.set(k, { p: [0, 2, 1], i: 0, m: [['トリプタン', '13:00', null]] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'zutsuu-16', title: '例24：軽い頭痛が月16日（薬は月2日）', note: '頭痛が月の半分以上あるときは、薬の日数が少なくても、早めの受診をすすめます。',
+    expect: ['freq_chronic'],
+    build: function (t) {
+      var b = B(t);
+      for (var w = 0; w < 3; w++) for (var j = 0; j < 16; j++) {
+        var k = w * 30 + 1 + Math.floor(j * 29 / 16);
+        b.set(k, { p: [0, 1, 1], i: 0, m: j % 8 === 0 ? [['カロナール', '14:00', null]] : [] });
+      }
+      return b.fill(0, 89);
+    } }
+];
+
+function find(id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+return { list: list, find: find };
+})();
+</script>
+<script>
+(function () {
+'use strict';
+const C = CONFIG, T = C.text, O = C.options, N = C.notices, AD = C.advice;
+const SLOTS = O.timeSlots;
+const WD = ['日', '月', '火', '水', '木', '金', '土'];
+const DEMO = new URLSearchParams(location.search).has('demo');
+const DEMO_ID = new URLSearchParams(location.search).get('demo') || '';
+const $ = (s, el) => (el || document).querySelector(s);
+
+/* ---------- ユーティリティ ---------- */
+const pad2 = n => (n < 10 ? '0' : '') + n;
+const ymd = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const parseYmd = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const validDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && ymd(parseYmd(s)) === s;
+const todayStr = () => ymd(new Date());
+const daysInMonth = (y, m) => new Date(y, m, 0).getDate();
+const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
+const addMonths = (ym, n) => { const p = ym.split('-').map(Number); const d = new Date(p[0], p[1] - 1 + n, 1); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); };
+const fmtDate = s => { const d = parseYmd(s); return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WD[d.getDay()] + '）'; };
+const fmtMonth = ym => { const p = ym.split('-').map(Number); return p[0] + '年' + p[1] + '月'; };
+const fmtIsoDate = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日'; };
+const nowHM = () => { const d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (s, vars) => String(s).replace(/\{(\w+)\}/g, (_, k) => (vars && vars[k] != null ? vars[k] : ''));
+const levelOf = v => O.painLevels.find(l => l.value === v);
+const impactOf = v => O.impactLevels.find(l => l.value === v);
+const effectOf = id => O.effects.find(e => e.id === id);
+const shortTime = t => (t || '').replace(/^0(\d:)/, '$1');
+
+/* ---------- データ ---------- */
+function emptyData() {
+  return {
+    version: 1,
+    settings: { showMenstruation: C.features.menstruationDefault, firstUseAt: null, lastExportAt: null, lastReminderAt: null, hiddenMeds: [] },
+    meds: [],
+    days: {},
+  };
+}
+function emptyDay() {
+  const pain = {};
+  SLOTS.forEach(s => { pain[s.id] = null; });
+  return { pain, impact: null, meds: [], menstruation: false, painType: null, symptoms: [], triggers: [], memo: '' };
+}
+function isEmptyDay(day) {
+  return SLOTS.every(s => day.pain[s.id] == null) && day.impact == null && !day.meds.length && !day.menstruation
+    && !day.painType && !day.symptoms.length && !day.triggers.length && !(day.memo && day.memo.trim());
+}
+function hasOptional(day) {
+  return !!(day.painType || day.symptoms.length || day.triggers.length || (day.memo && day.memo.trim()));
+}
+function maxPain(day) {
+  const vals = SLOTS.map(s => day.pain[s.id]).filter(v => v != null);
+  return vals.length ? Math.max.apply(null, vals) : null;
+}
+/* 薬の名前の候補：設定にある「よく使う薬」＋ 患者さんが自分で追加した名前（消したものは除く） */
+function presetMeds() {
+  return (O.presetMeds || []).filter(n => typeof n === 'string' && n.trim()).map(n => n.trim());
+}
+function medCandidates() {
+  const hidden = data.settings.hiddenMeds || [];
+  const out = presetMeds().filter(n => hidden.indexOf(n) < 0);
+  data.meds.forEach(n => { if (out.indexOf(n) < 0) out.push(n); });
+  return out;
+}
+/* 読み込んだデータを安全な形に整える（壊れた値・知らない値は捨てる）。
+   collectMeds=true（ファイルの読み込み時）は、記録に出てくる薬の名前も候補に入れる */
+function normalize(raw, collectMeds) {
+  const d = emptyData();
+  if (!raw || typeof raw !== 'object') return d;
+  if (raw.settings && typeof raw.settings === 'object') {
+    const s = raw.settings;
+    if (typeof s.showMenstruation === 'boolean') d.settings.showMenstruation = s.showMenstruation;
+    ['firstUseAt', 'lastExportAt', 'lastReminderAt'].forEach(k => { if (typeof s[k] === 'string' && !isNaN(Date.parse(s[k]))) d.settings[k] = s[k]; });
+    if (Array.isArray(s.hiddenMeds)) d.settings.hiddenMeds = s.hiddenMeds.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0, 40)).slice(0, 60);
+  }
+  if (Array.isArray(raw.meds)) d.meds = raw.meds.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0, 40)).slice(0, 60);
+  if (raw.days && typeof raw.days === 'object') {
+    Object.keys(raw.days).forEach(k => {
+      const v = raw.days[k];
+      if (!validDate(k) || !v || typeof v !== 'object') return;
+      const day = emptyDay();
+      SLOTS.forEach(s => { const p = v.pain && v.pain[s.id]; day.pain[s.id] = levelOf(p) ? p : null; });
+      day.impact = impactOf(v.impact) ? v.impact : null;
+      day.meds = Array.isArray(v.meds) ? v.meds.filter(m => m && typeof m.name === 'string' && m.name.trim()).map(m => ({
+        name: m.name.trim().slice(0, 40),
+        time: typeof m.time === 'string' && /^\d{2}:\d{2}$/.test(m.time) ? m.time : '',
+        effect: effectOf(m.effect) ? m.effect : null,
+      })).slice(0, 20) : [];
+      day.menstruation = v.menstruation === true;
+      day.painType = O.painTypes.some(p => p.id === v.painType) ? v.painType : null;
+      day.symptoms = Array.isArray(v.symptoms) ? O.symptoms.map(o => o.id).filter(id => v.symptoms.indexOf(id) >= 0) : [];
+      day.triggers = Array.isArray(v.triggers) ? O.triggers.map(o => o.id).filter(id => v.triggers.indexOf(id) >= 0) : [];
+      day.memo = typeof v.memo === 'string' ? v.memo.slice(0, 500) : '';
+      if (typeof v.updatedAt === 'string') day.updatedAt = v.updatedAt;
+      if (!isEmptyDay(day)) d.days[k] = day;
+    });
+  }
+  const presets = presetMeds();
+  d.meds = d.meds.filter((n, i) => presets.indexOf(n) < 0 && d.meds.indexOf(n) === i);
+  if (collectMeds) {
+    Object.keys(d.days).forEach(k => d.days[k].meds.forEach(m => { if (presets.indexOf(m.name) < 0 && d.meds.indexOf(m.name) < 0 && d.meds.length < 60) d.meds.push(m.name); }));
+  }
+  return d;
+}
+
+let storageOk = true;
+function storageAvailable() {
+  try { const k = '__hd_test__'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; } catch (e) { return false; }
+}
+function loadData() {
+  if (DEMO) return makeDemoData();
+  try {
+    const raw = localStorage.getItem(C.app.storageKey);
+    if (!raw) return emptyData();
+    return normalize(JSON.parse(raw));
+  } catch (e) {
+    console.warn('load failed', e);
+    return emptyData();
+  }
+}
+let data = loadData();
+
+function save() {
+  if (!data.settings.firstUseAt) data.settings.firstUseAt = new Date().toISOString();
+  if (DEMO) return true;
+  try {
+    localStorage.setItem(C.app.storageKey, JSON.stringify(data));
+    storageOk = true;
+    requestPersist();
+    return true;
+  } catch (e) {
+    console.warn('save failed', e);
+    storageOk = false;
+    toast(T.saveError, 3500);
+    return false;
+  }
+}
+function getDay(date) { return data.days[date] || null; }
+function ensureDay(date) { if (!data.days[date]) data.days[date] = emptyDay(); return data.days[date]; }
+function commitDay(date, silent) {
+  const d = data.days[date];
+  if (d && isEmptyDay(d)) delete data.days[date];
+  else if (d) d.updatedAt = new Date().toISOString();
+  if (save() && !silent) savedToast();
+}
+
+/* 保存の永続化をブラウザに求める（対応ブラウザのみ・1回だけ） */
+let persistAsked = false, persistedState = null;
+function requestPersist() {
+  if (DEMO || persistAsked || !(navigator.storage && navigator.storage.persist)) return;
+  persistAsked = true;
+  navigator.storage.persist().then(g => { persistedState = g; if (route.view === 'settings') render(); }).catch(() => {});
+}
+if (!DEMO && navigator.storage && navigator.storage.persisted) {
+  navigator.storage.persisted().then(p => { persistedState = p; if (route.view === 'settings') render(); }).catch(() => {});
+}
+
+/* ---------- 集計 ---------- */
+function monthStats(ym) {
+  const p = ym.split('-').map(Number);
+  const n = daysInMonth(p[0], p[1]);
+  const st = { daysInMonth: n, recorded: 0, headache: 0, severe: 0, impactAny: 0, impactMajor: 0, medDays: 0, byMed: [] };
+  const byMed = {};
+  for (let d = 1; d <= n; d++) {
+    const day = data.days[ym + '-' + pad2(d)];
+    if (!day) continue;
+    st.recorded++;
+    const mp = maxPain(day);
+    if (mp != null && mp >= 1) st.headache++;
+    if (mp === 3) st.severe++;
+    if (day.impact != null && day.impact >= 1) st.impactAny++;
+    if (day.impact === 2) st.impactMajor++;
+    if (day.meds.length) {
+      st.medDays++;
+      const names = {};
+      day.meds.forEach(m => { names[m.name] = true; });
+      Object.keys(names).forEach(nm => { byMed[nm] = (byMed[nm] || 0) + 1; });
+    }
+  }
+  st.byMed = Object.keys(byMed).map(nm => ({ name: nm, days: byMed[nm] })).sort((a, b) => b.days - a.days || a.name.localeCompare(b.name, 'ja'));
+  return st;
+}
+
+/* ---------- 見本データ（?demo） ---------- */
+function makeDemoData() {
+  const exm = DEMO_ID ? HDExamples.find(DEMO_ID) : null;
+  if (exm) {   // アドバイス確認用の例
+    const built = normalize({ days: exm.build(todayStr()).days }, true);
+    built.settings.firstUseAt = new Date(Date.now() - 100 * 86400000).toISOString();
+    built.settings.lastExportAt = new Date().toISOString();
+    return built;
+  }
+  const d = emptyData();
+  const names = C.demo.medNames;
+  d.meds = names.filter(n => presetMeds().indexOf(n) < 0);
+  let seed = 2463534242;
+  const rnd = () => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return (seed % 100000) / 100000; };
+  const pick = arr => arr[Math.floor(rnd() * arr.length)];
+  const today = todayStr();
+  const start = addMonths(today.slice(0, 7), -3) + '-01';   // アドバイスは約3か月分を見るので、見本も3か月前から作る
+  for (let key = start; key <= today; key = addDays(key, 1)) {
+    const dayNum = Number(key.slice(8));
+    const r = rnd();
+    const mens = dayNum >= 12 && dayNum <= 16;
+    if (r < 0.08) continue; // 記録しなかった日
+    const day = emptyDay();
+    day.menstruation = mens;
+    if (r < 0.6 && !(mens && rnd() < 0.6)) {
+      SLOTS.forEach(s => { day.pain[s.id] = 0; });
+      day.impact = 0;
+      if (rnd() < 0.15) day.memo = pick(C.demo.memosNone);
+    } else {
+      const sev = rnd();
+      const max = sev < 0.45 ? 1 : sev < 0.8 ? 2 : 3;
+      const startSlot = Math.floor(rnd() * 3);
+      const pain = [0, 0, 0];
+      pain[startSlot] = max;
+      if (startSlot < 2 && rnd() < 0.6) pain[startSlot + 1] = Math.max(1, max - (rnd() < 0.5 ? 1 : 0));
+      if (startSlot === 0 && rnd() < 0.3) pain[2] = 1;
+      SLOTS.forEach((s, i) => { day.pain[s.id] = pain[i]; });
+      day.impact = max === 3 ? 2 : max === 2 ? (rnd() < 0.6 ? 1 : 2) : (rnd() < 0.3 ? 1 : 0);
+      if (max >= 2 || rnd() < 0.4) {
+        const name = max >= 2 && rnd() < 0.5 ? names[1] : names[0];
+        const hour = startSlot === 0 ? 8 + Math.floor(rnd() * 4) : startSlot === 1 ? 13 + Math.floor(rnd() * 5) : 19 + Math.floor(rnd() * 3);
+        const eff = rnd();
+        day.meds.push({ name, time: pad2(hour) + ':' + pad2([0, 15, 30, 45][Math.floor(rnd() * 4)]), effect: eff < 0.5 ? 'good' : eff < 0.85 ? 'some' : 'none' });
+        if (max === 3 && rnd() < 0.6) day.meds.push({ name: names[0], time: pad2(Math.min(23, hour + 5)) + ':00', effect: rnd() < 0.5 ? 'some' : 'none' });
+      }
+      day.painType = max >= 2 ? (rnd() < 0.75 ? 'throb' : 'tight') : (rnd() < 0.6 ? 'tight' : 'throb');
+      if (max >= 2) {
+        if (rnd() < 0.6) day.symptoms.push('nausea');
+        if (rnd() < 0.5) day.symptoms.push('photo');
+        if (rnd() < 0.3) day.symptoms.push('phono');
+        if (rnd() < 0.25) day.symptoms.push('aura');
+      }
+      if (rnd() < 0.2) day.symptoms.push('dizzy');
+      if (rnd() < 0.7) day.triggers.push(pick(O.triggers).id);
+      if (rnd() < 0.2) day.triggers.push(pick(O.triggers).id);
+      day.triggers = O.triggers.map(t => t.id).filter(id => day.triggers.indexOf(id) >= 0);
+      if (rnd() < 0.45) day.memo = pick(C.demo.memosHeadache);
+    }
+    day.updatedAt = new Date(parseYmd(key).getTime() + 22 * 3600000).toISOString();
+    d.days[key] = day;
+  }
+  d.settings.firstUseAt = new Date(Date.now() - 50 * 86400000).toISOString();
+  d.settings.lastExportAt = new Date(Date.now() - 40 * 86400000).toISOString();
+  return d;
+}
+
+/* ---------- 画面の状態・ルーティング ---------- */
+const route = { view: 'record', date: todayStr(), month: todayStr().slice(0, 7) };
+const VIEWS = ['record', 'month', 'advice', 'doctor', 'settings', 'help'];
+const ui = { optionalOpen: false, optionalTouched: false, newMedOpen: false, newMedDraft: '', pasteOpen: false, copyFallback: '', adviceAll: false };
+let lastView = null, lastDate = null;
+
+function parseHash() {
+  const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  const parts = h.split('/');
+  route.view = VIEWS.indexOf(parts[0]) >= 0 ? parts[0] : 'record';
+  const arg = parts[1] || '';
+  const today = todayStr();
+  if (route.view === 'record') {
+    if (validDate(arg)) route.date = arg > today ? today : arg;
+    else if (!arg) route.date = route.date || today;
+  } else if (route.view === 'month' || route.view === 'doctor') {
+    if (/^\d{4}-(0[1-9]|1[0-2])$/.test(arg)) route.month = arg;
+  }
+  if (route.date > today) route.date = today;
+}
+function go(view, arg) {
+  const target = '#' + view + (arg ? '/' + arg : '');
+  if (location.hash === target) { parseHash(); render(); }
+  else location.hash = target;
+}
+window.addEventListener('hashchange', () => { parseHash(); render(); });
+
+/* ---------- 部品 ---------- */
+function btn(o) {
+  const pressed = !!o.pressed;
+  return '<button type="button" class="btn ' + (o.cls || '') + '" aria-pressed="' + pressed + '" data-action="' + o.action + '" ' + (o.attrs || '') + '>'
+    + '<span class="lab">' + o.label + '</span>' + (o.sub ? '<span class="sub">' + o.sub + '</span>' : '') + '</button>';
+}
+function chip(o) {
+  const pressed = !!o.pressed;
+  return '<button type="button" class="chip ' + (o.cls || '') + '" aria-pressed="' + pressed + '" data-action="' + o.action + '" ' + (o.attrs || '') + '>' + (pressed ? '✓ ' : '') + o.label + '</button>';
+}
+function charaRow(kind, text) {
+  const src = C.characters && C.characters[kind];
+  if (!src) return '';
+  const size = kind === 'doctor' ? 'width="57" height="84"' : 'width="81" height="76"';
+  return '<div class="chara-row"><img class="chara ' + kind + '" src="' + esc(src) + '" alt="" ' + size + '><p class="bubble">' + esc(text) + '</p></div>';
+}
+function noticesHtml() {
+  let h = '';
+  if (N.disclaimer) h += '<div class="notice">' + esc(N.disclaimer) + '</div>';
+  if (N.emergency) h += '<div class="notice emergency">' + esc(N.emergency) + '</div>';
+  return h;
+}
+function reminderDue() {
+  const s = data.settings;
+  if (Object.keys(data.days).length < C.app.exportReminderMinRecords) return false;
+  const times = [s.lastExportAt, s.lastReminderAt, s.firstUseAt].filter(Boolean).map(x => Date.parse(x)).filter(x => !isNaN(x));
+  if (!times.length) return false;
+  return Date.now() - Math.max.apply(null, times) > C.app.exportReminderDays * 86400000;
+}
+function reminderCard() {
+  return '<section class="card reminder"><h2>' + esc(T.reminderTitle) + '</h2><p>' + esc(T.reminderBody) + '</p>'
+    + '<div class="btn-row"><button type="button" class="btn primary" data-action="reminder-now">' + esc(T.reminderNow) + '</button>'
+    + '<button type="button" class="btn" data-action="reminder-later">' + esc(T.reminderLater) + '</button></div></section>';
+}
+function medsCell(day, forPrint) {
+  const items = day.meds.map(m => {
+    const e = effectOf(m.effect);
+    return (m.time ? shortTime(m.time) + ' ' : '') + esc(m.name) + (e ? ' ' + e.symbol : '');
+  });
+  if (!forPrint) return '<div class="cell">' + items.join('<br>') + '</div>';
+  const shown = items.slice(0, 2), rest = items.length - shown.length;
+  return shown.map((t, i) => '<div class="dose"><span class="nm">' + t + '</span>'
+    + (rest > 0 && i === shown.length - 1 ? '<span class="more">' + esc(fmt(T.moreDoses, { n: rest })) + '</span>' : '') + '</div>').join('');
+}
+function memoText(day) {
+  const parts = [];
+  const pt = O.painTypes.find(p => p.id === day.painType);
+  if (pt) parts.push(esc(pt.short));
+  const sy = O.symptoms.filter(s => day.symptoms.indexOf(s.id) >= 0).map(s => esc(s.short));
+  if (sy.length) parts.push(sy.join('・'));
+  const tr = O.triggers.filter(t => day.triggers.indexOf(t.id) >= 0).map(t => esc(t.label));
+  if (tr.length) parts.push(tr.join('・'));
+  if (day.memo && day.memo.trim()) parts.push(esc(day.memo.trim()));
+  return parts.join('／');
+}
+function tableRows(ym, forPrint) {
+  const p = ym.split('-').map(Number);
+  const n = daysInMonth(p[0], p[1]);
+  const today = todayStr();
+  let rows = '';
+  for (let d = 1; d <= n; d++) {
+    const key = ym + '-' + pad2(d);
+    const dow = new Date(p[0], p[1] - 1, d).getDay();
+    const day = data.days[key];
+    const cls = (dow === 0 ? 'sun' : dow === 6 ? 'sat' : '') + (key > today ? ' future' : '');
+    const pain = SLOTS.map(s => {
+      const v = day ? day.pain[s.id] : null;
+      const l = v == null ? null : levelOf(v);
+      return l ? '<td class="' + l.cls + '">' + l.symbol + '</td>' : '<td></td>';
+    }).join('');
+    const imp = day && day.impact != null ? impactOf(day.impact).short : '';
+    rows += '<tr class="' + cls + '"><td class="day">' + d + '<small>' + WD[dow] + '</small></td>' + pain
+      + '<td class="l">' + (day ? medsCell(day, forPrint) : '') + '</td>'
+      + '<td class="mens">' + (day && day.menstruation ? '●' : '') + '</td>'
+      + '<td>' + imp + '</td>'
+      + '<td class="l"><div class="cell">' + (day ? memoText(day) : '') + '</div></td></tr>';
+  }
+  return rows;
+}
+function tableHead() {
+  const c = T.col;
+  return '<thead><tr><th>' + c.day + '</th>' + SLOTS.map(s => '<th>' + esc(s.label) + '</th>').join('') + '<th>' + c.meds + '</th><th>' + c.mens + '</th><th>' + c.impact + '</th><th>' + c.memo + '</th></tr></thead>';
+}
+function legendText() {
+  const lv = O.painLevels.filter(l => l.value > 0).map(l => l.symbol + '＝' + l.label + (l.desc ? '（' + l.desc + '）' : '')).join('　');
+  const none = O.painLevels.find(l => l.value === 0);
+  const imp = O.impactLevels.filter(l => l.value > 0).map(l => l.short + '＝' + l.label + (l.sub ? '（' + l.sub + '）' : '')).join('　');
+  const eff = O.effects.map(e => e.symbol + e.label).join('　');
+  return esc(T.legendPain) + '：' + esc(lv) + '　' + (none ? esc(none.symbol + '＝' + none.label) + '　' : '') + esc(T.legendNoRecord)
+    + '／' + esc(T.legendImpact) + '：' + esc(imp) + '／' + esc(T.legendEffect) + '：' + esc(eff) + '／' + esc(T.legendMensSymbol);
+}
+function statsHtml(st, compact) {
+  const u = esc(T.dayUnit);
+  let h = '<div class="stats' + (compact ? ' compact' : '') + '">'
+    + '<div class="stat"><div class="k">' + esc(T.statRecorded) + '</div><div class="v">' + st.recorded + '<small>／' + st.daysInMonth + u + '</small></div></div>'
+    + '<div class="stat"><div class="k">' + esc(T.statHeadache) + '</div><div class="v">' + st.headache + '<small>' + u + '</small></div></div>'
+    + '<div class="stat"><div class="k">' + esc(T.statSevere) + '</div><div class="v">' + st.severe + '<small>' + u + '</small></div></div>'
+    + '<div class="stat"><div class="k">' + esc(T.statImpact) + '</div><div class="v">' + st.impactAny + '<small>' + u + '</small></div><div class="note">' + esc(T.statImpactMajor) + ' ' + st.impactMajor + u + '</div></div>'
+    + '<div class="stat"><div class="k">' + esc(T.statMedDays) + '</div><div class="v">' + st.medDays + '<small>' + u + '</small></div></div>'
+    + '</div>';
+  h += '<h3>' + esc(T.statByMed) + '</h3>';
+  if (st.byMed.length) h += '<ul class="medlist">' + st.byMed.map(m => '<li><span class="n">' + esc(m.name) + '</span><span>' + m.days + u + '</span></li>').join('') + '</ul>';
+  else h += '<p class="help">' + esc(T.statByMedNone) + '</p>';
+  if (N.medicationNote) h += '<div class="doctor-note">' + esc(N.medicationNote) + '</div>';
+  return h;
+}
+function monthBar(ym) {
+  const cur = todayStr().slice(0, 7);
+  return '<div class="monthbar">'
+    + '<button type="button" class="btn nav-day" data-action="month-prev" aria-label="' + esc(T.prevMonth) + '"><span aria-hidden="true">‹</span><span class="tiny">' + esc(T.prevMonth) + '</span></button>'
+    + '<div class="month">' + fmtMonth(ym) + (ym !== cur ? '<button type="button" class="btn small thismonth-btn" data-action="month-now">' + esc(T.thisMonth) + '</button>' : '') + '</div>'
+    + '<button type="button" class="btn nav-day" data-action="month-next" aria-label="' + esc(T.nextMonth) + '" ' + (ym >= cur ? 'disabled' : '') + '><span aria-hidden="true">›</span><span class="tiny">' + esc(T.nextMonth) + '</span></button>'
+    + '</div>';
+}
+
+/* ---------- 画面：記録 ---------- */
+function viewRecord(date) {
+  const today = todayStr();
+  const isToday = date === today;
+  const stored = getDay(date);
+  const day = stored || emptyDay();
+  const allNone = SLOTS.every(s => day.pain[s.id] === 0);
+  const optOpen = ui.optionalTouched ? ui.optionalOpen : hasOptional(day);
+  const koala = charaRow('koala', isToday ? (stored ? T.charaTodayDone : T.charaToday) : T.charaPast);
+  let h = koala;
+  if (reminderDue()) h += reminderCard();
+
+  // 日付
+  h += '<section class="card"><div class="datebar">'
+    + '<button type="button" class="btn nav-day" data-action="date-prev" aria-label="' + esc(T.prevDay) + '"><span aria-hidden="true">‹</span><span class="tiny">' + esc(T.prevDay) + '</span></button>'
+    + '<div class="date"><div class="date-text">' + fmtDate(date) + '</div><div class="badges">'
+    + (isToday ? '<span class="badge today">' + esc(T.todayBadge) + '</span>' : '')
+    + '<span class="badge ' + (stored ? 'done' : 'none') + '">' + esc(stored ? T.recordedBadge : T.notRecordedBadge) + '</span></div></div>'
+    + '<button type="button" class="btn nav-day" data-action="date-next" aria-label="' + esc(T.nextDay) + '" ' + (isToday ? 'disabled' : '') + '><span aria-hidden="true">›</span><span class="tiny">' + esc(T.nextDay) + '</span></button>'
+    + '</div><div class="btn-row">'
+    + (isToday ? '' : '<button type="button" class="btn small" data-action="date-today">' + esc(T.goToday) + '</button>')
+    + '<div class="field"><label for="datePick">' + esc(T.pickDate) + '</label><input id="datePick" type="date" value="' + date + '" max="' + today + '" data-change="date-pick"></div>'
+    + '</div>' + (koala ? '' : '<p class="help">' + esc(T.autosave) + '</p>') + '</section>';
+
+  // 1. 痛みの強さ
+  h += '<section class="card"><h2>' + esc(T.painTitle) + '</h2>'
+    + '<button type="button" class="btn block quick ' + (allNone ? 'outline' : '') + '" data-action="quick-none" aria-pressed="' + allNone + '"><span>' + (allNone ? '✓ ' : '') + esc(isToday ? T.quickNoneToday : T.quickNoneDay) + '</span><span class="sub">' + esc(T.quickNoneSub) + '</span></button>'
+    + '<div class="legend-pain">' + O.painLevels.filter(l => l.desc).map(l => '<div><span class="sym ' + l.cls + '">' + esc(l.symbol) + '</span> <b>' + esc(l.label) + '</b>：' + esc(l.desc) + '</div>').join('') + '</div>'
+    + SLOTS.map(s => '<div class="slot"><div class="slot-label" id="slot-' + s.id + '">' + esc(s.label) + '</div><div class="seg c4" role="group" aria-label="' + esc(fmt(T.painGroupLabel, { slot: s.label })) + '">'
+      + O.painLevels.map(l => btn({ cls: 'lvl ' + l.cls, pressed: day.pain[s.id] === l.value, action: 'pain', attrs: 'data-slot="' + s.id + '" data-value="' + l.value + '"', label: esc(l.label) })).join('')
+      + '</div></div>').join('')
+    + '</section>';
+
+  // 2. 生活への支障
+  h += '<section class="card"><h2>' + esc(T.impactTitle) + '</h2><div class="seg c3" role="group" aria-label="' + esc(T.impactTitle) + '">'
+    + O.impactLevels.map(l => btn({ pressed: day.impact === l.value, action: 'impact', attrs: 'data-value="' + l.value + '"', label: esc(l.label), sub: esc(l.sub) })).join('')
+    + '</div></section>';
+
+  // 3. 薬
+  h += '<section class="card"><h2>' + esc(T.medsTitle) + '</h2><p class="help">' + esc(N.preventiveMedNote) + '</p>';
+  if (day.meds.length) h += day.meds.map((m, i) => medRow(m, i, isToday)).join('');
+  else h += '<p class="help">' + esc(T.medsEmpty) + '</p>';
+  const cands = medCandidates();
+  h += '<div class="add-med"><p class="help small">' + esc(cands.length ? T.medsAddHint : T.medsAddFirstHint) + '</p><div class="chips">'
+    + cands.map(nm => '<button type="button" class="chip add" data-action="med-add" data-name="' + esc(nm) + '">＋ ' + esc(nm) + '</button>').join('')
+    + '<button type="button" class="chip ghost" data-action="med-new-toggle" aria-expanded="' + ui.newMedOpen + '">' + esc(T.medsNew) + '</button></div>';
+  if (ui.newMedOpen) h += '<div class="newmed"><input type="text" id="newMedName" value="' + esc(ui.newMedDraft) + '" placeholder="' + esc(T.medsNamePlaceholder) + '" aria-label="' + esc(T.medsNamePlaceholder) + '" autocomplete="off" maxlength="40" data-input="newmed" enterkeyhint="done"><button type="button" class="btn primary" data-action="med-new-add">' + esc(T.add) + '</button></div>';
+  h += '</div></section>';
+
+  // 4. 生理
+  if (data.settings.showMenstruation) {
+    h += '<section class="card"><h2>' + esc(T.mensTitle) + '</h2><div class="seg c2" role="group" aria-label="' + esc(T.mensTitle) + '">'
+      + btn({ pressed: day.menstruation, action: 'mens', label: esc(T.mensToggle) })
+      + '</div><p class="help small" style="margin-top:8px">' + esc(T.mensHelp) + '</p></section>';
+  }
+
+  // 5〜7 任意
+  h += '<section class="card"><button type="button" class="collapse-head" data-action="optional-toggle" aria-expanded="' + optOpen + '"><h2>' + esc(T.optionalTitle) + '</h2><span class="chev" aria-hidden="true">' + (optOpen ? '▲ 閉じる' : '▼ 開く') + '</span></button>';
+  if (optOpen) {
+    h += '<p class="help">' + esc(T.optionalHelp) + '</p>'
+      + '<h3>' + esc(T.painTypeTitle) + '</h3><div class="chips" role="group" aria-label="' + esc(T.painTypeTitle) + '">' + O.painTypes.map(p => chip({ pressed: day.painType === p.id, action: 'paintype', attrs: 'data-value="' + p.id + '"', label: esc(p.label) })).join('') + '</div>'
+      + '<h3>' + esc(T.symptomsTitle) + '</h3><div class="chips" role="group" aria-label="' + esc(T.symptomsTitle) + '">' + O.symptoms.map(s => chip({ pressed: day.symptoms.indexOf(s.id) >= 0, action: 'symptom', attrs: 'data-value="' + s.id + '"', label: esc(s.label) })).join('') + '</div>'
+      + '<h3>' + esc(T.triggersTitle) + '</h3><div class="chips" role="group" aria-label="' + esc(T.triggersTitle) + '">' + O.triggers.map(t => chip({ pressed: day.triggers.indexOf(t.id) >= 0, action: 'trigger', attrs: 'data-value="' + t.id + '"', label: esc(t.label) })).join('') + '</div>'
+      + '<h3><label for="memo">' + esc(T.memoTitle) + '</label></h3><textarea id="memo" data-input="memo" placeholder="' + esc(T.memoPlaceholder) + '" maxlength="500">' + esc(day.memo) + '</textarea>';
+  }
+  h += '</section>';
+
+  if (stored) h += '<div class="center"><button type="button" class="btn danger" data-action="delete-day">' + esc(T.deleteDay) + '</button></div>';
+  h += noticesHtml();
+  return h;
+}
+function medRow(m, i, isToday) {
+  return '<div class="med"><div class="med-head"><div class="med-name">' + esc(m.name) + '</div>'
+    + '<button type="button" class="btn small" data-action="med-remove" data-index="' + i + '" aria-label="' + esc(m.name) + ' を' + esc(T.remove) + '">' + esc(T.remove) + '</button></div>'
+    + '<div class="row"><label class="lbl" for="medtime-' + i + '">' + esc(T.medsTime) + '</label><input id="medtime-' + i + '" type="time" value="' + esc(m.time) + '" data-change="med-time" data-index="' + i + '">'
+    + (isToday ? '<button type="button" class="chip small" data-action="med-time-now" data-index="' + i + '">' + esc(T.now) + '</button>' : '')
+    + O.quickTimes.map(q => '<button type="button" class="chip small" data-action="med-time-set" data-index="' + i + '" data-time="' + q.time + '">' + esc(q.label) + ' ' + shortTime(q.time) + '</button>').join('')
+    + '</div><div class="row"><span class="lbl">' + esc(T.medsEffect) + '</span><div class="seg effects" role="group" aria-label="' + esc(m.name) + ' の' + esc(T.medsEffect) + '">'
+    + O.effects.map(e => btn({ pressed: m.effect === e.id, action: 'med-effect', attrs: 'data-index="' + i + '" data-effect="' + e.id + '"', label: '<span class="big" aria-hidden="true">' + e.symbol + '</span>' + esc(e.label) })).join('')
+    + '</div></div><p class="help small" style="margin:6px 0 0">' + esc(T.medsEffectHint) + '</p></div>';
+}
+
+/* ---------- 画面：月のまとめ（カレンダー） ---------- */
+function viewMonth(ym) {
+  const p = ym.split('-').map(Number);
+  const n = daysInMonth(p[0], p[1]);
+  const first = new Date(p[0], p[1] - 1, 1);
+  const offset = (first.getDay() - C.app.weekStart + 7) % 7;
+  const today = todayStr();
+  const st = monthStats(ym);
+  const cells = [];
+  for (let i = 0; i < offset; i++) cells.push('<div class="cal-cell empty" aria-hidden="true"></div>');
+  for (let d = 1; d <= n; d++) {
+    const key = ym + '-' + pad2(d);
+    const dow = new Date(p[0], p[1] - 1, d).getDay();
+    const day = data.days[key];
+    const mp = day ? maxPain(day) : null;
+    const lvl = mp == null ? null : levelOf(mp);
+    const future = key > today;
+    const hasMed = !!(day && day.meds.length), mens = !!(day && day.menstruation);
+    const label = [key === today ? T.todayBadge : '', p[1] + '月' + d + '日（' + WD[dow] + '）', lvl ? lvl.label : (day ? '' : T.notRecordedBadge), hasMed ? T.legendMed : '', mens ? T.legendMens : ''].filter(Boolean).join('、');
+    cells.push('<button type="button" class="cal-cell' + (key === today ? ' today' : '') + (future ? ' future' : '') + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '') + '" data-action="cal-day" data-date="' + key + '" ' + (future ? 'disabled' : '') + (key === today ? ' aria-current="date"' : '') + ' aria-label="' + esc(label) + '">'
+      + '<span class="d" aria-hidden="true">' + d + '</span>'
+      + (lvl ? '<span class="sym ' + lvl.cls + '" aria-hidden="true">' + esc(lvl.symbol) + '</span>' : '')
+      + '<span class="marks" aria-hidden="true">' + (hasMed ? '<span class="mark med">' + esc(T.markMed) + '</span>' : '') + (mens ? '<span class="mark mens">' + esc(T.markMens) + '</span>' : '') + '</span></button>');
+  }
+  const heads = [];
+  for (let i = 0; i < 7; i++) { const w = (i + C.app.weekStart) % 7; heads.push('<div class="' + (w === 0 ? 'sun' : w === 6 ? 'sat' : '') + '">' + WD[w] + '</div>'); }
+
+  let h = '<section class="card"><h2>' + esc(T.monthTitle) + '</h2>' + monthBar(ym)
+    + '<div class="cal-head" aria-hidden="true">' + heads.join('') + '</div><div class="cal">' + cells.join('') + '</div>'
+    + '<p class="help" style="margin-top:8px">' + esc(T.calHint) + '</p>'
+    + '<div class="legend"><div class="row"><b>' + esc(T.legendPain) + '</b>' + O.painLevels.map(l => '<span class="item"><span class="sym ' + l.cls + '">' + esc(l.symbol) + '</span>' + esc(l.label) + '</span>').join('') + '<span class="item">' + esc(T.legendNoRecord) + '</span></div>'
+    + '<div class="row"><span class="item"><span class="mark med">' + esc(T.markMed) + '</span>＝' + esc(T.legendMed) + '</span><span class="item"><span class="mark mens">' + esc(T.markMens) + '</span>＝' + esc(T.legendMens) + '</span></div></div>'
+    + '</section>';
+  h += '<section class="card"><h2>' + esc(T.statsTitle) + '<span class="opt">' + fmtMonth(ym) + '</span></h2>' + statsHtml(st, false)
+    + '<div class="btn-row"><button type="button" class="btn primary block" data-action="to-doctor">' + esc(T.toDoctor) + '</button></div></section>';
+  h += noticesHtml();
+  return h;
+}
+
+/* ---------- 画面：医師に見せる ---------- */
+function viewDoctor(ym) {
+  const st = monthStats(ym);
+  let h = '<section class="card"><h2>' + esc(T.doctorTitle) + '</h2>' + (charaRow('doctor', T.doctorIntro) || '<p class="help">' + esc(T.doctorIntro) + '</p>') + monthBar(ym)
+    + statsHtml(st, true)
+    + '<div class="table-wrap"><table class="doc"><colgroup><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:25%"><col style="width:8%"><col style="width:8%"><col></colgroup>' + tableHead() + '<tbody>' + tableRows(ym) + '</tbody></table></div>'
+    + '<p class="help small">' + legendText() + '</p>'
+    + '<div class="btn-row"><button type="button" class="btn primary block" data-action="print">' + esc(T.printBtn) + '</button></div>'
+    + '<p class="help small" style="margin-top:8px">' + esc(T.printHint) + '</p>'
+    + '</section>';
+  return h;
+}
+
+/* ---------- 印刷用（A4 縦 1枚） ---------- */
+function buildPrintSheet(ym) {
+  const st = monthStats(ym);
+  const u = esc(T.dayUnit);
+  const byMed = st.byMed.length ? st.byMed.map(m => '<b>' + esc(m.name) + '</b>' + m.days + u).join('　') : esc(T.statByMedNone);
+  $('#print-sheet').innerHTML =
+    '<div class="ph"><div class="t">' + esc(C.app.title) + '<span>' + fmtMonth(ym) + '</span></div><div class="c">' + (C.clinic.logo ? '<img src="' + esc(C.clinic.logo) + '" alt="">' : '') + '<div><div>' + esc(C.clinic.name) + '</div><div>' + esc(T.printedOn) + '：' + fmtIsoDate(new Date().toISOString()) + '</div></div></div></div>'
+    + '<div class="blanks"><span>' + esc(T.nameBlank) + '：<span class="line"></span></span><span>' + esc(T.idBlank) + '：<span class="line short"></span></span><span class="hint">' + esc(T.printBlankHint) + '</span></div>'
+    + '<table class="pt"><colgroup><col style="width:12mm"><col style="width:9mm"><col style="width:9mm"><col style="width:9mm"><col style="width:54mm"><col style="width:8mm"><col style="width:9mm"><col></colgroup>'
+    + tableHead() + '<tbody>' + tableRows(ym, true) + '</tbody></table>'
+    + '<div class="ps">'
+    + '<div class="box"><div class="k">' + esc(T.statRecorded) + '</div><div class="v">' + st.recorded + '<small>／' + st.daysInMonth + u + '</small></div></div>'
+    + '<div class="box"><div class="k">' + esc(T.statHeadache) + '</div><div class="v">' + st.headache + '<small>' + u + '</small></div></div>'
+    + '<div class="box"><div class="k">' + esc(T.statSevere) + '</div><div class="v">' + st.severe + '<small>' + u + '</small></div></div>'
+    + '<div class="box"><div class="k">' + esc(T.statImpact) + '</div><div class="v">' + st.impactAny + '<small>' + u + '（' + esc(T.statImpactMajor) + ' ' + st.impactMajor + u + '）</small></div></div>'
+    + '<div class="box"><div class="k">' + esc(T.statMedDays) + '</div><div class="v">' + st.medDays + '<small>' + u + '</small></div></div>'
+    + '<div class="box wide"><span class="k">' + esc(T.statByMed) + '：</span>' + byMed + (N.medicationNote ? '<br>' + esc(N.medicationNote) : '') + '</div>'
+    + '</div>'
+    + '<div class="pl">' + legendText() + '</div>'
+    + '<div class="pn"><span>' + esc(N.disclaimer) + '</span><span>' + esc(N.privacy) + '</span></div>';
+}
+
+/* 印刷する月（記録画面では、開いている日の月） */
+function printMonth() { return route.view === 'record' ? route.date.slice(0, 7) : route.month; }
+/* 記録が多い月でも A4 1枚に収まるよう、はみ出す分だけ全体を少し縮める（印刷の直前にだけ計算） */
+function fitPrintSheet() {
+  const el = $('#print-sheet');
+  el.style.zoom = '';
+  el.classList.add('measure');
+  const h = el.offsetHeight, max = 270 * 96 / 25.4;   // 印刷できる高さ 277mm に少し余裕を持たせる
+  el.classList.remove('measure');
+  if (h > max) el.style.zoom = String(Math.floor(max / h * 1000) / 1000);
+}
+
+/* ---------- 画面：設定とデータ ---------- */
+function viewSettings() {
+  const s = data.settings;
+  const n = Object.keys(data.days).length;
+  let h = '<section class="card"><h2>' + esc(T.storageTitle) + '</h2>'
+    + '<div class="notice privacy-note">' + esc(N.privacy) + '</div>'
+    + '<ul class="status-list"><li>' + esc(T.storageWhere) + '</li>'
+    + '<li>' + esc(persistedState === true ? T.persistOk : T.persistNo) + '</li>'
+    + '<li>' + esc(fmt(T.recordedCount, { n })) + '</li>'
+    + '<li>' + esc(s.lastExportAt ? fmt(T.lastExport, { date: fmtIsoDate(s.lastExportAt) }) : T.neverExported) + '</li></ul></section>';
+
+  h += '<section class="card"><h2>' + esc(T.exportTitle) + '</h2><p class="help">' + esc(T.exportDesc) + '</p>'
+    + '<div class="btn-row"><button type="button" class="btn primary block" data-action="export-file">' + esc(T.exportFile) + '</button></div>'
+    + '<div class="btn-row">' + (canShareFiles() ? '<button type="button" class="btn" data-action="export-share">' + esc(T.exportShare) + '</button>' : '')
+    + '<button type="button" class="btn" data-action="export-copy">' + esc(T.exportCopy) + '</button></div>';
+  if (ui.copyFallback) h += '<p class="help small" style="margin-top:10px"><label for="copyArea">' + esc(T.copyFallbackLabel) + '</label></p><textarea id="copyArea" readonly style="min-height:120px;font-size:.85rem">' + esc(ui.copyFallback) + '</textarea>';
+  h += '</section>';
+
+  h += '<section class="card"><h2>' + esc(T.importTitle) + '</h2><p class="help">' + esc(T.importDesc) + '</p>'
+    + '<div class="btn-row"><label class="btn block filebtn"><span>' + esc(T.importFile) + '</span><input type="file" accept=".json,application/json,text/plain" data-change="import-file"></label></div>'
+    + '<div class="btn-row"><button type="button" class="btn" data-action="import-paste-toggle" aria-expanded="' + ui.pasteOpen + '">' + esc(T.importPasteToggle) + '</button></div>';
+  if (ui.pasteOpen) h += '<div style="margin-top:10px"><textarea id="pasteArea" placeholder="' + esc(T.importPastePlaceholder) + '" aria-label="' + esc(T.importPastePlaceholder) + '"></textarea><div class="btn-row"><button type="button" class="btn primary" data-action="import-paste-run">' + esc(T.importPasteRun) + '</button></div></div>';
+  h += '</section>';
+
+  h += '<section class="card"><h2>' + esc(T.displayTitle) + '</h2>'
+    + '<button type="button" class="switch" role="switch" aria-checked="' + s.showMenstruation + '" data-action="toggle-mens-setting"><span>' + esc(T.mensSetting) + '</span><span class="state">' + esc(s.showMenstruation ? T.on : T.off) + '</span></button>'
+    + '</section>';
+
+  h += '<section class="card"><h2>' + esc(T.medsCandTitle) + '</h2><p class="help">' + esc(T.medsCandDesc) + '</p>';
+  const cands = medCandidates();
+  if (cands.length) h += '<ul class="candlist">' + cands.map(nm => '<li><span>' + esc(nm) + '</span><button type="button" class="btn small" data-action="med-cand-remove" data-name="' + esc(nm) + '" aria-label="' + esc(nm) + ' を候補から' + esc(T.remove) + '">' + esc(T.remove) + '</button></li>').join('') + '</ul>';
+  else h += '<p class="help">' + esc(T.medsCandEmpty) + '</p>';
+  if ((s.hiddenMeds || []).some(n => presetMeds().indexOf(n) >= 0)) h += '<div class="btn-row"><button type="button" class="btn" data-action="med-cand-restore">' + esc(T.medsCandRestore) + '</button></div>';
+  h += '</section>';
+
+  h += '<section class="card"><h2>' + esc(T.homeTitle) + '</h2><p class="help">' + esc(T.homeDesc) + '</p>'
+    + '<div class="btn-row"><button type="button" class="btn outline block" data-action="go" data-view="help">' + esc(T.homeLink) + '</button></div></section>';
+
+  h += '<section class="card danger-zone"><h2>' + esc(T.dangerTitle) + '</h2><p class="help">' + esc(T.dangerDesc) + '</p>'
+    + '<div class="btn-row"><button type="button" class="btn danger block" data-action="delete-all">' + esc(T.deleteAll) + '</button></div></section>';
+
+  h += '<section class="card"><h2>' + esc(T.aboutTitle) + '</h2><p>' + esc(fmt(T.aboutBody, { clinic: C.clinic.name })) + '</p>' + noticesHtml() + '</section>';
+  h += '<p class="footer">' + esc(C.app.title) + ' ver.' + esc(C.app.version) + '　' + esc(C.clinic.name) + '</p>';
+  return h;
+}
+
+/* ---------- 画面：ホーム画面に追加する方法 ---------- */
+function viewHelp() {
+  const H = T.help;
+  const steps = arr => '<ol class="step-list">' + arr.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>';
+  return '<section class="card"><h2>' + esc(H.title) + '</h2><p>' + esc(H.intro) + '</p>'
+    + '<h3>' + esc(H.iphoneTitle) + '</h3>' + steps(H.iphoneSteps)
+    + '<h3>' + esc(H.androidTitle) + '</h3>' + steps(H.androidSteps)
+    + '<h3>' + esc(H.cautionTitle) + '</h3><ul>' + H.cautions.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>'
+    + '<div class="btn-row"><button type="button" class="btn block" data-action="go" data-view="settings">' + esc(T.back) + '</button></div></section>';
+}
+
+/* ---------- 画面：アドバイス ---------- */
+function fmtShort(s) { const d = parseYmd(s); return (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+function advItem(c) {
+  const X = AD.text;
+  return '<article class="adv ' + c.level + '"><h3><span class="adv-tag">' + esc(X.levelTags[c.level] || '') + '</span><span>' + esc(c.title) + '</span></h3>'
+    + (c.facts.length ? '<p class="adv-fact"><b>' + esc(X.factLabel) + '</b>' + c.facts.map(esc).join('<br>') + '</p>' : '')
+    + (c.tips.length ? '<ul>' + c.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') + '</article>';
+}
+function advMedTable(an) {
+  const X = AD.text, u = esc(T.dayUnit), moh = an.moh;
+  const row = (label, days, limit, counted, names, state, note) => '<li><div class="top"><span>' + esc(label)
+    + (state && state !== 'ok' ? '<span class="st">' + esc(X.medStateTags[state] || '') + '</span>' : '') + '</span><span class="d">' + days + u + '</span></div>'
+    + '<div class="sub2">' + esc(counted && limit > 0 ? fmt(X.medTableLimit, { limit }) + (note ? '　' + note : '') : (note || X.medTableNoLimit)) + '</div>'
+    + (names && names.length ? '<div class="sub2">' + esc(fmt(X.medTableNames, { names: names.join('、') })) + '</div>' : '') + '</li>';
+  const rows = [];
+  AD.medClasses.concat([AD.unknownClass]).forEach(c => {
+    const it = moh.items.find(x => x.id === c.id);
+    if (it) rows.push(row(it.label, it.days, it.limit, it.counted, it.names, it.state, c.tableNote));
+    else if (AD.medTableAlways.indexOf(c.id) >= 0) rows.push(row(c.label, 0, c.limitDays, c.countTowardMoh, [], 'ok', c.tableNote));
+  });
+  if (moh.multi.classes >= 2) rows.push(row(X.medRowMulti, moh.multi.days, moh.multi.limit, true, [], moh.multi.state, ''));
+  return '<h3>' + esc(fmt(X.medTableTitle, { period: an.period })) + '</h3><ul class="medrows">' + rows.join('') + '</ul><p class="help small">' + esc(X.medTableNote) + '</p>';
+}
+function viewAdvice() {
+  const X = AD.text, u = esc(T.dayUnit);
+  const an = HDAdvice.analyze(data.days, todayStr(), { showMenstruation: data.settings.showMenstruation });
+  const cards = ui.adviceAll ? HDAdvice.allCards() : an.cards;
+  const by = g => cards.filter(c => c.group === g);
+  const P = an.period, s = an.summary;
+  const tile = (label, n, unit, prev) => '<div class="stat"><div class="k">' + esc(label) + '</div><div class="v">' + n + '<small>' + unit + '</small></div>'
+    + (prev == null ? '' : '<div class="note">' + esc(fmt(X.sumPrev, { period: P, n: prev })) + '</div>') + '</div>';
+  let h = charaRow('koala', X.intro) || '<p>' + esc(X.intro) + '</p>';
+  const exm = DEMO && DEMO_ID ? HDExamples.find(DEMO_ID) : null;
+  if (exm) h += '<div class="notice"><b>' + esc(T.demoNote) + '：</b>' + esc(exm.title) + '<br>' + esc(exm.note) + '</div>';
+  if (ui.adviceAll) h += '<div class="notice">' + esc(X.reviewNote) + '</div>';
+  h += '<section class="card"><h2>' + esc(fmt(X.summaryTitle, { period: P })) + '<span class="opt">' + fmtShort(s.from) + '〜' + fmtShort(s.to) + '</span></h2><div class="stats">'
+    + tile(X.sumRecorded, s.recorded, '／' + P + u, null) + tile(X.sumHeadache, s.headache, u, s.prev ? s.prev.headache : null) + tile(X.sumMed, s.medDays, u, s.prev ? s.prev.medDays : null)
+    + '</div></section>';
+  const pri = by('priority'), good = by('good'), pat = by('pattern');
+  h += '<section class="card"><h2>' + esc(X.priorityTitle) + '</h2>' + (pri.length ? pri.map(advItem).join('') : '<p>' + esc(X.priorityNone) + '</p>')
+    + (good.length ? '<h3 class="adv-sub">' + esc(X.goodTitle) + '</h3>' + good.map(advItem).join('') : '') + '</section>';
+  h += '<section class="card"><h2>' + esc(X.patternTitle) + '</h2>' + (pat.length ? pat.map(advItem).join('') : '<p class="help">' + esc(X.patternNone) + '</p>') + '</section>';
+  h += '<section class="card"><h2>' + esc(X.medTitle) + '</h2><ul class="tips">' + AD.medBasics.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>'
+    + advMedTable(an)
+    + (AD.medNew && AD.medNew.items.length ? '<h3>' + esc(AD.medNew.title) + '</h3><ul class="tips">' + AD.medNew.items.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') + '</section>';
+  h += '<section class="card"><h2>' + esc(X.basicTitle) + '</h2><ul class="basic-list">' + AD.basics.map(b => '<li><b>' + esc(b.head) + '</b>' + esc(b.body) + '</li>').join('') + '</ul></section>';
+  h += '<section class="card"><h2>' + esc(X.aboutTitle) + '</h2>' + AD.about.map(t => '<p>' + esc(t) + '</p>').join('')
+    + (DEMO || ui.adviceAll ? '<div class="btn-row"><button type="button" class="btn" data-action="advice-all" aria-pressed="' + ui.adviceAll + '">' + esc(ui.adviceAll ? X.reviewToggleOff : X.reviewToggleOn) + '</button></div>' : '') + '</section>';
+  h += noticesHtml();
+  return h;
+}
+
+/* ---------- ナビ・描画 ---------- */
+const NAV_ICONS = {
+  advice: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2.2h5c.1-1 .5-1.7 1.1-2.2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 19h5M10.5 21.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  record: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.5-1 10-10-3.5-3.5-10 10L4 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13 7.5l3.5 3.5" stroke="currentColor" stroke-width="2"/></svg>',
+  month: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2"/></svg>',
+  doctor: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 3h6v3H9z" fill="currentColor"/><path d="M8 11h8M8 15h6" stroke="currentColor" stroke-width="2"/></svg>',
+  settings: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="7" r="2.2" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="15" cy="12" r="2.2" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="17" r="2.2" fill="#fff" stroke="currentColor" stroke-width="2"/></svg>',
+};
+function renderNav() {
+  const cur = route.view === 'help' ? 'settings' : route.view;
+  $('#navButtons').innerHTML = ['record', 'month', 'advice', 'doctor', 'settings'].map(v =>
+    '<button type="button" data-action="nav" data-view="' + v + '" ' + (cur === v ? 'aria-current="page"' : '') + '>' + NAV_ICONS[v] + '<span>' + esc(T.nav[v]).replace(/\|/g, '<wbr>') + '</span></button>').join('');
+}
+function renderBanners() {
+  let h = '';
+  if (DEMO) {
+    h += '<div class="banner demo"><div class="container"><span>' + esc(T.demoBanner) + '</span>'
+      + '<label class="demo-pick">' + esc(T.demoPick) + '<select data-change="demo-pick"><option value="">' + esc(T.demoDefault) + '</option>'
+      + HDExamples.list.map(e => '<option value="' + esc(e.id) + '"' + (e.id === DEMO_ID ? ' selected' : '') + '>' + esc(e.title) + '</option>').join('') + '</select></label>'
+      + '<button type="button" class="btn" data-action="demo-exit">' + esc(T.demoExit) + '</button></div></div>';
+  }
+  if (!DEMO && !storageOk) h += '<div class="banner error"><div class="container"><span>' + esc(T.storageErrorBanner) + '</span></div></div>';
+  $('#banners').innerHTML = h;
+}
+function focusKey() {
+  const el = document.activeElement;
+  if (!el || !el.matches || !el.matches('button[data-action]') || !el.closest('#app')) return '';
+  let sel = 'button[data-action="' + el.dataset.action + '"]';
+  ['slot', 'value', 'index', 'name', 'date', 'effect', 'time', 'view'].forEach(k => {
+    if (el.dataset[k] != null) sel += '[data-' + k + '="' + String(el.dataset[k]).replace(/["\\]/g, '\\$&') + '"]';
+  });
+  return sel;
+}
+function render() {
+  flushMemo();
+  const fk = focusKey();
+  if (route.view === 'record' && route.date !== lastDate) { ui.optionalTouched = false; ui.newMedOpen = false; ui.newMedDraft = ''; lastDate = route.date; }
+  renderNav();
+  renderBanners();
+  let html = '';
+  if (route.view === 'record') html = viewRecord(route.date);
+  else if (route.view === 'month') html = viewMonth(route.month);
+  else if (route.view === 'advice') html = viewAdvice();
+  else if (route.view === 'doctor') html = viewDoctor(route.month);
+  else if (route.view === 'settings') html = viewSettings();
+  else if (route.view === 'help') html = viewHelp();
+  $('#view').innerHTML = html;
+  if (fk) { const t = document.querySelector('#app ' + fk); if (t && !t.disabled && t !== document.activeElement) { try { t.focus({ preventScroll: true }); } catch (e) {} } }
+  if (route.view !== lastView) { window.scrollTo(0, 0); lastView = route.view; }
+  buildPrintSheet(printMonth());
+}
+
+/* ---------- トースト・モーダル ---------- */
+let toastTimer = null, lastSavedToast = 0;
+function toast(msg, ms) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), ms || 1800);
+}
+function savedToast() {
+  const now = Date.now();
+  if (now - lastSavedToast < 2500) return;
+  lastSavedToast = now;
+  toast(T.saved, 1200);
+}
+let modalButtons = null, modalOpenedAt = 0, modalReturn = null;
+function showModal(o) {
+  modalButtons = o.buttons;
+  modalOpenedAt = Date.now();
+  modalReturn = document.activeElement;
+  $('#modal').innerHTML = '<div class="modal-bg" data-action="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">'
+    + '<h3 id="modalTitle">' + o.title + '</h3><div class="modal-body">' + o.body + '</div>'
+    + '<div class="btn-row">' + o.buttons.map((b, i) => (b.hint ? '<p class="hint">' + esc(b.hint) + '</p>' : '') + '<button type="button" class="btn ' + (b.cls || '') + '" data-action="modal-btn" data-i="' + i + '">' + esc(b.label) + '</button>').join('') + '</div></div></div>';
+  const app = $('#app');
+  if (app) app.inert = true;
+  const btns = document.querySelectorAll('#modal .btn');
+  const safe = btns[o.buttons.findIndex(b => !b.onClick)] || btns[btns.length - 1];
+  if (safe) safe.focus();
+}
+function closeModal() {
+  $('#modal').innerHTML = '';
+  modalButtons = null;
+  const app = $('#app');
+  if (app) app.inert = false;
+  const back = modalReturn;
+  modalReturn = null;
+  if (back && back.matches && back.matches('button') && document.contains(back)) { try { back.focus({ preventScroll: true }); } catch (e) {} }
+}
+
+/* ---------- 書き出し・読み込み ---------- */
+function payload() {
+  return JSON.stringify({ app: C.app.exportTag, version: 1, exportedAt: new Date().toISOString(), clinic: C.clinic.name, settings: data.settings, meds: data.meds, days: data.days }, null, 1);
+}
+function fileName() { return C.app.exportFilePrefix + '_' + todayStr().replace(/-/g, '') + '.json'; }
+function markExported() {
+  data.settings.lastExportAt = new Date().toISOString();
+  data.settings.lastReminderAt = null;
+  save();
+  render();
+  toast(T.exported);
+}
+function exportFile() {
+  try {
+    const blob = new Blob([payload()], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = fileName(); a.rel = 'noopener'; a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 3000);
+    markExported();
+  } catch (e) {
+    console.warn(e);
+    toast(T.exportFailed, 3500);
+  }
+}
+function canShareFiles() {
+  try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.json', { type: 'application/json' })] })); } catch (e) { return false; }
+}
+function exportShare() {
+  let p;
+  try { p = navigator.share({ files: [new File([payload()], fileName(), { type: 'application/json' })], title: C.app.title }); }
+  catch (e) { toast(T.shareFailed); return; }
+  p.then(markExported).catch(e => { if (!e || e.name !== 'AbortError') toast(T.shareFailed); });
+}
+function exportCopy() {
+  const text = payload();
+  const fail = () => { ui.copyFallback = text; render(); toast(T.copyFailed, 4000); const ta = $('#copyArea'); if (ta) { ta.focus(); ta.select(); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => { ui.copyFallback = ''; markExported(); toast(T.copied, 3500); }).catch(fail);
+  } else fail();
+}
+function readImportFile(f) {
+  const r = new FileReader();
+  r.onload = () => importText(String(r.result || ''));
+  r.onerror = () => toast(T.importInvalid, 3500);
+  r.readAsText(f);
+}
+function importText(text) {
+  let obj = null;
+  try { obj = JSON.parse(String(text || '').trim()); } catch (e) { obj = null; }
+  if (!obj || typeof obj !== 'object' || !obj.days || typeof obj.days !== 'object') { toast(T.importInvalid, 3500); return; }
+  const norm = normalize(obj, !Array.isArray(obj.meds));
+  const keys = Object.keys(norm.days).sort();
+  if (!keys.length) { toast(T.importEmpty, 3500); return; }
+  showModal({
+    title: esc(T.importConfirmTitle),
+    body: '<p>' + esc(fmt(T.importConfirmBody, { n: keys.length, from: fmtDate(keys[0]), to: fmtDate(keys[keys.length - 1]) })) + '</p>',
+    buttons: [
+      { label: T.importMerge, cls: 'primary', hint: T.importMergeHint, onClick() {
+        if (!Object.keys(data.days).length) data.settings.hiddenMeds = norm.settings.hiddenMeds;
+        Object.keys(norm.days).forEach(k => { data.days[k] = norm.days[k]; });
+        norm.meds.forEach(nm => { if (data.meds.indexOf(nm) < 0 && presetMeds().indexOf(nm) < 0) data.meds.push(nm); });
+        ui.pasteOpen = false; save(); render(); toast(T.imported);
+      } },
+      { label: T.importReplace, cls: 'danger', onClick() {
+        const keep = data.settings.showMenstruation;
+        data = norm;
+        data.settings.showMenstruation = keep;
+        ui.pasteOpen = false; save(); render(); toast(T.imported);
+      } },
+      { label: T.cancel },
+    ],
+  });
+}
+
+/* ---------- 操作 ---------- */
+let memoTimer = null;
+function scheduleMemoCommit() {
+  clearTimeout(memoTimer);
+  memoTimer = setTimeout(() => { memoTimer = null; commitDay(route.date, true); }, 700);
+}
+function flushMemo() {
+  if (memoTimer) { clearTimeout(memoTimer); memoTimer = null; commitDay(route.date, true); }
+}
+function addMed(name) {
+  const day = ensureDay(route.date);
+  day.meds.push({ name, time: route.date === todayStr() ? nowHM() : '', effect: null });
+  if (presetMeds().indexOf(name) >= 0) data.settings.hiddenMeds = (data.settings.hiddenMeds || []).filter(n => n !== name);
+  else if (data.meds.indexOf(name) < 0) data.meds.push(name);
+  ui.newMedOpen = false; ui.newMedDraft = '';
+  commitDay(route.date);
+  render();
+}
+function setMedTime(i, time, noRender) {
+  const day = ensureDay(route.date);
+  const m = day.meds[i];
+  if (!m) return;
+  m.time = /^\d{2}:\d{2}$/.test(time) ? time : '';
+  commitDay(route.date);
+  if (!noRender) render();
+}
+function toggleIn(arr, v) { const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); }
+
+const actions = {
+  nav(el) {
+    const v = el.dataset.view;
+    if (v === 'record') go('record', route.date);
+    else if (v === 'month' || v === 'doctor') go(v, route.view === 'record' ? route.date.slice(0, 7) : route.month);
+    else go(v);
+  },
+  go(el) { go(el.dataset.view, el.dataset.arg || ''); },
+  'advice-all'() { ui.adviceAll = !ui.adviceAll; render(); window.scrollTo(0, 0); },
+  'date-prev'() { go('record', addDays(route.date, -1)); },
+  'date-next'() { const n = addDays(route.date, 1); if (n <= todayStr()) go('record', n); },
+  'date-today'() { go('record', todayStr()); },
+  'quick-none'() {
+    const day = ensureDay(route.date);
+    SLOTS.forEach(s => { day.pain[s.id] = 0; });
+    day.impact = 0;
+    commitDay(route.date); render();
+  },
+  pain(el) {
+    const day = ensureDay(route.date);
+    const v = Number(el.dataset.value), s = el.dataset.slot;
+    day.pain[s] = day.pain[s] === v ? null : v;
+    commitDay(route.date); render();
+  },
+  impact(el) {
+    const day = ensureDay(route.date);
+    const v = Number(el.dataset.value);
+    day.impact = day.impact === v ? null : v;
+    commitDay(route.date); render();
+  },
+  'med-add'(el) { addMed(el.dataset.name); },
+  'med-new-toggle'() {
+    ui.newMedOpen = !ui.newMedOpen; render();
+    const i = $('#newMedName'); if (i) i.focus();
+  },
+  'med-new-add'() {
+    const i = $('#newMedName');
+    const name = (i ? i.value : '').trim().slice(0, 40);
+    if (!name) { toast(T.medsNameEmpty); if (i) i.focus(); return; }
+    addMed(name);
+  },
+  'med-remove'(el) {
+    const day = ensureDay(route.date);
+    day.meds.splice(Number(el.dataset.index), 1);
+    commitDay(route.date, true); render(); toast(T.medsRemoved);
+  },
+  'med-time-now'(el) { setMedTime(Number(el.dataset.index), nowHM()); },
+  'med-time-set'(el) { setMedTime(Number(el.dataset.index), el.dataset.time); },
+  'med-effect'(el) {
+    const day = ensureDay(route.date);
+    const m = day.meds[Number(el.dataset.index)];
+    if (!m) return;
+    m.effect = m.effect === el.dataset.effect ? null : el.dataset.effect;
+    commitDay(route.date); render();
+  },
+  mens() { const day = ensureDay(route.date); day.menstruation = !day.menstruation; commitDay(route.date); render(); },
+  'optional-toggle'() {
+    const cur = ui.optionalTouched ? ui.optionalOpen : hasOptional(getDay(route.date) || emptyDay());
+    ui.optionalOpen = !cur; ui.optionalTouched = true; render();
+  },
+  paintype(el) { const day = ensureDay(route.date); day.painType = day.painType === el.dataset.value ? null : el.dataset.value; commitDay(route.date); render(); },
+  symptom(el) { const day = ensureDay(route.date); toggleIn(day.symptoms, el.dataset.value); day.symptoms = O.symptoms.map(o => o.id).filter(id => day.symptoms.indexOf(id) >= 0); commitDay(route.date); render(); },
+  trigger(el) { const day = ensureDay(route.date); toggleIn(day.triggers, el.dataset.value); day.triggers = O.triggers.map(o => o.id).filter(id => day.triggers.indexOf(id) >= 0); commitDay(route.date); render(); },
+  'delete-day'() {
+    const date = route.date;
+    showModal({ title: esc(T.deleteDayTitle), body: '<p>' + esc(fmt(T.deleteDayBody, { date: fmtDate(date) })) + '</p>', buttons: [
+      { label: T.deleteConfirm, cls: 'danger', onClick() { delete data.days[date]; save(); render(); toast(T.deletedDay); } },
+      { label: T.cancel, cls: 'primary' },
+    ] });
+  },
+  'month-prev'() { go(route.view, addMonths(route.month, -1)); },
+  'month-next'() { const n = addMonths(route.month, 1); if (n <= todayStr().slice(0, 7)) go(route.view, n); },
+  'month-now'() { go(route.view, todayStr().slice(0, 7)); },
+  'cal-day'(el) { go('record', el.dataset.date); },
+  'to-doctor'() { go('doctor', route.month); },
+  print() { buildPrintSheet(printMonth()); fitPrintSheet(); window.print(); },
+  'export-file'() { exportFile(); },
+  'export-share'() { exportShare(); },
+  'export-copy'() { exportCopy(); },
+  'import-paste-toggle'() { ui.pasteOpen = !ui.pasteOpen; render(); const ta = $('#pasteArea'); if (ta) ta.focus(); },
+  'import-paste-run'() { const ta = $('#pasteArea'); importText(ta ? ta.value : ''); },
+  'toggle-mens-setting'() { data.settings.showMenstruation = !data.settings.showMenstruation; save(); render(); },
+  'med-cand-remove'(el) {
+    const nm = el.dataset.name;
+    const hidden = data.settings.hiddenMeds || (data.settings.hiddenMeds = []);
+    if (presetMeds().indexOf(nm) >= 0 && hidden.indexOf(nm) < 0) hidden.push(nm);
+    data.meds = data.meds.filter(x => x !== nm);
+    save(); render();
+  },
+  'med-cand-restore'() { data.settings.hiddenMeds = []; save(); render(); },
+  'delete-all'() {
+    showModal({ title: esc(T.deleteAllTitle), body: '<p>' + esc(fmt(T.deleteAllBody, { n: Object.keys(data.days).length })) + '</p>', buttons: [
+      { label: T.deleteAllConfirm, cls: 'danger', onClick() {
+        const keep = data.settings.showMenstruation;
+        data = emptyData(); data.settings.showMenstruation = keep;
+        if (!DEMO) { try { localStorage.removeItem(C.app.storageKey); } catch (e) {} }
+        save(); render(); toast(T.deletedAll);
+      } },
+      { label: T.cancel, cls: 'primary' },
+    ] });
+  },
+  'reminder-later'() { data.settings.lastReminderAt = new Date().toISOString(); save(); render(); },
+  'reminder-now'() { exportFile(); },
+  'demo-exit'() { location.href = location.pathname; },
+  'modal-btn'(el) {
+    if (Date.now() - modalOpenedAt < 500) return;   // 開いた直後の二度押し・押しっぱなしでは実行しない
+    const b = modalButtons && modalButtons[Number(el.dataset.i)];
+    closeModal();
+    if (b && b.onClick) b.onClick();
+  },
+  'modal-bg'(el, e) { if (Date.now() - modalOpenedAt < 500) return; if (e.target === el) closeModal(); },
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el || el.disabled) return;
+  const fn = actions[el.dataset.action];
+  if (fn) fn(el, e);
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  const k = el.dataset ? el.dataset.change : '';
+  if (k === 'date-pick') { if (validDate(el.value)) go('record', el.value > todayStr() ? todayStr() : el.value); }
+  else if (k === 'med-time') setMedTime(Number(el.dataset.index), el.value, true);
+  else if (k === 'import-file') { const f = el.files && el.files[0]; if (f) readImportFile(f); el.value = ''; }
+  else if (k === 'demo-pick') location.href = location.pathname + '?demo' + (el.value ? '=' + encodeURIComponent(el.value) : '') + '#advice';
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  const k = el.dataset ? el.dataset.input : '';
+  if (k === 'memo') { ensureDay(route.date).memo = el.value.slice(0, 500); scheduleMemoCommit(); }
+  else if (k === 'newmed') ui.newMedDraft = el.value;
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && modalButtons) closeModal();
+  if (e.key === 'Enter' && e.target && e.target.id === 'newMedName') { e.preventDefault(); actions['med-new-add'](); }
+});
+window.addEventListener('beforeprint', () => { buildPrintSheet(printMonth()); fitPrintSheet(); });
+window.addEventListener('pagehide', flushMemo);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushMemo(); });
+
+/* ---------- 起動 ---------- */
+function init() {
+  document.title = C.app.title + '｜' + C.clinic.name;
+  $('#appTitle').textContent = C.app.title;
+  $('#clinicName').textContent = C.clinic.name;
+  const dl = $('#draftLabel');
+  if (dl) { if (C.app.draftLabel) { dl.textContent = C.app.draftLabel; dl.hidden = false; } else dl.remove(); }
+  const logo = $('#brandLogo');
+  if (logo) { if (C.clinic.logo) logo.setAttribute('src', C.clinic.logo); else logo.remove(); }
+  $('#privacyText').textContent = T.privacyBadge;
+  $('#privacyBadge').setAttribute('title', N.privacy);
+  storageOk = DEMO ? true : storageAvailable();
+  if (!DEMO && !data.settings.firstUseAt && Object.keys(data.days).length) data.settings.firstUseAt = new Date().toISOString();
+  parseHash();
+  if (!location.hash) history.replaceState(null, '', '#record/' + route.date);
+  render();
+  if (C.features.serviceWorker && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+  }
+}
+init();
+})();
+</script>
+</body>
+</html>
