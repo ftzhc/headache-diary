@@ -411,9 +411,9 @@ group('設定の点検（文面・基準の数字・種類分けの辞書）', (
   ok(F.chronicDays > 0 && F.impactDays >= 0 && F.frequentDays >= 0 && (F.frequentDays === 0 || F.frequentDays < F.chronicDays), 'frequency の数字が不正です（frequentDays は 0 か、chronicDays より小さい数）');
   ok(A.trend.minRecorded >= 1 && A.trend.up >= 1 && A.trend.down >= 1, 'trend の数字が不正です');
   ok(A.trigger.minCount >= 0 && A.trigger.maxCards >= 0, 'trigger の数字が不正です');
-  ok(A.morning.lookbackDays >= 1 && A.morning.minDays >= 0 && A.morning.ratio > 0 && A.morning.ratio <= 1 && A.morning.baseRate > 0 && A.morning.baseRate < 1 && A.morning.alpha > 0 && A.morning.alpha <= 1, 'morning の数字が不正です');
-  ok(A.weekend.lookbackDays >= 14 && A.weekend.minWeekendRecorded >= 1 && A.weekend.minWeekdayRecorded >= 1 && A.weekend.ratio > 0 && A.weekend.alpha > 0 && A.weekend.alpha <= 1, 'weekend の数字が不正です');
-  ok(A.mens.minCycleDays >= 2 && A.mens.daysBefore >= 0 && A.mens.daysAfterStart >= 0 && A.mens.minHits <= 3 && A.mens.minCycles <= 3 && A.mens.alpha > 0 && A.mens.alpha <= 1, 'mens の数字が不正です');
+  ok(A.morning.lookbackDays >= 1 && A.morning.minDays >= 0 && A.morning.ratio > 0 && A.morning.ratio <= 1 && A.morning.baseRate > 0 && A.morning.baseRate < 1 && A.morning.alpha >= 0 && A.morning.alpha <= 1, 'morning の数字が不正です（alpha は 0〜1。0 は「表示しない」）');
+  ok(A.weekend.lookbackDays >= 14 && A.weekend.minWeekendRecorded >= 1 && A.weekend.minWeekdayRecorded >= 1 && A.weekend.ratio > 0 && A.weekend.alpha >= 0 && A.weekend.alpha <= 1, 'weekend の数字が不正です（alpha は 0〜1。0 は「表示しない」）');
+  ok(A.mens.minCycleDays >= 2 && A.mens.daysBefore >= 0 && A.mens.daysAfterStart >= 0 && A.mens.minHits <= 3 && A.mens.minCycles <= 3 && A.mens.alpha >= 0 && A.mens.alpha <= 1, 'mens の数字が不正です（alpha は 0〜1。0 は「表示しない」）');
   ok(A.attack.minDays >= 0 && A.attack.throbMinPain >= 1 && A.attack.tightMaxPain >= 1, 'attack の数字が不正です');
   ok(A.moh.sustainedWindows >= 2 && A.moh.sustainedWindows <= 3, 'sustainedWindows は2か3にしてください');
   ok(A.moh.multiLimitDays > 0 && A.moh.manyDays >= 0, 'moh の数字が不正です');
