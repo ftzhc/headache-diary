@@ -93,7 +93,7 @@ group('設定の点検（文面・種類分けの辞書）', () => {
     few_records: ['period', 'n'], freq_chronic: ['period', 'n'], moh_criteria: ['hd', 'period'], moh_sustained: ['period'], moh_over: ['period'], moh_approach: ['period'],
     freq_prevent: ['period', 'n'], untreated: ['period', 'n'], effect_poor: ['days', 'hours', 'n', 'period'], late_intake: ['hours', 'n', 'period'],
     trend_up: ['period', 'n', 'prev'], aura_note: ['period', 'n'], trend_down: ['period', 'n', 'prev'], effect_good: ['days', 'period'], no_headache: ['period', 'n'],
-    trigger: ['name', 'n', 'period'], mens: ['cycles', 'hits', 'period'], weekend: ['days', 'wr', 'wh', 'dr', 'dh', 'period'], morning: ['n', 'hd', 'period'],
+    trigger: ['name', 'n', 'period'], mens: ['cycles', 'hits', 'period'], weekend: ['days', 'wr', 'wh', 'dr', 'dh', 'period'], morning: ['n', 'hd', 'days', 'period'],
     attack_migraine_like: ['n', 'period'], attack_tension_like: ['n', 'period'],
   };
   const texts = [];   // [場所, 文]
@@ -129,6 +129,8 @@ group('設定の点検（文面・種類分けの辞書）', () => {
   ok(E.minRated >= 1 && E.okNum >= 1 && E.okDen >= E.okNum && E.lookbackDays >= P, 'effect の数字が不正です（okNum は okDen 以下、lookbackDays は periodDays 以上）');
   ok(U.minPain >= 1 && U.minImpact >= 0 && U.minDays >= 1 && U.maxMedDays >= 1, 'untreated の数字が不正です');
   ok(F.chronicDays > 0 && F.impactDays >= 1 && F.frequentDays >= 0 && (F.frequentDays === 0 || F.frequentDays < F.chronicDays), 'frequency の数字が不正です（frequentDays は 0 か、chronicDays より小さい数）');
+  ok(A.morning.lookbackDays >= 1 && A.morning.minDays >= 1 && A.morning.ratio > 0 && A.morning.ratio <= 1, 'morning の数字が不正です');
+  ok(A.attack.minDays >= 1 && A.attack.throbMinPain >= 1 && A.attack.tightMaxPain >= 1, 'attack の数字が不正です');
   /* 文の長さ（クリニックの書き方のきまり：一文60字以内）。置き換え文字は2けたの数字として数える */
   texts.forEach(([where, s]) => {
     ok(typeof s === 'string' && s.length > 0, where + ' に空の文があります');
@@ -159,6 +161,8 @@ group('薬の名前の種類分け', () => {
    ['イブプロフェン', 'simple'], ['ロキソニン', 'simple'], ['ロキソニンS', 'simple'], ['ろきそにん', 'simple'], ['カロナール', 'simple'], ['カロナール500', 'simple'], ['アセトアミノフェン', 'simple'],
    ['レイボー', 'ditan'], ['ラスミジタン', 'ditan'], ['ナルティーク', 'gepant'], ['リメゲパント', 'gepant'], ['五苓散', 'kampo'], ['呉茱萸湯', 'kampo'], ['ナウゼリン', 'antiemetic'],
    ['クリアミン', 'ergot'], ['トラムセット', 'opioid'], ['頭痛の薬A', 'other'], ['', 'other'], ['???', 'other'],
+   ['ミグシス', 'prevent'], ['トリプタノール', 'prevent'], ['デパケンR', 'prevent'], ['インデラル', 'prevent'], ['アジョビ', 'prevent'], ['予防の薬', 'prevent'],
+   ['アクイプタ', 'gepant'], ['ナルティークOD錠', 'gepant'], ['レイボー錠100mg', 'ditan'], ['ゾーミッグRM', 'triptan'], ['エキセドリンA', 'combo'], ['ナロンエース', 'combo'],
   ].forEach(([name, cls]) => eq(H.classifyMed(name), cls, '種類分け「' + name + '」'));
 });
 
@@ -230,7 +234,7 @@ group('頭痛の日数 × 支障のあった日数（薬の記録なし）', () 
 /* ============ 5b. 予防の治療の相談（支障の日数 × 薬を飲んだ日数 × 薬の種類） ============ */
 group('予防の相談：支障のあった日数 × 薬を飲んだ日数 × 薬の種類', () => {
   const F = A.frequency;
-  ['gepant', 'triptan', 'simple', 'combo', 'ditan', 'kampo', 'other'].forEach(id => {
+  ['gepant', 'triptan', 'simple', 'combo', 'ditan', 'kampo', 'prevent', 'other'].forEach(id => {
     const c = H.classById(id);
     for (let m = 0; m <= 16; m++) for (let i = 0; i <= 4; i++) for (const extra of [0, 4]) {
       const b = builder(TODAY);
@@ -473,30 +477,50 @@ group('偏りの確率の計算（二項分布）', () => {
 });
 
 /* ============ 13. 朝から ============ */
-group('午前から痛い日 × それ以外の日', () => {
-  for (let a = 0; a <= 12; a++) for (let o = 0; o <= 12; o++) {
+group('午前から始まる頭痛（新しく始まった日だけを数える）', () => {
+  const M = A.morning, L = M.lookbackDays, MC = A.cards.morning;
+  for (let a = 0; a <= 9; a++) for (let o = 0; o <= 6; o++) for (const cont of [0, 3]) {
     const b = builder(TODAY);
-    let k = 0;
-    for (let j = 0; j < a; j++) b.set(k++, { p: [1, j % 2, 0] });
-    for (let j = 0; j < o; j++) b.set(k++, { p: [0, j % 2 ? 1 : 0, j % 2 ? 0 : 1] });
-    const an = run(b), h = a + o;
-    eq(hasCard(an, 'morning'), a >= A.morning.minDays && h > 0 && a / h >= A.morning.ratio, '午前から' + a + '日 / そのほか' + o + '日');
+    let k = 0;                                                                         // 1日おきに置く（前の日は記録なし）
+    for (let j = 0; j < a; j++) { b.set(k, { p: [1, j % 2, 0] }); k += 2; }             // 午前から始まった日
+    for (let j = 0; j < o; j++) { b.set(k, { p: [0, j % 2 ? 1 : 0, j % 2 ? 0 : 1] }); k += 2; }   // 午後・夜から始まった日
+    for (let j = 0; j < cont; j++) { b.set(k + 1, { p: [0, 0, 2] }); b.set(k, { p: [2, 1, 0] }); k += 3; }   // 前の日の夜から続いている日（午前から痛いが、数えない）
+    const an = run(b), onset = a + o + cont, exp = a >= M.minDays && onset > 0 && a / onset >= M.ratio;
+    const tag = '午前から' + a + '日 / そのほか' + o + '日 / 前の夜から続き' + cont + '日';
+    eq([an.morning.onset, an.morning.am], [onset, a], tag + ' の数え方');
+    eq(hasCard(an, 'morning'), exp, tag + ' のカード');
+    if (exp && hasCard(an, 'morning')) eq(cardOf(an, 'morning').facts, [put(MC.fact, { days: L, hd: onset, n: a, period: P })], tag + ' の「記録から」');
+  }
+  /* 前の日の記録の形：夜が「なし」または空欄なら新しい頭痛、夜に痛みがあれば続き */
+  [[0, true], [null, true], [1, false], [3, false]].forEach(([night, counted]) => {
+    const b = builder(TODAY); b.set(1, { p: [0, 0, night] }); b.set(0, { p: [1, 0, 0] });
+    eq(run(b).morning.am, counted ? 1 : 0, '前の日の夜＝' + night + ' のとき');
+  });
+  /* 見る期間の境目 */
+  for (let inside = 0; inside <= 6; inside++) {
+    const b = builder(TODAY);
+    for (let j = 0; j < inside; j++) b.set(L - 1 - j * 2, { p: [1, 0, 0] });
+    for (let j = 0; j < 6; j++) b.set(L + 1 + j * 2, { p: [1, 0, 0] });
+    eq(run(b).morning.am, inside, '期間の内側' + inside + '日（外側の6日は数えない）');
   }
 });
 
 /* ============ 14. 痛み方・症状 ============ */
-group('頭痛のときの過ごし方（痛み方 × 症状）', () => {
+group('頭痛のときの過ごし方（痛み方 × 症状 × 強さ）', () => {
+  const AT = A.attack;
   const types = [null, 'throb', 'tight', 'other'], syms = [[], ['nausea'], ['photo'], ['phono'], ['aura'], ['dizzy'], ['nausea', 'photo', 'phono']];
-  types.forEach(t => syms.forEach(sy => { for (let n = 0; n <= 4; n++) {
+  types.forEach(t => syms.forEach(sy => [1, 2, 3].forEach(pain => { for (let n = 0; n <= 4; n++) {
     const b = builder(TODAY);
-    for (let j = 0; j < n; j++) b.set(j, { p: [0, 1, 0], type: t, sym: sy });
+    for (let j = 0; j < n; j++) b.set(j * 2, { p: [0, pain, 0], type: t, sym: sy });
     const an = run(b);
-    const mig = t === 'throb' || sy.some(s => ['nausea', 'photo', 'phono'].indexOf(s) >= 0);
-    const tth = !mig && t === 'tight';
-    eq(hasCard(an, 'attack_migraine_like'), mig && n >= A.attack.minDays, '痛み方' + t + ' 症状' + sy.join('+') + ' ×' + n + ' ズキズキ');
-    eq(hasCard(an, 'attack_tension_like'), tth && n >= A.attack.minDays, '痛み方' + t + ' 症状' + sy.join('+') + ' ×' + n + ' 締めつけ');
-    eq(hasCard(an, 'aura_note'), sy.indexOf('aura') >= 0 && n >= 1, '前兆 ×' + n);
-  } }));
+    const sign = sy.some(s => ['nausea', 'photo', 'phono', 'aura'].indexOf(s) >= 0);
+    const mig = sign || (t === 'throb' && pain >= AT.throbMinPain);
+    const tth = !mig && t === 'tight' && pain <= AT.tightMaxPain;
+    const tag = '痛み方' + t + ' 症状' + sy.join('+') + ' 強さ' + pain + ' ×' + n;
+    eq(hasCard(an, 'attack_migraine_like'), mig && n >= AT.minDays, tag + ' 休むほう');
+    eq(hasCard(an, 'attack_tension_like'), tth && n >= AT.minDays, tag + ' ほぐすほう');
+    eq(hasCard(an, 'aura_note'), sy.indexOf('aura') >= 0 && n >= 1, tag + ' 前兆');
+  } })));
   const AU = A.cards.aura_note;
   [[null, null, false], ['トリプタン', 3, true], ['イミグラン', P * 3 - 1, true], ['トリプタン', P * 3, false], ['カロナール', 3, false], ['レイボー', 3, false]].forEach(([nm, off, expTip]) => {
     const b = builder(TODAY);
@@ -542,10 +566,10 @@ group('でたらめな記録 3,000通り（こわれない・文が正しい・�
   let seed = 12345;
   const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
   const pick = a => a[Math.floor(rnd() * a.length)];
-  const names = ['トリプタン', '市販薬', 'ロキソニン', 'カロナール', 'イブ', 'レイボー', 'ナルティーク', '五苓散', 'ナウゼリン', 'なぞの薬', ''];
+  const names = ['トリプタン', '市販薬', 'ロキソニン', 'カロナール', 'イブ', 'レイボー', 'ナルティーク', '五苓散', 'ナウゼリン', 'ミグシス', 'なぞの薬', ''];
   const validLevels = ['alert', 'caution', 'info', 'good'], validGroups = ['priority', 'good', 'pattern'];
   /* 別計算用：名前ごとの「頭痛のときに飲む薬か」（ここに書いた名前は、そろえても別々の名前になる） */
-  const ACUTE = { 'トリプタン': true, '市販薬': true, 'ロキソニン': true, 'カロナール': true, 'イブ': true, 'レイボー': true, 'ナルティーク': true, '五苓散': false, 'ナウゼリン': false, 'なぞの薬': true, '': true };
+  const ACUTE = { 'トリプタン': true, '市販薬': true, 'ロキソニン': true, 'カロナール': true, 'イブ': true, 'レイボー': true, 'ナルティーク': true, '五苓散': false, 'ナウゼリン': false, 'ミグシス': false, 'なぞの薬': true, '': true };
   const U = A.untreated, F = A.frequency, E = A.effect;
   for (let it = 0; it < 3000; it++) {
     const b = builder(TODAY), density = rnd(), medRate = rnd();

@@ -55,7 +55,7 @@ const CONFIG = {
     // 各画面の下部に表示
     emergency: "突然の激しい頭痛、いつもと違う頭痛、手足のしびれやまひ、ろれつが回らない、熱を伴う頭痛などがあるときは、すぐに医療機関を受診してください。",
     // 薬の欄の説明
-    preventiveMedNote: "毎日決まって飲む予防の薬は、ここに書かなくてよいです。頭痛のときに飲んだ薬だけを記録してください。",
+    preventiveMedNote: "予防のために決まって飲む薬（毎日・1日おきなど）は、ここに書かなくてよいです。頭痛のときに飲んだ薬だけを記録してください。",
     // 服用日数の下に表示する文言。医師の確認後に記入してください（空のときは何も表示しません）
     medicationNote: "",
   },
@@ -352,6 +352,11 @@ const CONFIG = {
         keywords: ["呉茱萸湯", "ごしゅゆとう", "五苓散", "ごれいさん", "葛根湯", "かっこんとう", "釣藤散", "ちょうとうさん", "川芎茶調散", "漢方"] },
       { id: "antiemetic", label: "吐き気止め",  limitDays: 0,  cautionDays: 0,  countTowardMoh: false, acute: false,
         keywords: ["ナウゼリン", "ドンペリドン", "プリンペラン", "メトクロプラミド", "吐き気止め"] },
+      /* 予防のために決まって飲む薬（記録しなくてよい薬）。記録されていても、頭痛薬の日数には数えません */
+      { id: "prevent", label: "予防の薬",       limitDays: 0,  cautionDays: 0,  countTowardMoh: false, acute: false,
+        tableNote: "予防のために飲む薬は、日数の計算に入れていません。",
+        keywords: ["ミグシス", "ロメリジン", "デパケン", "セレニカ", "バルプロ酸", "インデラル", "プロプラノロール", "トリプタノール", "アミトリプチリン",
+                   "エムガルティ", "ガルカネズマブ", "アジョビ", "フレマネズマブ", "アイモビーグ", "エレヌマブ", "予防"] },
     ],
     /* 名前から種類がわからない薬（成分がわからない市販薬などを含む）は、少ないほうの目安（月10日未満）で数えます */
     unknownClass: { id: "other", label: "種類がわからない薬", limitDays: 10, cautionDays: 8, countTowardMoh: true, acute: true },
@@ -378,17 +383,21 @@ const CONFIG = {
     frequency: { chronicDays: 15, frequentDays: 10, impactDays: 3 },
     /* 前の期間とのくらべ */
     trend: { minRecorded: 20, up: 3, down: 3 },
-    /* きっかけ */
-    trigger: { minCount: 2, maxCards: 3 },
+    /* きっかけ：直近の期間で、頭痛のあった日に同じきっかけを minCount 日以上選んだとき、多い順に maxCards 件まで表示
+       （回数の基準はガイドラインにはなく、このアプリでの決めごとです。制限が重なりすぎないよう、件数をしぼっています） */
+    trigger: { minCount: 3, maxCards: 2 },
     /* 生理の前後：生理が始まる daysBefore 日前〜始まって daysAfterStart 日後までを「生理の前後」とみます。
        直近の最大3回のうち minHits 回以上で頭痛が重なり、かつ、偶然とは考えにくい偏り（確率 alpha 以下）のときだけ表示 */
     mens: { lookbackDays: 100, daysBefore: 2, daysAfterStart: 2, newCycleGapDays: 10, minCycles: 2, minHits: 2, alpha: 0.05 },
     /* 土日：土日の頭痛の割合が平日の ratio 倍以上で、かつ、偶然とは考えにくい偏り（確率 alpha 以下）のときだけ表示 */
     weekend: { lookbackDays: 60, minWeekendRecorded: 6, minWeekdayRecorded: 10, minWeekendHeadache: 3, ratio: 1.5, alpha: 0.05 },
-    /* 朝（午前）から */
-    morning: { minDays: 4, ratio: 0.6 },
-    /* 頭痛が起きたときの過ごし方（痛み方・症状の記録がこの日数以上あれば表示） */
-    attack: { minDays: 2 },
+    /* 朝（午前）から：直近 lookbackDays 日の「新しく始まった頭痛の日」（前の日の夜から続いている日は数えません）のうち、
+       午前から痛みがあった日が minDays 日以上あり、かつ ratio（7割）以上のときに表示 */
+    morning: { lookbackDays: 60, minDays: 5, ratio: 0.7 },
+    /* 頭痛が起きたときの過ごし方（直近の期間で、当てはまる日が minDays 日以上あれば表示）。
+       「休む」ほう：吐き気・光・音・前兆のどれかがある日、または、ズキズキして痛みが throbMinPain（2＝中くらい）以上の日。
+       「ほぐす」ほう：締めつけられる・重い痛みで、上の症状がなく、痛みが tightMaxPain（2＝中くらい）以下の日。 */
+    attack: { minDays: 2, throbMinPain: 2, tightMaxPain: 2 },
 
     /* ---- ここから文面 ---- */
     text: {
@@ -562,89 +571,91 @@ const CONFIG = {
       },
       trigger: {
         title: "「{name}」を選んだ日が{n}日ありました",
-        fact: "直近{period}日の記録です。きっかけは人によってちがいます。",
+        fact: "直近{period}日の記録での重なりです。頭痛の原因と決まったわけではありません。",
       },
       mens: {
         title: "生理の前後に、頭痛が出やすいようです",
         fact: "直近{cycles}回の生理のうち{hits}回で、生理が始まる2日前から3日目までに頭痛の記録がありました。",
         tips: [
-          "生理の前後は、睡眠や食事などの生活リズムを、とくに整えてみてください。",
-          "生理の時期の頭痛には、時期に合わせた治療の工夫があります。",
-          "受診のとき、生理と頭痛の記録を医師に見せて相談してください。",
+          "生理の時期の頭痛は、ほかの時期より強く、長引きやすいとされています。",
+          "頭痛薬を早めに使えるよう、手元に用意しておきましょう。",
+          "薬が効きにくい、ぶり返すというときは、この記録を見せて医師に相談してください。",
+          "生理の時期に合わせた治療の方法もあります。医師の判断が必要です。",
         ],
       },
       weekend: {
         title: "土日に頭痛が多いようです",
         fact: "直近{days}日で、土日は{wr}日のうち{wh}日、平日は{dr}日のうち{dh}日に頭痛がありました。",
         tips: [
-          "休みの日も、起きる時刻と朝食の時刻を平日とそろえてみてください。",
-          "寝すぎや、いつものコーヒーの時間がずれることが、きっかけになることがあります。",
-          "忙しさから解放されたあとに、頭痛が出ることもあります。",
+          "休みの日も、起きる時刻、朝食、コーヒーやお茶の時間を、平日と大きく変えないようにしてみましょう。",
+          "忙しさから解放されたあとに、頭痛が起こりやすい方もいます。",
+          "無理にすべてを避ける必要はありません。",
         ],
       },
       morning: {
-        title: "朝（午前）から頭痛がある日が多いようです",
-        fact: "頭痛があった{hd}日のうち{n}日は、午前から痛みがありました。",
+        title: "朝（午前）から始まる頭痛が多いようです",
+        fact: "直近{days}日で、新しく始まった頭痛{hd}日のうち{n}日は、午前から痛みがありました。",
         tips: [
-          "寝不足や寝すぎ、寝る前のお酒が関係することがあります。",
-          "いびきが大きい、日中の眠気が強いという方は、医師に伝えてください。",
-          "頭痛薬を飲む日が多い方では、朝の頭痛が増えることがあります。",
+          "朝の頭痛には、睡眠、いびき、前の晩のお酒、カフェインなどが関係することがあります。",
+          "いびきを指摘されている方、日中に強い眠気がある方は、医師に伝えてください。",
+          "起きる時刻と寝る時刻を、なるべく一定にしてみましょう。",
+          "頭痛薬を飲んだ日数も、あわせて確認しましょう。",
+          "頭痛がだんだん強くなる、吐いてしまうというときは、早めに受診してください。",
         ],
       },
       attack_migraine_like: {
         title: "ズキズキする頭痛や、吐き気・光・音がつらい頭痛のとき",
         fact: "直近{period}日で{n}日ありました。",
         tips: [
-          "暗くて静かな場所で横になって休むと、楽になることがあります。",
-          "動くと痛みが強くなることがあるので、無理をしないようにしましょう。",
+          "静かで暗い場所で休むと、楽になることがあります。",
           "痛むところを冷やすと、楽になることがあります。",
+          "頭痛の最中の入浴は、ひかえましょう。",
         ],
       },
       attack_tension_like: {
         title: "締めつけられる・重い頭痛のとき",
         fact: "直近{period}日で{n}日ありました。",
         tips: [
-          "首や肩をゆっくり動かす体操やストレッチが、役に立つことがあります。",
-          "入浴や蒸しタオルで首や肩を温めると、楽になることがあります。",
-          "同じ姿勢が続くときは、ときどき体を動かしてみてください。",
+          "首や肩をゆっくり動かす体操が、役に立つことがあります。",
+          "同じ姿勢を続けず、こまめに休けいをとりましょう。",
+          "首や肩を温めると、楽になる方もいます。",
+          "動くと痛みが強くなるときは、無理をせず休んでください。",
         ],
       },
     },
 
-    /* きっかけごとの「できること」（id は options.triggers と同じ） */
+    /* きっかけごとの「できること」（id は options.triggers と同じ）。「避ける」より「整える・備える」書き方にしています */
     triggerTips: {
       sleepless: [
-        "寝る時刻と起きる時刻を、できるだけ毎日そろえてみてください。",
-        "寝る前のスマホやカフェインをひかえると、眠りやすくなることがあります。",
+        "寝る時刻と起きる時刻を、毎日なるべくそろえてみましょう。",
+        "眠れない日が続くときは、受診のときにご相談ください。",
       ],
       oversleep: [
-        "休みの日も、起きる時刻を平日と大きく変えないのがおすすめです。",
-        "「寝だめ」より、毎日の睡眠時間をそろえる方がよいとされています。",
+        "休みの日も、いつもに近い時刻に起きてみましょう。",
+        "朝のコーヒーやお茶の時間が遅くなることも、関係することがあります。",
       ],
       stress: [
-        "深呼吸や軽いストレッチなど、短い休けいをこまめに入れてみてください。",
-        "予定をつめこみすぎず、休む時間を先に決めておく方法もあります。",
-        "忙しさが一段落したあとに、頭痛が出ることもあります。",
+        "忙しさが落ち着いた日や休みの日に、頭痛が出る方もいます。",
+        "肩の力を抜いて、ゆっくり息をはく時間を、1日に数分つくってみましょう。",
+        "ストレスをなくそうと、無理をする必要はありません。",
       ],
       weather: [
-        "天気は変えられないので、くずれそうな日は睡眠と食事を整えておきましょう。",
-        "天気予報を見て、無理のない予定にしておくのも一つの方法です。",
-        "頭痛薬を手元に用意しておくと安心です。",
+        "天気は変えられないので、くずれそうな日は予定にゆとりを持ちましょう。",
+        "頭痛薬をすぐ使えるように用意しておくと、安心です。",
       ],
       alcohol: [
-        "お酒は、頭痛のきっかけになることがあります。",
-        "量をひかえる、頭痛が続く時期は飲まない、などを試してみてください。",
-        "飲むときは水も一緒にとり、空腹で飲まないようにしましょう。",
+        "たくさん飲んだ翌日に、頭痛が増えるという報告があります。",
+        "飲むときは、量をひかえめにしましょう。",
+        "お酒をひかえるよう言われている方は、主治医の指示を優先してください。",
       ],
       hunger: [
-        "食事を抜くと、頭痛のきっかけになることがあります。",
-        "1日3食を、できるだけ決まった時間にとってみてください。",
-        "食事の間があくときは、軽いものを口にする工夫もあります。",
+        "食事を抜かず、なるべく決まった時間に食べてみましょう。",
+        "食事の指示を受けている方は、主治医の指示を優先してください。",
       ],
       crowd: [
-        "人混みでは、光・音・においが重なって負担になることがあります。",
-        "こまめに休けいをとる、静かな場所で休む、などを試してみてください。",
-        "まぶしさがつらいときは、サングラスや帽子が役に立つことがあります。",
+        "まぶしさ・音・においは、頭痛の前ぶれとして強く感じることもあります。",
+        "外出をやめる必要はありません。",
+        "つらくなる前に、静かな場所でひと休みしましょう。",
       ],
     },
 
@@ -673,14 +684,16 @@ const CONFIG = {
       ],
     },
 
-    /* 毎日のセルフケアの基本（いつも表示） */
+    /* 毎日のセルフケアの基本（いつも表示）。head＝小見出し、body＝説明 */
     basics: [
       { head: "睡眠", body: "寝る時刻と起きる時刻を、休みの日もできるだけそろえましょう。" },
-      { head: "食事", body: "食事を抜かず、できるだけ決まった時間にとりましょう。水分もこまめに。" },
-      { head: "運動", body: "体調のよい日に、無理のない範囲で体を動かす習慣をつけましょう。" },
-      { head: "ストレス", body: "がんばったあとの休み方も大切です。深呼吸や軽い体操を取り入れてみてください。" },
+      { head: "食事・水分", body: "食事を抜かず、できるだけ決まった時間にとりましょう。水分もこまめにとりましょう。食事や水分の指示を受けている方は、主治医の指示を優先してください。" },
+      { head: "コーヒー・お茶", body: "コーヒーやお茶は、毎日だいたい同じ量にしましょう。とりすぎに注意し、減らすときは少しずつにしましょう。" },
+      { head: "運動", body: "体調のよい日に、散歩などの軽い運動を続けてみましょう。持病のある方は、始める前に主治医に相談してください。" },
+      { head: "力を抜く", body: "肩の力を抜いて、ゆっくり息をはく時間をつくってみましょう。すぐに効くものではないので、気長に続けてみてください。" },
       { head: "きっかけ", body: "自分のきっかけを知っておくと役に立ちます。全部を避けようとしすぎなくて大丈夫です。" },
-      { head: "記録", body: "頭痛がない日も記録を続けて、受診のとき医師に見せましょう。" },
+      { head: "つらいとき", body: "生活の工夫だけでがまんせず、つらいときは医師の指示どおりに頭痛薬を使いましょう。" },
+      { head: "記録", body: "頭痛の日数や薬を飲んだ日数は、思い出すだけでは正確にわからないことが多いとされています。頭痛がない日も記録を続けて、受診のとき医師に見せましょう。" },
     ],
 
     /* このアドバイスについて（いつも表示） */
@@ -1138,7 +1151,7 @@ function has(arr, v) { return !!arr && arr.indexOf(v) >= 0; }
 function windowMetrics(days, from, to) {
   var m = { from: from, to: to, recorded: 0, headache: 0, severe: 0, impactAny: 0, impactMajor: 0, medDays: 0, doses: 0,
     classDays: {}, classNames: {}, countedDays: 0, countedClasses: [], acuteDays: 0, untreated: 0,
-    lateDays: 0, triggers: {}, onset: {}, migLike: 0, tthLike: 0, aura: 0, nausea: 0 };
+    lateDays: 0, triggers: {}, migLike: 0, tthLike: 0, aura: 0, nausea: 0 };
   var gap = A.late.gapHours * 60;
   for (var key = from; key <= to; key = addDays(key, 1)) {
     var day = days[key];
@@ -1174,12 +1187,13 @@ function windowMetrics(days, from, to) {
     }
     if (hd) {
       (day.triggers || []).forEach(function (t) { m.triggers[t] = (m.triggers[t] || 0) + 1; });
-      var fs = firstPainSlot(day);
-      if (fs) m.onset[fs] = (m.onset[fs] || 0) + 1;
+      /* 頭痛のときの過ごし方の出し分け（病名は決めない）。
+         休む対処：吐き気・光・音・前兆のどれかがある日、または、ズキズキして中くらい以上の日。
+         ほぐす対処：締めつけられる・重い痛みで、上の症状がなく、強い痛みではない日。 */
       var sy = day.symptoms || [];
-      var migSign = has(sy, 'nausea') || has(sy, 'photo') || has(sy, 'phono');
-      if (day.painType === 'throb' || migSign) m.migLike++;
-      else if (day.painType === 'tight') m.tthLike++;
+      var migSign = has(sy, 'nausea') || has(sy, 'photo') || has(sy, 'phono') || has(sy, 'aura');
+      if (migSign || (day.painType === 'throb' && mx >= A.attack.throbMinPain)) m.migLike++;
+      else if (day.painType === 'tight' && mx <= A.attack.tightMaxPain) m.tthLike++;
       if (has(sy, 'aura')) m.aura++;
       if (has(sy, 'nausea')) m.nausea++;
     }
@@ -1313,6 +1327,24 @@ function weekendAnalysis(days, today) {
   return r;
 }
 
+/* ---------- 午前から始まる頭痛 ---------- */
+/* 直近 lookbackDays 日の「新しく始まった頭痛の日」（前の日の夜から続いている日は数えない）のうち、午前から痛みがあった日 */
+function morningAnalysis(days, today) {
+  var c = A.morning, from = addDays(today, -(c.lookbackDays - 1)), last = SLOT_IDS[SLOT_IDS.length - 1];
+  var r = { days: c.lookbackDays, onset: 0, am: 0 };
+  for (var key = from; key <= today; key = addDays(key, 1)) {
+    var day = days[key];
+    if (!day) continue;
+    var fs = firstPainSlot(day);
+    if (!fs) continue;
+    var prev = days[addDays(key, -1)], pv = prev && prev.pain ? prev.pain[last] : null;
+    if (pv != null && pv >= 1) continue;   // 前の日の夜から続いている頭痛
+    r.onset++;
+    if (fs === SLOT_IDS[0]) r.am++;
+  }
+  return r;
+}
+
 /* ---------- カードを作る ---------- */
 function makeCard(id, group, level, vars, opt) {
   opt = opt || {};
@@ -1419,13 +1451,13 @@ function analyze(days, today, opts) {
   wk.p = (wk.wr + wk.dr) ? binomTail(wk.wh, wk.wh + wk.dh, wk.wr / (wk.wr + wk.dr)) : 1;
   if (wk.wr >= A.weekend.minWeekendRecorded && wk.dr >= A.weekend.minWeekdayRecorded && wk.wh >= A.weekend.minWeekendHeadache
       && (wk.wh / wk.wr) >= A.weekend.ratio * (wk.dh / wk.dr) && wk.p <= A.weekend.alpha) add('weekend', 'pattern', 'info', wk);
-  var am = W0.onset[SLOT_IDS[0]] || 0;
-  if (am >= A.morning.minDays && W0.headache > 0 && am / W0.headache >= A.morning.ratio) add('morning', 'pattern', 'info', { n: am, hd: W0.headache });
+  var mo = morningAnalysis(days, today);
+  if (mo.am >= A.morning.minDays && mo.onset > 0 && mo.am / mo.onset >= A.morning.ratio) add('morning', 'pattern', 'info', { n: mo.am, hd: mo.onset, days: mo.days });
   if (W0.migLike >= A.attack.minDays) add('attack_migraine_like', 'pattern', 'info', { n: W0.migLike });
   if (W0.tthLike >= A.attack.minDays) add('attack_tension_like', 'pattern', 'info', { n: W0.tthLike });
 
   return {
-    today: today, period: P, windows: W, moh: moh, effect: eff, mens: mens, weekend: wk, cards: cards,
+    today: today, period: P, windows: W, moh: moh, effect: eff, mens: mens, weekend: wk, morning: mo, cards: cards,
     /* medDays＝頭痛のときに飲む薬（acute の種類）を飲んだ日数。漢方薬・吐き気止めだけの日は入れない */
     summary: { from: W0.from, to: W0.to, recorded: W0.recorded, headache: W0.headache, medDays: W0.acuteDays,
       prev: W1.recorded >= A.trend.minRecorded ? { recorded: W1.recorded, headache: W1.headache, medDays: W1.acuteDays } : null },
@@ -1462,12 +1494,17 @@ function allCards() {
     var v = {}; for (var k in ex) v[k] = ex[k]; v.name = t.label; v.n = 3;
     cards.push(makeCard('trigger_' + t.id, 'pattern', 'info', v, { textId: 'trigger', tips: A.triggerTips[t.id] }));
   });
-  ['mens', 'weekend', 'morning', 'attack_migraine_like', 'attack_tension_like'].forEach(function (id) { cards.push(makeCard(id, 'pattern', 'info', ex)); });
+  ['mens', 'weekend', 'morning', 'attack_migraine_like', 'attack_tension_like'].forEach(function (id) {
+    var v = {}; for (var k in ex) v[k] = ex[k];
+    if (id === 'morning') { v.days = A.morning.lookbackDays; v.hd = 9; v.n = 7; }
+    cards.push(makeCard(id, 'pattern', 'info', v));
+  });
   return cards;
 }
 
 return { analyze: analyze, allCards: allCards, classifyMed: classifyMed, classById: classById, normalizeName: normalizeName,
-  windowMetrics: windowMetrics, mohStatus: mohStatus, effectAnalysis: effectAnalysis, mensAnalysis: mensAnalysis, weekendAnalysis: weekendAnalysis, binomTail: binomTail, addDays: addDays, fmt: fmt };
+  windowMetrics: windowMetrics, mohStatus: mohStatus, effectAnalysis: effectAnalysis, mensAnalysis: mensAnalysis, weekendAnalysis: weekendAnalysis, morningAnalysis: morningAnalysis,
+  binomTail: binomTail, addDays: addDays, fmt: fmt };
 })();
 </script>
 <script id="advice-examples">
@@ -1547,12 +1584,12 @@ var list = [
     } },
 
   { id: 'moh-tsuzuku', title: '例5：頭痛が月16日、トリプタン12日の状態が約3か月', note: '頭痛が月の半分以上あり、薬の日数が目安以上の状態も約3か月続いています。薬の使いすぎによる頭痛の可能性を伝え、早めの受診をすすめます。',
-    expect: ['moh_criteria', 'morning'],
+    expect: ['moh_criteria'],
     build: function (t) {
       var b = B(t);
       for (var w = 0; w < 3; w++) for (var j = 0; j < 16; j++) {
         var k = w * 30 + 1 + Math.floor(j * 29 / 16);
-        b.set(k, j < 12 ? { p: [1, 2, 1], i: 1, m: [['トリプタン', '10:00', null]] } : { p: [0, 1, 0], i: 0 });
+        b.set(k, j < 12 ? { p: [0, 2, 1], i: 1, m: [['トリプタン', '14:00', null]] } : { p: [0, 1, 0], i: 0 });
       }
       return b.fill(0, 89);
     } },
@@ -1595,7 +1632,7 @@ var list = [
     } },
 
   { id: 'kikinikui', title: '例10：薬が効きにくく、飲むのが遅めの日が多い', note: '効き目の記録から、早めに飲むことと、薬の見直しの相談を案内します。',
-    expect: ['freq_prevent', 'effect_poor', 'morning'],
+    expect: ['freq_prevent', 'effect_poor'],
     build: function (t) {
       var b = B(t), eff = ['none', 'some', 'some', 'none', 'good'];
       each(b.pick(1, 29, false, 5), function (k, i) { b.set(k, { p: [2, 3, 2], i: 2, m: [['トリプタン', '16:00', eff[i]]] }); });
@@ -1603,7 +1640,7 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'kikkake', title: '例11：寝不足とストレスをきっかけに選んだ日が多い', note: '2日以上選んだきっかけについて、生活の工夫を表示します（天気は1日だけなので出ません）。',
+  { id: 'kikkake', title: '例11：寝不足とストレスをきっかけに選んだ日が多い', note: '頭痛のあった日に3日以上選んだきっかけについて、多い順に2つまで、生活の工夫を表示します（天気は1日だけなので出ません）。',
     expect: ['effect_good', 'trigger_sleepless', 'trigger_stress'],
     build: function (t) {
       var b = B(t);
@@ -1632,7 +1669,7 @@ var list = [
       return b.fill(0, 89);
     } },
 
-  { id: 'asa', title: '例14：午前から頭痛がある日が多い', note: '頭痛のある日のうち、午前から痛みがある日が6割以上のときに表示します。',
+  { id: 'asa', title: '例14：午前から始まる頭痛が多い', note: '直近60日の、新しく始まった頭痛の日のうち、午前から痛みがある日が5日以上あり、7割以上のときに表示します。',
     expect: ['morning'],
     build: function (t) {
       var b = B(t);
