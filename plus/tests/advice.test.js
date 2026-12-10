@@ -397,8 +397,13 @@ group('設定の点検（文面・基準の数字・種類分けの辞書）', (
     const num = m => Number(m.replace(/[^0-9]/g, ''));
     (txt.match(/月(\d+)日(以上|未満)/g) || []).forEach(m => ok(!dt || !dt.countTowardMoh || num(m) === dt.limitDays, 'medNew の「' + m + '」が、ラスミジタンの目安（月' + (dt && dt.limitDays) + '日）と合っていません'));
     (txt.match(/月(\d+)日まで/g) || []).forEach(m => ok(!dt || !dt.countTowardMoh || num(m) === dt.limitDays - 1, 'medNew の「' + m + '」が、ラスミジタンの目安（月' + (dt && dt.limitDays - 1) + '日まで）と合っていません')); }
+  /* ラスミジタンの数え方をトリプタンと変えたときに、「トリプタンと同じ目安」の文が残っていない */
+  { const dt = clsOf('ditan'), tri = clsOf('triptan');
+    const same = !!(dt && tri && dt.countTowardMoh && dt.limitDays > 0 && dt.limitDays === tri.limitDays && dt.cautionDays === tri.cautionDays);
+    const left = [['medClasses の ditan の tableNote', (dt && dt.tableNote) || '']].concat(((A.medNew && A.medNew.items) || []).map(x => ['medNew.items', x])).filter(x => /同じ目安/.test(x[1])).map(x => x[0]);
+    ok(same || left.length === 0, '「トリプタンと同じ目安」の文が残っています（' + left.join('、') + '）。ラスミジタンの数え方に合わせて、文を直してください'); }
   /* 種類がわからない薬の説明（設定のコメントと同じ考え方）：少ないほうの目安で数える */
-  ok(A.unknownClass.countTowardMoh && A.unknownClass.acute && A.unknownClass.limitDays === Math.min.apply(null, classes.filter(c => c.countTowardMoh).map(c => c.limitDays)), '種類がわからない薬は、いちばん少ない目安で数える設定にしてください');
+  ok(A.unknownClass.countTowardMoh && A.unknownClass.acute && A.unknownClass.limitDays === Math.min.apply(null, classes.filter(c => c.countTowardMoh && c.limitDays > 0).map(c => c.limitDays)), '種類がわからない薬は、いちばん少ない目安で数える設定にしてください');
   /* 基準の数字のつじつま */
   const E = A.effect, U = A.untreated, F = A.frequency, L = A.late;
   eq(SLOTS, ['am', 'pm', 'night'], '時間帯のid（テストの記録の形と同じであること）');
@@ -411,9 +416,9 @@ group('設定の点検（文面・基準の数字・種類分けの辞書）', (
   ok(F.chronicDays > 0 && F.impactDays >= 0 && F.frequentDays >= 0 && (F.frequentDays === 0 || F.frequentDays < F.chronicDays), 'frequency の数字が不正です（frequentDays は 0 か、chronicDays より小さい数）');
   ok(A.trend.minRecorded >= 1 && A.trend.up >= 1 && A.trend.down >= 1, 'trend の数字が不正です');
   ok(A.trigger.minCount >= 0 && A.trigger.maxCards >= 0, 'trigger の数字が不正です');
-  ok(A.morning.lookbackDays >= 1 && A.morning.minDays >= 0 && A.morning.ratio > 0 && A.morning.ratio <= 1 && A.morning.baseRate > 0 && A.morning.baseRate < 1 && A.morning.alpha >= 0 && A.morning.alpha <= 1, 'morning の数字が不正です（alpha は 0〜1。0 は「表示しない」）');
-  ok(A.weekend.lookbackDays >= 14 && A.weekend.minWeekendRecorded >= 1 && A.weekend.minWeekdayRecorded >= 1 && A.weekend.ratio > 0 && A.weekend.alpha >= 0 && A.weekend.alpha <= 1, 'weekend の数字が不正です（alpha は 0〜1。0 は「表示しない」）');
-  ok(A.mens.minCycleDays >= 2 && A.mens.daysBefore >= 0 && A.mens.daysAfterStart >= 0 && A.mens.minHits <= 3 && A.mens.minCycles <= 3 && A.mens.alpha >= 0 && A.mens.alpha <= 1, 'mens の数字が不正です（alpha は 0〜1。0 は「表示しない」）');
+  ok(A.morning.lookbackDays >= 1 && A.morning.minDays >= 0 && A.morning.ratio > 0 && A.morning.ratio <= 1 && A.morning.baseRate > 0 && A.morning.baseRate < 1 && typeof A.morning.alpha === 'number' && A.morning.alpha >= 0 && A.morning.alpha <= 1, 'morning の数字が不正です（alpha は 0〜1。0 は「表示しない」）');
+  ok(A.weekend.lookbackDays >= 14 && A.weekend.minWeekendRecorded >= 1 && A.weekend.minWeekdayRecorded >= 1 && A.weekend.ratio > 0 && typeof A.weekend.alpha === 'number' && A.weekend.alpha >= 0 && A.weekend.alpha <= 1, 'weekend の数字が不正です（alpha は 0〜1。0 は「表示しない」）');
+  ok(A.mens.minCycleDays >= 2 && A.mens.daysBefore >= 0 && A.mens.daysAfterStart >= 0 && A.mens.minHits <= 3 && A.mens.minCycles <= 3 && typeof A.mens.alpha === 'number' && A.mens.alpha >= 0 && A.mens.alpha <= 1, 'mens の数字が不正です（alpha は 0〜1。0 は「表示しない」）');
   ok(A.attack.minDays >= 0 && A.attack.throbMinPain >= 1 && A.attack.tightMaxPain >= 1, 'attack の数字が不正です');
   ok(A.moh.sustainedWindows >= 2 && A.moh.sustainedWindows <= 3, 'sustainedWindows は2か3にしてください');
   ok(A.moh.multiLimitDays > 0 && A.moh.manyDays >= 0, 'moh の数字が不正です');
@@ -434,7 +439,8 @@ group('設定の点検（文面・基準の数字・種類分けの辞書）', (
     ok(c.limitDays >= 0, 'limitDays が不正です: ' + c.id);
     ok(c.cautionDays >= 0 && (c.cautionDays === 0 || c.cautionDays < c.limitDays), 'cautionDays は 0 か、limitDays より小さい数にしてください: ' + c.id);
     ok(typeof c.acute === 'boolean' && typeof c.countTowardMoh === 'boolean', 'acute / countTowardMoh は true か false にしてください: ' + c.id);
-    ok(!c.countTowardMoh || (c.acute && c.limitDays > 0), '目安の計算に入れる種類は、acute: true と limitDays が必要です: ' + c.id);
+    /* limitDays が 0 で countTowardMoh が true の種類は、「その種類だけの目安はないが、合わせた日数には入れる」という設定 */
+    ok(!c.countTowardMoh || c.acute, '目安の計算に入れる種類は、acute: true にしてください: ' + c.id);
   });
   A.medClasses.forEach(c => c.keywords.forEach(k => {
     const n = H.normalizeName(k);
@@ -691,13 +697,13 @@ group('目安以上が続いているか（3つの期間の組み合わせ・薬
   /* 日数の目安の文に {max}（目安の1日前）を使った場合も、正しい数字が入る（設定を一時的に書き換えて確かめる） */
   withConfig(A.text, { mohItem: '{label}|{days}|{limit}|{max}', mohMulti: 'multi|{days}|{limit}|{max}' }, () => {
     const a1 = run(fillWindows([[['トリプタン', T.limitDays]]]));
-    eq(cardOf(a1, mohCards(a1)[0]).facts[0], [T.label, T.limitDays, T.limitDays, T.limitDays - 1].join('|'), '{max} の置き換え（種類ごと）');
+    eq((cardOf(a1, mohCards(a1)[0]) || { facts: [] }).facts[0], [T.label, T.limitDays, T.limitDays, T.limitDays - 1].join('|'), '{max} の置き換え（種類ごと）');
     const a2 = run(fillWindows([SC['2種類を合わせて目安ちょうど']]));
     ok(cardOf(a2, mohCards(a2)[0]).facts.indexOf(['multi', ML, ML, ML - 1].join('|')) >= 0, '{max} の置き換え（合わせた日数）');
   });
   /* はっきりした例（期待を直接書く。初期値のときだけ確認） */
   const lv = (...lists) => run(fillWindows(lists)).moh.level;
-  if (T.limitDays === 10 && C.limitDays === 10 && S.limitDays === 15 && ML === 10 && need === 3 && P === 30) {
+  if (T.limitDays === 10 && C.limitDays === 10 && S.limitDays === 15 && T.cautionDays === 8 && C.cautionDays === 8 && S.cautionDays === 10 && ML === 10 && need === 3 && P === 30) {
     eq(lv([['トリプタン', 10]], [['トリプタン', 10]], [['トリプタン', 10]]), 'sustained', '同じ薬で3期間');
     eq(lv([['トリプタン', 10]], [['市販薬', 10]], [['トリプタン', 10]]), 'sustained', '薬が入れ替わっても、3期間とも目安以上なら「続いている」');
     eq(lv([['トリプタン', 10]], [['トリプタン', 6], ['市販薬', 5]], [['トリプタン', 11]]), 'sustained', '途中の期間が「合わせて目安以上」でも「続いている」');
@@ -801,7 +807,7 @@ group('予防の相談：支障のあった日数 × 薬を飲んだ日数 × �
   ok(!hasCard(one(), 'freq_prevent'), '頭痛が1日だけの記録では「予防の相談」を出さない');
   withConfig(F, { frequentDays: 0 }, () => ok(!hasCard(one(), 'freq_prevent'), '頭痛の日数の基準を0にすると、頭痛の日数では「予防の相談」を出さない'));
   withConfig(A.moh, { manyDays: 0 }, () => ok(!hasCard(one(), 'freq_prevent'), '薬の日数の基準を0にすると、薬の日数では「予防の相談」を出さない'));
-  withConfig(F, { impactDays: 0 }, () => {
+  withConfig(F, { impactDays: 0, frequentDays: 0 }, () => {                           // 頭痛の日数の基準も止めて、支障の基準だけを見る
     ok(!hasCard(one(), 'freq_prevent'), '支障の日数の基準を0にすると、支障の日数では「予防の相談」を出さない');
     const b = builder(TODAY); for (let j = 0; j < 5; j++) b.set(j, { p: [0, 1, 0], i: 2 });
     ok(!hasCard(run(b.fill(0, P - 1)), 'freq_prevent'), '支障の日数の基準を0にすると、支障のあった日が5日あっても出さない');
@@ -859,6 +865,45 @@ group('薬の記録がないつらい日：痛みの強さ × 支障 × 薬を�
       if (FQ.impactDays > 0 && n >= FQ.impactDays) { const c = mk(n, 1, true); eq([hasCard(c, 'untreated'), hasCard(c, 'freq_prevent')], [false, true], '同じ日数で、支障の記録があるとき：予防の相談を出し、このカードは出さない'); }
     }
   }
+  /* 薬を飲んだ日数だけで、予防の相談が出るとき（頭痛の日数・支障の日数の基準には当たらない）：このときも、予防の相談を優先して、このカードは出さない。
+     薬を飲んだ日を「頭痛なし・支障なし」にして、薬の日数 × 薬の記録がないつらい日 を総当たりする（期待は、設定の数字から別に計算する） */
+  ['gepant', 'triptan', 'kampo'].forEach(id => {
+    const c = clsOf(id), U0 = A.untreated, FQ = A.frequency;
+    for (let t = 0; t <= 12; t++) for (let u = 0; u <= 3; u++) for (const imp of [null, 0]) {
+      const b = builder(TODAY);
+      for (let j = 0; j < t; j++) b.set(j, { p: [0, 0, 0], i: 0, m: [[sampleName(c), '08:00', null]] });
+      for (let j = 0; j < u; j++) b.set(t + 2 * j, { p: [0, TOP, 0], i: imp });
+      const an = run(b);
+      const level = c.countTowardMoh && t > 0 ? stateOracle(t, c.limitDays, c.cautionDays, [0, 0]) : 'ok';
+      const cnt = U0.minPain > 0 && TOP >= U0.minPain ? u : 0, acuteDays = c.acute ? t : 0, chronic = u >= CHRONIC;
+      const byMeds = level === 'ok' && A.moh.manyDays > 0 && acuteDays >= A.moh.manyDays;
+      const prevent = !chronic && RANK[level] < RANK.over && ((FQ.frequentDays > 0 && u >= FQ.frequentDays) || byMeds);
+      const exp = U0.minDays > 0 && level === 'ok' && !chronic && cnt >= U0.minDays && (acuteDays + cnt >= U0.maxSumDays ? !prevent : true);
+      const tag = id + ' 頭痛のない日に薬' + t + '日・薬なしのつらい日' + u + '日（支障' + imp + '）';
+      eq([an.summary.headache, an.windows[0].impactAny, an.summary.medDays, an.windows[0].untreated], [u, 0, acuteDays, cnt], tag + ' の数え方');
+      eq([hasCard(an, 'freq_prevent'), hasCard(an, 'untreated')], [prevent, exp], tag + ' → [予防の相談, このカード]');
+      eq(view(an), cardsOracle(b.days, TODAY, {}), tag + '（別の計算と同じ）');
+    }
+  });
+  /* はっきりした例（期待を直接書く。初期値のときだけ確認）：ゲパントを頭痛のない日に10日、薬の記録がない強い頭痛が2日 → 予防の相談だけを出す。ゲパントが9日なら、このカードを出す */
+  if (clsOf('gepant') && clsOf('gepant').acute && !clsOf('gepant').countTowardMoh && A.moh.manyDays === 10 && A.untreated.minDays === 2 && A.untreated.minPain === 3 && A.untreated.maxSumDays === 8 && A.frequency.frequentDays === 10 && A.frequency.impactDays === 3 && CHRONIC === 15 && P === 30) {
+    const mk = t => { const b = builder(TODAY); for (let j = 0; j < t; j++) b.set(j * 2, { p: [0, 0, 0], i: 0, m: [['ナルティーク', '08:00', null]] }); b.set(21, { p: [0, 3, 0], i: null }).set(25, { p: [0, 3, 0], i: null }); return ids(run(b.fill(0, P - 1))); };
+    eq([mk(10), mk(9)], [['freq_prevent'], ['untreated']], '薬を飲んだ日数だけで予防の相談が出るとき：このカードは出さない（9日なら、このカードを出す）');
+  }
+  /* 頭痛の日数の基準（frequency.frequentDays）を0にすると、頭痛の日が多くても、日数では予防の相談が出ない。
+     そのときは、合計が maxSumDays 以上でも、このカードが出る（設定どうしのつながり） */
+  {
+    const U0 = A.untreated, n = CHRONIC - 1;
+    const mk0 = () => { const b = builder(TODAY); for (let j = 0; j < n; j++) b.set(j * 2, { p: [0, 3, 0], i: null }); return run(b.fill(0, P - 1)); };
+    if (U0.minDays > 0 && U0.minPain > 0 && U0.minPain <= 3 && n >= U0.minDays && n >= U0.maxSumDays && A.frequency.frequentDays > 0 && n >= A.frequency.frequentDays && (n - 1) * 2 < P) {
+      eq([hasCard(mk0(), 'untreated'), hasCard(mk0(), 'freq_prevent')], [false, true], '薬の記録がないつらい日が' + n + '日（支障の記録なし）：初期の基準では、予防の相談だけを出す');
+      withConfig(A.frequency, { frequentDays: 0 }, () => {
+        const a = mk0();
+        eq([hasCard(a, 'untreated'), hasCard(a, 'freq_prevent')], [true, false], '頭痛の日数の基準を0にすると、同じ記録で、このカードが出る');
+        eq(cardOf(a, 'untreated') && Array.from(cardOf(a, 'untreated').facts), [factOf('untreated', { n })], 'そのときの「記録から」');
+      });
+    }
+  }
   const b2 = builder(TODAY); for (let j = 0; j < 5; j++) b2.set(j, { p: [0, 3, 0], i: 2, m: [['ナウゼリン', '', null]] });
   eq(run(b2).windows[0].untreated, 0, '薬の記録がある日は数えない');
   const b4 = builder(TODAY); for (let j = 0; j < 5; j++) b4.set(j, { p: [null, null, null], i: 2 });
@@ -878,6 +923,8 @@ group('薬の記録がないつらい日：痛みの強さ × 支障 × 薬を�
 group('薬ごとの効き目（○ △ × の回数、名前ごと、期間、名前のゆれ、できることの出し分け）', () => {
   const E = A.effect, EP = A.cards.effect_poor, EG = A.cards.effect_good, L = E.lookbackDays, S = clsOf('simple'), T = clsOf('triptan');
   const headP = put(EP.fact, pv({ days: L })), headG = put(EG.fact, pv({ days: L }));
+  const R3 = Math.max(3, E.minRated), R4 = Math.max(4, E.minRated);                 // 効き目の表示に要る回数を変えても、同じ確認ができるようにする
+  const tNotOk = n => stateOracle(n, T.limitDays, T.cautionDays, [0, 0]) !== 'ok';
   /* (a) 1つの薬：○ △ × の回数の総当たり（飲んだ日が多いときは「できること」の1番目が入れ替わる） */
   for (let g = 0; g <= 6; g++) for (let s = 0; s <= 6; s++) for (let n = 0; n <= 6; n++) for (const unr of [0, 2]) {
     const b = builder(TODAY);
@@ -928,18 +975,18 @@ group('薬ごとの効き目（○ △ × の回数、名前ごと、期間、�
     list.forEach((nm, j) => b.set(10 - j, { p: [0, 2, 0], m: [[nm, '13:00', 'none']] }));
     const an = run(b);
     eq(an.effect.length, 1, '名前のゆれをまとめる（' + shown + '）');
-    eq(hasCard(an, 'effect_poor') && cardOf(an, 'effect_poor').facts[1], effLine(shown, list.length, 0), '名前のゆれ：表示する名前と回数（' + shown + '）');
+    eq(hasCard(an, 'effect_poor') && cardOf(an, 'effect_poor').facts[1], effPoor(0, list.length) ? effLine(shown, list.length, 0) : false, '名前のゆれ：表示する名前と回数（' + shown + '）');
   });
   /* (e) 吐き気の記録があるときだけ、吐き気止めの相談を2番目に足す（頭痛のあった日の吐き気を、すべての期間で見る） */
   [[null, false], [5, true], [P * 3 - 1, true], [P * 3, false]].forEach(([off, expTip]) => {
     const b = builder(TODAY);
-    for (let j = 0; j < 3; j++) b.set(j, { p: [0, 2, 0], m: [['トリプタン', '13:00', 'none']] });
+    for (let j = 0; j < R3; j++) b.set(j === 5 ? R3 : j, { p: [0, 2, 0], m: [['トリプタン', '13:00', 'none']] });
     if (off != null) b.set(off, { p: [0, 2, 0], sym: ['nausea'] });
     const c = cardOf(run(b), 'effect_poor');
-    eq(c && Array.from(c.tips), effTips(false, expTip), '吐き気の記録（' + off + '日前）と吐き気止めの案内');
+    eq(c && Array.from(c.tips), effTips(tNotOk(R3), expTip), '吐き気の記録（' + off + '日前）と吐き気止めの案内');
   });
-  const b5 = builder(TODAY); for (let j = 0; j < 3; j++) b5.set(j, { p: [0, 2, 0], m: [['トリプタン', '13:00', 'none']] }); b5.set(5, { p: [0, 0, 0], sym: ['nausea'] });
-  eq(Array.from(cardOf(run(b5), 'effect_poor').tips), effTips(false, false), '頭痛のない日の吐き気は数えない');
+  const b5 = builder(TODAY); for (let j = 0; j < R3; j++) b5.set(j === 5 ? R3 : j, { p: [0, 2, 0], m: [['トリプタン', '13:00', 'none']] }); b5.set(5, { p: [0, 0, 0], sym: ['nausea'] });
+  eq(Array.from((cardOf(run(b5), 'effect_poor') || { tips: [] }).tips), effTips(tNotOk(R3), false), '頭痛のない日の吐き気は数えない');
   /* (f) 漢方薬・吐き気止め・予防の薬（頭痛のときに飲む薬に入れていない種類）は、効き目の表示に入れない */
   [['五苓散', 'none'], ['ナウゼリン', 'none'], ['五苓散', 'good'], ['ナウゼリン', 'good'], ['ミグシス', 'none']].forEach(([nm, e]) => {
     const b = builder(TODAY); for (let j = 0; j < 5; j++) b.set(j, { p: [0, 2, 0], m: [[nm, '13:00', e]] });
@@ -947,13 +994,13 @@ group('薬ごとの効き目（○ △ × の回数、名前ごと、期間、�
     ok(!hasCard(an, 'effect_poor') && !hasCard(an, 'effect_good') && an.effect.length === 0, nm + ' の効き目は表示に入れない');
   });
   /* (g) 同じ日に同じ薬を何回か飲んだときは、1回ずつ数える。名前のない薬は「種類がわからない薬」と表示。まとめて書いた名前は1つの薬として数える */
-  const b6 = builder(TODAY); b6.set(0, { p: [2, 2, 2], m: [['トリプタン', '08:00', 'none'], ['トリプタン', '12:00', 'none'], ['トリプタン', '20:00', 'some']] });
-  eq(cardOf(run(b6), 'effect_poor') && cardOf(run(b6), 'effect_poor').facts[1], effLine('トリプタン', 3, 0), '同じ日の3回');
-  const b7 = builder(TODAY); for (let j = 0; j < 3; j++) b7.set(j, { p: [0, 2, 0], m: [['', '13:00', 'none']] });
-  eq(cardOf(run(b7), 'effect_poor') && cardOf(run(b7), 'effect_poor').facts[1], effLine(A.unknownClass.label, 3, 0), '名前のない薬');
-  const b8 = builder(TODAY); for (let j = 0; j < 3; j++) b8.set(j, { p: [0, 2, 0], m: [['ロキソニン、ナウゼリン', '13:00', 'none'], ['constructor', '13:00', 'good']] });
-  eq(Array.from(cardOf(run(b8), 'effect_poor').facts), [headP, effLine('ロキソニン、ナウゼリン', 3, 0)], 'まとめて書いた名前の効き目');
-  eq(run(b8).effect.map(e => [e.name, e.good, e.rated, e.poor]), [['ロキソニン、ナウゼリン', 0, 3, true], ['constructor', 3, 3, false]], '効き目の一覧（記録の中の文字をそのまま目印にしてもこわれない）');
+  const b6 = builder(TODAY); b6.set(0, { p: [2, 2, 2], m: Array.from({ length: R3 }, (_, j) => ['トリプタン', pad2(8 + j) + ':00', j === R3 - 1 ? 'some' : 'none']) });
+  eq(cardOf(run(b6), 'effect_poor') && cardOf(run(b6), 'effect_poor').facts[1], effLine('トリプタン', R3, 0), '同じ日の' + R3 + '回');
+  const b7 = builder(TODAY); for (let j = 0; j < R3; j++) b7.set(j, { p: [0, 2, 0], m: [['', '13:00', 'none']] });
+  eq(cardOf(run(b7), 'effect_poor') && cardOf(run(b7), 'effect_poor').facts[1], effLine(A.unknownClass.label, R3, 0), '名前のない薬');
+  const b8 = builder(TODAY); for (let j = 0; j < R3; j++) b8.set(j, { p: [0, 2, 0], m: [['ロキソニン、ナウゼリン', '13:00', 'none'], ['constructor', '13:00', 'good']] });
+  eq(Array.from((cardOf(run(b8), 'effect_poor') || { facts: [] }).facts), [headP, effLine('ロキソニン、ナウゼリン', R3, 0)], 'まとめて書いた名前の効き目');
+  eq(run(b8).effect.map(e => [e.name, e.good, e.rated, e.poor]), [['ロキソニン、ナウゼリン', 0, R3, true], ['constructor', R3, R3, false]], '効き目の一覧（記録の中の文字をそのまま目印にしてもこわれない）');
   /* 効き目の欄に、決まった3つ以外の文字が入っていても数えない */
   const b9 = builder(TODAY); for (let j = 0; j < 4; j++) b9.set(j, { p: [0, 2, 0], m: [['トリプタン', '13:00', 'maybe']] });
   eq(run(b9).effect.length, 0, '決まった3つ以外の効き目は数えない');
@@ -961,17 +1008,17 @@ group('薬ごとの効き目（○ △ × の回数、名前ごと、期間、�
   const lp = Math.max(1, A.late.minPain || 1);
   for (let late = 0; late <= 4; late++) {
     const b = builder(TODAY);
-    for (let j = 0; j < 4; j++) b.set(j, { p: [lp, 0, 0], m: [['トリプタン', j < late ? '23:30' : '00:10', 'none']] });
+    for (let j = 0; j < R4; j++) b.set(j, { p: [lp, 0, 0], m: [['トリプタン', j < late ? '23:30' : '00:10', 'none']] });
     const an = run(b), isLate = hm(A.late.slotEnd.am) != null && hm('23:30') >= hm(A.late.slotEnd.am) + A.late.gapHours * 60, shown = isLate && A.late.minDays > 0 && late >= A.late.minDays;
-    eq(Array.from(cardOf(an, 'effect_poor').facts), [headP, effLine('トリプタン', 4, 0)].concat(shown ? [put(EP.factLate, pv({ hours: A.late.gapHours, n: late }))] : []), '効きにくい＋遅め' + late + '日 の「記録から」');
+    eq(Array.from((cardOf(an, 'effect_poor') || { facts: [] }).facts), [headP, effLine('トリプタン', R4, 0)].concat(shown ? [put(EP.factLate, pv({ hours: A.late.gapHours, n: late }))] : []), '効きにくい＋遅め' + late + '日 の「記録から」');
     ok(!hasCard(an, 'late_intake'), '効きにくいカードがあるときは、遅めのカードを別に出さない');
   }
   /* (i) 薬の日数に注意が出ているときは、「できること」の1番目を「飲む日が多いこととの関係」の文に替える */
-  for (let n = 3; n <= 12; n++) for (const nausea of [false, true]) {
+  for (let n = R3; n <= Math.max(12, R3 + 2); n++) for (const nausea of [false, true]) {
     const b = builder(TODAY);
     for (let j = 0; j < n; j++) b.set(j, { p: [0, 2, 0], m: [['トリプタン', '13:00', 'none']], sym: nausea && j === 0 ? ['nausea'] : [] });
     const notOk = stateOracle(n, T.limitDays, T.cautionDays, [0, 0]) !== 'ok';
-    eq(Array.from(cardOf(run(b), 'effect_poor').tips), effTips(notOk, nausea), 'トリプタン' + n + '日（吐き気' + nausea + '）の「できること」');
+    eq(Array.from((cardOf(run(b), 'effect_poor') || { tips: [] }).tips), effTips(notOk, nausea), 'トリプタン' + n + '日（吐き気' + nausea + '）の「できること」');
   }
   eq(effTips(true, true), [EP.tipOveruse, EP.tipNausea].concat(EP.tips.slice(1)), '「できること」の並び（別計算の確認）');
 });
@@ -1098,7 +1145,7 @@ group('きっかけ（' + O.triggers.length + '種類 × 日数3通りの総当�
     const b = builder(TODAY);
     for (let d = 0; d < maxD; d++) b.set(d, { p: [0, 1, 0], trig: T.filter((t, i) => cnt[i] > d).map(t => t.id) });
     const an = run(b);
-    const exp = T.map((t, i) => ({ t, n: cnt[i], i })).filter(e => e.n >= MC && A.triggerTips[e.t.id]).sort((p, q) => q.n - p.n || p.i - q.i).slice(0, A.trigger.maxCards);
+    const exp = T.map((t, i) => ({ t, n: cnt[i], i })).filter(e => MC > 0 && e.n >= MC && A.triggerTips[e.t.id]).sort((p, q) => q.n - p.n || p.i - q.i).slice(0, A.trigger.maxCards);
     eq(view(an).filter(c => c.id.indexOf('trigger_') === 0), exp.map(e => ({ id: 'trigger_' + e.t.id, title: put(A.cards.trigger.title, pv({ name: e.t.label, n: e.n })), facts: [put(A.cards.trigger.fact, pv({ name: e.t.label, n: e.n }))], tips: A.triggerTips[e.t.id] })), 'きっかけ ' + cnt.join(''));
   });
   /* 頭痛のない日・痛みが入っていない日・前の期間に選んだきっかけは数えない */
@@ -1109,7 +1156,7 @@ group('きっかけ（' + O.triggers.length + '種類 × 日数3通りの総当�
   const bp = builder(TODAY); for (let d = 0; d < 5; d++) bp.set(P + d, { p: [0, 2, 0], trig: ['stress'] });
   ok(!hasCard(run(bp), 'trigger_stress'), '前の期間のきっかけは数えない');
   const bi = builder(TODAY); for (let d = 0; d < MC; d++) bi.set(P - 1 - d, { p: [0, 2, 0], trig: ['stress'] });
-  ok(hasCard(run(bi), 'trigger_stress'), '期間のいちばん古い日も数える');
+  if (MC > 0 && A.trigger.maxCards > 0) ok(hasCard(run(bi), 'trigger_stress'), '期間のいちばん古い日も数える');
   /* 基準を0にすると、きっかけのカードは出さない（設定を一時的に書き換えて確かめる） */
   withConfig(A.trigger, { minCount: 0 }, () => {
     const b0 = builder(TODAY); for (let d = 0; d < 5; d++) b0.set(d, { p: [0, 1, 0], trig: [T[0].id] });
@@ -1122,7 +1169,7 @@ group('きっかけ（' + O.triggers.length + '種類 × 日数3通りの総当�
     eq(view(run(b1)).filter(c => c.id.indexOf('trigger_') === 0).map(c => c.id), A.triggerTips[T[0].id] ? ['trigger_' + T[0].id] : [], '基準を1日にすると、1日選んだきっかけだけを出す');
   });
   /* 「できること」の文がないきっかけは、カードにしない（設定を一時的に書き換えて確かめる）。ほかのきっかけの枠はへらさない */
-  if (n >= 3 && A.trigger.maxCards >= 1) {
+  if (n >= 3 && A.trigger.maxCards >= 1 && MC > 0) {
     const tipsLess = Object.assign({}, A.triggerTips); delete tipsLess[T[0].id];
     const bt = builder(TODAY);
     for (let d = 0; d < MC + 2; d++) bt.set(d, { p: [0, 1, 0], trig: [T[0].id].concat(d < MC + 1 ? [T[1].id] : [], d < MC ? [T[2].id] : []) });
@@ -1348,7 +1395,7 @@ group('午前から始まる頭痛（新しく始まった日だけを数える�
   } };
   sweepMorning('');
   /* 基準を変えても、決まりどおりに出る（設定を一時的に書き換えて確かめる）：偶然の確認を外す／もとの割合を3分の1とみる／日数・割合の基準を変える */
-  [{ alpha: 1 }, { baseRate: 1 / 3 }, { alpha: 1, minDays: 2, ratio: 0.5 }, { minDays: 7, ratio: 0.9 }, { alpha: 0.01 }, { alpha: 1, minDays: 0, ratio: 0.5 }].forEach(patch => withConfig(M, patch, () => sweepMorning(JSON.stringify(patch) + ' ')));
+  [{ alpha: 1 }, { baseRate: 1 / 3 }, { alpha: 1, minDays: 2, ratio: 0.5 }, { minDays: 7, ratio: 0.9 }, { alpha: 0.01 }, { alpha: 0 }, { alpha: 1, minDays: 0, ratio: 0.5 }].forEach(patch => withConfig(M, patch, () => sweepMorning(JSON.stringify(patch) + ' ')));
   /* はっきりした例（期待を直接書く。初期値のときだけ確認）。m(午前から, そのほか) → カードが出るか */
   if (M.minDays === 5 && M.ratio === 0.7 && M.baseRate === 0.5 && M.alpha === 0.05) {
     const mk = (a, o) => { const b = builder(TODAY); let k = 0; for (let j = 0; j < a; j++) { b.set(k, { p: [1, 0, 0] }); k += 2; } for (let j = 0; j < o; j++) { b.set(k, { p: [0, 1, 0] }); k += 2; } return b; };
@@ -1532,11 +1579,17 @@ group('見本の例（' + EX.list.length + '件 × 日付を変えて確認）',
         eq(ids(an).slice().sort(), Array.from(e.expect).filter(id => id !== pair[0]).sort(), 'alpha を0にすると「' + pair[0] + '」だけ出なくなる：例「' + e.title + '」（' + t + '）');
       });
     }));
-    ok(shown > 0, 'alpha を0にする確認に使える例がありません: ' + pair[0]);
+    if (pair[1].alpha > 0) ok(shown > 0, 'alpha を0にする確認に使える例がありません: ' + pair[0]);
   });
   /* どのカードも、少なくとも1つの例で確かめていること（きっかけは代表で確認） */
-  Object.keys(SPEC).forEach(id => ok(!!covered[id], 'どの例にも出てこないカードがあります（例を足してください）: ' + id));
-  ok(Object.keys(covered).some(id => id.indexOf('trigger_') === 0), 'きっかけのカードが出る例がありません');
+  /* 設定で止めているカード（基準の数字が0）は、例がなくてよい */
+  const stopped = { untreated: !(A.untreated.minDays > 0), severe_long: !(A.severe.minRunDays > 0), pain_missing: !(A.painMissing.minDays > 0), late_intake: !(A.late.minDays > 0),
+    mens: !(A.mens.alpha > 0), weekend: !(A.weekend.alpha > 0), morning: !(A.morning.minDays > 0 && A.morning.alpha > 0),
+    attack_migraine_like: !(A.attack.minDays > 0), attack_tension_like: !(A.attack.minDays > 0),
+    freq_prevent: !(A.frequency.frequentDays > 0 || A.frequency.impactDays > 0 || A.moh.manyDays > 0),
+    moh_approach: !(A.moh.multiCautionDays > 0 || A.medClasses.concat([A.unknownClass]).some(c => c.countTowardMoh && c.cautionDays > 0)) };
+  Object.keys(SPEC).forEach(id => { if (!stopped[id]) ok(!!covered[id], 'どの例にも出てこないカードがあります（例を足してください）: ' + id); });
+  if (A.trigger.minCount > 0) ok(Object.keys(covered).some(id => id.indexOf('trigger_') === 0), 'きっかけのカードが出る例がありません');
 });
 
 /* ============ 17. でたらめな記録でもこわれないこと ============ */
@@ -1747,8 +1800,8 @@ group('確認用の表示：例の数字が、設定の基準と合っている�
     eq([x.days, x.wr + x.dr], [W.lookbackDays, W.lookbackDays], '例：土日と平日の日数の合計');
     ok(Math.abs(x.wr - W.lookbackDays * 2 / 7) <= 0.5, '例：土日の日数は、期間の7分の2');
     ok(x.wr >= W.minWeekendRecorded && x.dr >= W.minWeekdayRecorded && between(x.wh, W.minWeekendHeadache, x.wr) && between(x.dh, 0, x.dr), '例：土日と平日の日数');
-    ok(x.wh * x.dr >= W.ratio * x.dh * x.wr && tailOracle(x.wh, x.wh + x.dh, x.wr / (x.wr + x.dr)) <= W.alpha, '例：土日に多い（カードが出る決まりに合う数字）  ' + JSON.stringify(x)); }
-  { const x = f('morning'); eq(x.days, MO.lookbackDays, '例：朝の頭痛を見る期間'); ok(x.n >= MO.minDays && x.n <= x.hd && x.n >= MO.ratio * x.hd && tailOracle(x.n, x.hd, MO.baseRate) <= MO.alpha, '例：朝から始まる頭痛（カードが出る決まりに合う数字）  ' + JSON.stringify(x));
+    if (W.alpha > 0) ok(x.wh * x.dr >= W.ratio * x.dh * x.wr && tailOracle(x.wh, x.wh + x.dh, x.wr / (x.wr + x.dr)) <= W.alpha, '例：土日に多い（カードが出る決まりに合う数字）  ' + JSON.stringify(x)); }
+  { const x = f('morning'); eq(x.days, MO.lookbackDays, '例：朝の頭痛を見る期間'); if (MO.minDays > 0 && MO.alpha > 0) ok(x.n >= MO.minDays && x.n <= x.hd && x.n >= MO.ratio * x.hd && tailOracle(x.n, x.hd, MO.baseRate) <= MO.alpha, '例：朝から始まる頭痛（カードが出る決まりに合う数字）  ' + JSON.stringify(x));
     if (MO.minDays === 5 && MO.ratio === 0.7 && MO.baseRate === 0.5 && MO.alpha === 0.05) eq([x.hd, x.n], [8, 7], '例：朝から始まる頭痛の数字（初期値のとき）'); }
   ['attack_migraine_like', 'attack_tension_like'].forEach(id => ok(between(f(id).n, A.attack.minDays, P), '例：過ごし方のカードの日数 ' + id));
   /* 「目安に近い」の日数を使わない設定（0）のときは、目安の1日前の数字を例に使う */
@@ -1820,6 +1873,9 @@ group('設定の境目（基準が1のとき・続けてみる期間が3より�
     const b2 = builder(TODAY); b2.set(0, { p: [0, 1, 0], sym: ['aura'] }); b2.set(3 * P + 3, { p: [0, 2, 0], m: [['トリプタン', '10:00', null]] });
     const c2 = cardOf(run(b2), 'aura_note');
     eq(c2 ? Array.from(c2.tips) : null, n > 3 ? AU.tips.concat(AU.tipsTriptan) : AU.tips, '続けてみる期間が' + n + 'のとき、4つめの期間の記録は見ない');
+    /* 吐き気の記録も、同じく3つめの期間まで見る（効きにくい薬のカードの、吐き気止めの文） */
+    { const EP = A.cards.effect_poor, mk3 = off => { const b3 = builder(TODAY); for (let j = 0; j <= A.effect.minRated; j++) b3.set(j, { p: [0, 2, 0], m: [['トリプタン', '13:00', 'none']] }); b3.set(off, { p: [0, 2, 0], sym: ['nausea'] }); const c3 = cardOf(run(b3), 'effect_poor'); return c3 ? Array.from(c3.tips).indexOf(EP.tipNausea) >= 0 : null; };
+      eq([mk3(2 * P + 3), mk3(3 * P + 3)], [true, false], '続けてみる期間が' + n + 'でも、吐き気の記録は3つめの期間まで見る（4つめは見ない）'); }
   }));
   /* 支障のあった日の基準を1にすると、1日で予防の相談を出す（0日では出さない） */
   withConfig(A.frequency, { impactDays: 1 }, () => {
@@ -1844,6 +1900,13 @@ group('設定の境目（基準が1のとき・続けてみる期間が3より�
     eq([an.windows[0].medNoPain, an.summary.recorded, an.summary.headache, an.summary.medDays], [2, 2, 0, 2], '痛みの欄がない日の数え方');
     eq(hasCard(an, 'pain_missing'), A.painMissing.minDays > 0 && 2 >= A.painMissing.minDays, '痛みの欄がない日は、痛みの入っていない日として知らせる');
     ok(!hasCard(an, 'no_headache'), '痛みの欄がない日は、「頭痛なし」に数えない');
+    /* 痛みの欄がない日だけの記録（薬なし）：何日あっても、「頭痛のない日」には数えない */
+    const d2 = {}; for (let j = 0; j < P; j++) d2[k(j)] = { meds: [] };
+    const a2 = H.analyze(d2, TODAY, {});
+    eq([a2.windows[0].recorded, a2.windows[0].painEntered, a2.summary.headache, hasCard(a2, 'no_headache')], [P, 0, 0, false], '痛みの欄がない日だけ（薬なし）：「頭痛なし」は出さない');
+    /* 前の日に痛みの欄がないとき：止まらず、新しく始まった頭痛として数える */
+    let a3 = null, msg = ''; try { a3 = H.analyze({ [k(1)]: { meds: [] }, [k(0)]: { pain: { am: 1, pm: 0, night: 0 }, meds: [] } }, TODAY, {}); } catch (e) { msg = String(e && e.message); }
+    eq([msg, a3 && a3.morning.onset, a3 && a3.morning.am], ['', 1, 1], '前の日に痛みの欄がないとき：止まらず、午前から始まった日に数える');
   }
 });
 
