@@ -6,7 +6,7 @@ const PREFIX = 'headache-diary-plus-';
 const CACHE = PREFIX + 'v2';
 // 必ず要るもの（1つでも取れなければ登録しない）と、なくても動くもの（画像）に分ける
 const CORE = ['./', './index.html', './manifest.json'];
-const EXTRA = ['./icon.svg', './icon-192.png', './icon-512.png', './icon-180.png', './logo.png', './chara-koala.jpg', './chara-doctor.jpg'];
+const EXTRA = ['./icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-180.png', './logo.png', './chara-koala.jpg', './chara-doctor.jpg'];
 
 function fillCache() {
   return caches.open(CACHE).then(c => c.addAll(CORE).then(() => Promise.all(EXTRA.map(u => c.add(u).catch(() => null)))));
