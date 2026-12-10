@@ -62,6 +62,28 @@ const RANK = { ok: 0, approach: 1, over: 2, sustained: 3 };
 const maxState = list => list.reduce((a, b) => (RANK[b] > RANK[a] ? b : a), 'ok');
 const mohCards = an => ids(an).filter(x => x.indexOf('moh_') === 0);
 const cardOf = (an, id) => an.cards.find(c => c.id === id);
+/* 薬の日数の段階を、記録から別に計算する（名前と種類の対応は、計算部分を使わず、ここに直接書く） */
+const CLS = { 'トリプタン': 'triptan', '市販薬': 'combo', 'ロキソニン': 'simple', 'カロナール': 'simple', 'イブ': 'combo', 'レイボー': 'ditan', 'ナルティーク': 'gepant',
+  '五苓散': 'kampo', 'ナウゼリン': 'antiemetic', 'ミグシス': 'prevent', 'なぞの薬': 'other', '': 'other' };
+const base3 = (d, limit, caution) => (!(limit > 0) ? 'ok' : d >= limit ? 'over' : (caution > 0 && d >= caution ? 'approach' : 'ok'));
+function windowLevelOracle(days, today, w) {      // w＝0（直近）、1（その前）、2（さらに前）…　その期間だけを見た段階
+  const perClass = {}, used = new Set(); let counted = 0;
+  for (let k = w * P; k < (w + 1) * P; k++) {
+    const d = days[addDays(today, -k)]; if (!d) continue;
+    let any = false;
+    new Set(d.meds.map(m => CLS[m.name])).forEach(id => { perClass[id] = (perClass[id] || 0) + 1; if (classes.find(c => c.id === id).countTowardMoh) { any = true; used.add(id); } });
+    if (any) counted++;
+  }
+  const single = classes.map(c => (c.countTowardMoh ? base3(perClass[c.id] || 0, c.limitDays, c.cautionDays) : 'ok'));
+  const multi = used.size >= 2 && single.indexOf('over') < 0 ? base3(counted, A.moh.multiLimitDays, A.moh.multiCautionDays) : 'ok';
+  return maxState(single.concat([multi]));
+}
+function levelOracle(days, today) {                // 直近が目安以上で、その前の期間も続けて目安以上なら「続いている」
+  const l0 = windowLevelOracle(days, today, 0);
+  if (l0 !== 'over' || need <= 1) return l0;
+  for (let w = 1; w < need; w++) if (windowLevelOracle(days, today, w) !== 'over') return 'over';
+  return 'sustained';
+}
 const put = (tpl, vars) => String(tpl).replace(/\{(\w+)\}/g, (_, k) => (vars[k] == null ? '' : vars[k]));   // 文面の置き換え（計算部分とは別に実装）
 /* カードごとの「置き場所」と「重要度」の決まり（設計どおりかを確かめる表） */
 const SPEC = {
@@ -93,7 +115,7 @@ group('設定の点検（文面・種類分けの辞書）', () => {
     few_records: ['period', 'n'], freq_chronic: ['period', 'n'], moh_criteria: ['hd', 'period'], moh_sustained: ['period'], moh_over: ['period'], moh_approach: ['period'],
     freq_prevent: ['period', 'n'], untreated: ['period', 'n'], effect_poor: ['days', 'hours', 'n', 'period'], late_intake: ['hours', 'n', 'period'],
     trend_up: ['period', 'n', 'prev'], aura_note: ['period', 'n'], trend_down: ['period', 'n', 'prev'], effect_good: ['days', 'period'], no_headache: ['period', 'n'],
-    trigger: ['name', 'n', 'period'], mens: ['cycles', 'hits', 'period'], weekend: ['days', 'wr', 'wh', 'dr', 'dh', 'period'], morning: ['n', 'hd', 'days', 'period'],
+    trigger: ['name', 'n', 'period'], mens: ['cycles', 'hits', 'before', 'until', 'period'], weekend: ['days', 'wr', 'wh', 'dr', 'dh', 'period'], morning: ['n', 'hd', 'days', 'period'],
     attack_migraine_like: ['n', 'period'], attack_tension_like: ['n', 'period'],
   };
   const texts = [];   // [場所, 文]
@@ -120,7 +142,14 @@ group('設定の点検（文面・種類分けの辞書）', () => {
   ((A.medNew && A.medNew.items) || []).forEach(s => texts.push(['medNew', s]));
   classes.forEach(c => { if (c.tableNote) texts.push(['medClasses.' + c.id + '.tableNote', c.tableNote]); });
   ['intro', 'priorityNone', 'patternNone', 'medTableNote', 'medTableNoLimit', 'mohSustained', 'reviewNote'].forEach(k => texts.push(['text.' + k, A.text[k]]));
-  ['mohItem', 'mohMulti', 'mohSustained', 'effItem'].forEach(k => (String(A.text[k]).match(/\{(\w+)\}/g) || []).forEach(v => ok(({ mohItem: ['label', 'days', 'limit'], mohMulti: ['days', 'limit'], mohSustained: ['months'], effItem: ['name', 'rated', 'good'] })[k].indexOf(v.slice(1, -1)) >= 0, 'text.' + k + ' に使えない置き換え文字があります: ' + v)));
+  ['mohItem', 'mohMulti', 'mohSustained', 'effItem', 'medTableLimit'].forEach(k => (String(A.text[k]).match(/\{(\w+)\}/g) || []).forEach(v => ok(({ mohItem: ['label', 'days', 'limit', 'max'], mohMulti: ['days', 'limit', 'max'], mohSustained: ['months'], effItem: ['name', 'rated', 'good'], medTableLimit: ['limit', 'max'] })[k].indexOf(v.slice(1, -1)) >= 0, 'text.' + k + ' に使えない置き換え文字があります: ' + v)));
+  /* 日数の目安の言い方：{limit}（目安の日数）と {max}（その1日前）が、文に正しく入る */
+  eq(put(A.text.medTableLimit, { limit: 10, max: 9 }).indexOf('{'), -1, 'text.medTableLimit の置き換え');
+  ok(/\{limit\}|\{max\}/.test(A.text.medTableLimit) && /\{limit\}|\{max\}/.test(A.text.mohItem) && /\{limit\}|\{max\}/.test(A.text.mohMulti), '日数の目安の文に {limit} か {max} が入っていません');
+  /* 「新しい種類の頭痛薬について」に書いた日数が、ラスミジタンの目安の設定と合っている */
+  { const dt = classes.find(c => c.id === 'ditan'), txt = ((A.medNew && A.medNew.items) || []).join('');
+    (txt.match(/月(\d+)日未満/g) || []).forEach(m => ok(!dt || !dt.countTowardMoh || Number(m.replace(/[^0-9]/g, '')) === dt.limitDays, 'medNew の「' + m + '」が、ラスミジタンの目安（月' + (dt && dt.limitDays) + '日）と合っていません'));
+    (txt.match(/月(\d+)日まで/g) || []).forEach(m => ok(!dt || !dt.countTowardMoh || Number(m.replace(/[^0-9]/g, '')) === dt.limitDays - 1, 'medNew の「' + m + '」が、ラスミジタンの目安（月' + (dt && dt.limitDays - 1) + '日まで）と合っていません')); }
   ['factHeadache', 'factImpact', 'factMeds'].forEach(k => ok(typeof A.cards.freq_prevent[k] === 'string' && A.cards.freq_prevent[k].length > 0, 'freq_prevent の ' + k + ' がありません'));
   ok(typeof A.cards.effect_poor.tipNausea === 'string' && typeof A.cards.effect_poor.factLate === 'string', 'effect_poor の tipNausea / factLate がありません');
   ok(Array.isArray(A.cards.aura_note.tipsTriptan), 'aura_note の tipsTriptan がありません（足さないときは空の [] にしてください）');
@@ -130,6 +159,7 @@ group('設定の点検（文面・種類分けの辞書）', () => {
   ok(U.minPain >= 1 && U.minImpact >= 0 && U.minDays >= 1 && U.maxMedDays >= 1, 'untreated の数字が不正です');
   ok(F.chronicDays > 0 && F.impactDays >= 1 && F.frequentDays >= 0 && (F.frequentDays === 0 || F.frequentDays < F.chronicDays), 'frequency の数字が不正です（frequentDays は 0 か、chronicDays より小さい数）');
   ok(A.morning.lookbackDays >= 1 && A.morning.minDays >= 1 && A.morning.ratio > 0 && A.morning.ratio <= 1, 'morning の数字が不正です');
+  ok(A.mens.minCycleDays >= 2 && A.mens.daysBefore >= 0 && A.mens.daysAfterStart >= 0 && A.mens.minHits <= 3 && A.mens.minCycles <= 3 && A.mens.alpha > 0 && A.mens.alpha <= 1, 'mens の数字が不正です');
   ok(A.attack.minDays >= 1 && A.attack.throbMinPain >= 1 && A.attack.tightMaxPain >= 1, 'attack の数字が不正です');
   /* 文の長さ（クリニックの書き方のきまり：一文60字以内）。置き換え文字は2けたの数字として数える */
   texts.forEach(([where, s]) => {
@@ -162,8 +192,9 @@ group('薬の名前の種類分け', () => {
    ['レイボー', 'ditan'], ['ラスミジタン', 'ditan'], ['ナルティーク', 'gepant'], ['リメゲパント', 'gepant'], ['五苓散', 'kampo'], ['呉茱萸湯', 'kampo'], ['ナウゼリン', 'antiemetic'],
    ['クリアミン', 'ergot'], ['トラムセット', 'opioid'], ['頭痛の薬A', 'other'], ['', 'other'], ['???', 'other'],
    ['ミグシス', 'prevent'], ['トリプタノール', 'prevent'], ['デパケンR', 'prevent'], ['インデラル', 'prevent'], ['アジョビ', 'prevent'], ['予防の薬', 'prevent'],
-   ['アクイプタ', 'gepant'], ['ナルティークOD錠', 'gepant'], ['レイボー錠100mg', 'ditan'], ['ゾーミッグRM', 'triptan'], ['エキセドリンA', 'combo'], ['ナロンエース', 'combo'],
+   ['アクイプタ', 'prevent'], ['アクイプタ錠60mg', 'prevent'], ['アトゲパント', 'prevent'], ['ナルティークOD錠', 'gepant'], ['リメゲパント', 'gepant'], ['レイボー錠100mg', 'ditan'], ['ゾーミッグRM', 'triptan'], ['エキセドリンA', 'combo'], ['ナロンエース', 'combo'],
   ].forEach(([name, cls]) => eq(H.classifyMed(name), cls, '種類分け「' + name + '」'));
+  Object.keys(CLS).forEach(name => eq(H.classifyMed(name), CLS[name], 'テストで使う名前の種類分け「' + name + '」'));
 });
 
 /* ============ 3. 薬の日数（1種類）の総当たり ============ */
@@ -179,6 +210,12 @@ group('薬の日数の目安：1種類 × 日数0〜30 × 前の2期間', () => 
       eq(mohCards(an), mohCardOracle(exp, d0), c.id + ' ' + [d0, d1, d2].join('/') + ' のカード');
       eq(hasCard(an, 'freq_chronic'), d0 >= CHRONIC && !(exp === 'sustained'), c.id + ' ' + [d0, d1, d2].join('/') + ' の「月の半分以上」');
       if (d0 > 0) { const it = an.moh.items.find(x => x.id === c.id); ok(it && it.days === d0, c.id + ' の日数の数え方 ' + d0); }
+      if (exp !== 'ok') {   // カードの「記録から」：その種類の行（日数と目安）と、続いているときの行
+        const card = cardOf(an, mohCardOracle(exp, d0)[0]), line = put(A.text.mohItem, { label: c.label, days: d0, limit: L, max: L - 1 });
+        const sus = exp === 'sustained' ? [put(A.text.mohSustained, { months: Math.round(need * P / 30) })] : [];
+        const head = card.id === 'moh_criteria' ? [put(A.cards.moh_criteria.fact, { hd: d0, period: P })] : [];
+        eq(card.facts, head.concat([line], sus), c.id + ' ' + [d0, d1, d2].join('/') + ' の「記録から」');
+      }
     }));
   });
 });
@@ -206,11 +243,68 @@ group('薬の日数の目安：2種類の組み合わせ（重なる日も含む
       eq(an.moh.level, exp, ia + '+' + ib + ' ' + [a, bb, o].join('/') + ' の判定');
       eq(an.moh.multi.days, totalDays, ia + '+' + ib + ' ' + [a, bb, o].join('/') + ' の合計日数');
       eq(mohCards(an), mohCardOracle(exp, a + bb - o), ia + '+' + ib + ' ' + [a, bb, o].join('/') + ' のカード');
+      if (exp !== 'ok') {   // カードの「記録から」：目安に近い・目安以上の種類を設定の並び順に1行ずつ、合わせた日数の行は最後
+        const order = classes.map(c => c.id), lines = [];
+        [[ca, a, sa], [cb, bb, sb]].sort((x, y) => order.indexOf(x[0].id) - order.indexOf(y[0].id)).forEach(([c, d, st]) => { if (st !== 'ok') lines.push(put(A.text.mohItem, { label: c.label, days: d, limit: c.limitDays, max: c.limitDays - 1 })); });
+        if (sm !== 'ok') lines.push(put(A.text.mohMulti, { days: totalDays, limit: A.moh.multiLimitDays, max: A.moh.multiLimitDays - 1 }));
+        eq(cardOf(an, mohCards(an)[0]).facts, lines, ia + '+' + ib + ' ' + [a, bb, o].join('/') + ' の「記録から」');
+      }
       const acuteDays = (ca.acute ? a : 0) + (cb.acute ? bb : 0) - (ca.acute && cb.acute ? o : 0);
       eq(an.windows[0].acuteDays, acuteDays, ia + '+' + ib + ' ' + [a, bb, o].join('/') + ' の発作のときの薬の日数');
       eq(an.summary.medDays, acuteDays, ia + '+' + ib + ' ' + [a, bb, o].join('/') + ' のまとめの「頭痛薬を飲んだ日」');
     }
   });
+});
+
+/* ============ 4b. 目安以上が続いているか ============ */
+group('目安以上が続いているか（3つの期間の組み合わせ・薬の種類が入れ替わる場合）', () => {
+  const T = H.classById('triptan'), C = H.classById('combo'), S = H.classById('simple'), ML = A.moh.multiLimitDays, half = Math.ceil(ML / 2);
+  const SC = {
+    'なし': [],
+    'トリプタン目安ちょうど': [['トリプタン', T.limitDays]],
+    'トリプタン目安の1日前': [['トリプタン', T.limitDays - 1]],
+    '市販薬目安ちょうど': [['市販薬', C.limitDays]],
+    '痛み止め目安ちょうど': [['ロキソニン', S.limitDays]],
+    '痛み止め目安の1日前': [['ロキソニン', S.limitDays - 1]],
+    '2種類を合わせて目安ちょうど': [['トリプタン', half], ['ロキソニン', ML - half]],          // 別々の日に飲む
+    '2種類を合わせて目安の1日前': [['トリプタン', half], ['ロキソニン', ML - half - 1]],
+    'ゲパントだけ20日': [['ナルティーク', 20]],
+    '種類不明の薬で目安ちょうど': [['なぞの薬', A.unknownClass.limitDays]],
+  };
+  const fillWindows = lists => { const b = builder(TODAY); lists.forEach((list, w) => { let off = w * P; list.forEach(([name, n]) => { for (let j = 0; j < n; j++) b.set(off++, { p: [0, 1, 0], m: [[name, '13:00', null]] }); }); }); return b; };
+  const keys = Object.keys(SC);
+  keys.forEach(k0 => keys.forEach(k1 => keys.forEach(k2 => {
+    const b = fillWindows([SC[k0], SC[k1], SC[k2]]), an = run(b), exp = levelOracle(b.days, TODAY), tag = [k0, k1, k2].join(' ← ');
+    eq(an.moh.level, exp, tag + ' の段階');
+    eq(mohCards(an), mohCardOracle(exp, an.summary.headache), tag + ' のカード');
+    /* 表の印：「続いている」ときは、目安以上の行すべてに「続く」の印が付く。そうでなければ「続く」の印は付かない */
+    an.moh.items.forEach(it => ok(exp === 'sustained' ? it.state !== 'over' : it.state !== 'sustained', tag + ' の表の印（' + it.id + '）'));
+    ok(exp === 'sustained' ? an.moh.multi.state !== 'over' : an.moh.multi.state !== 'sustained', tag + ' の表の印（合わせた日数）');
+    if (exp === 'sustained') ok(cardOf(an, mohCards(an)[0]).facts.indexOf(put(A.text.mohSustained, { months: Math.round(need * P / 30) })) >= 0, tag + ' の「続いています」の行');
+  })));
+  /* 日数の目安の文に {max}（目安の1日前）を使った場合も、正しい数字が入る（設定を一時的に書き換えて確かめる） */
+  { const keep = [A.text.mohItem, A.text.mohMulti];
+    A.text.mohItem = '{label}|{days}|{limit}|{max}'; A.text.mohMulti = 'multi|{days}|{limit}|{max}';
+    try {
+      const a1 = run(fillWindows([[['トリプタン', T.limitDays]]]));
+      eq(cardOf(a1, mohCards(a1)[0]).facts[0], [T.label, T.limitDays, T.limitDays, T.limitDays - 1].join('|'), '{max} の置き換え（種類ごと）');
+      const a2 = run(fillWindows([SC['2種類を合わせて目安ちょうど']]));
+      ok(cardOf(a2, mohCards(a2)[0]).facts.indexOf(['multi', ML, ML, ML - 1].join('|')) >= 0, '{max} の置き換え（合わせた日数）');
+    } finally { A.text.mohItem = keep[0]; A.text.mohMulti = keep[1]; }
+  }
+  /* はっきりした例（期待を直接書く。初期値のときだけ確認） */
+  const lv = (...lists) => run(fillWindows(lists)).moh.level;
+  if (T.limitDays === 10 && C.limitDays === 10 && S.limitDays === 15 && ML === 10 && need === 3 && P === 30) {
+    eq(lv([['トリプタン', 10]], [['トリプタン', 10]], [['トリプタン', 10]]), 'sustained', '同じ薬で3期間');
+    eq(lv([['トリプタン', 10]], [['市販薬', 10]], [['トリプタン', 10]]), 'sustained', '薬が入れ替わっても、3期間とも目安以上なら「続いている」');
+    eq(lv([['トリプタン', 10]], [['トリプタン', 6], ['市販薬', 5]], [['トリプタン', 11]]), 'sustained', '途中の期間が「合わせて目安以上」でも「続いている」');
+    eq(lv([['トリプタン', 5], ['ロキソニン', 6]], [['トリプタン', 5], ['ロキソニン', 6]], [['トリプタン', 5], ['ロキソニン', 6]]), 'sustained', '合わせた日数で3期間');
+    eq(lv([['トリプタン', 5], ['ロキソニン', 6]], [['ロキソニン', 12]], [['ロキソニン', 12]]), 'over', '前の期間が痛み止めだけ12日（目安未満）なら「続いている」としない');
+    eq(lv([['トリプタン', 10]], [['トリプタン', 9]], [['トリプタン', 10]]), 'over', '途中に目安未満の期間があれば「続いている」としない');
+    eq(lv([['トリプタン', 10]], [['ナルティーク', 20]], [['トリプタン', 10]]), 'over', 'ゲパントだけの期間は、目安以上に数えない');
+    eq(lv([['トリプタン', 9]], [['トリプタン', 10]], [['トリプタン', 10]]), 'approach', '直近が目安未満なら「続いている」としない');
+    eq(lv([['トリプタン', 10]], [['トリプタン', 10]], []), 'over', '2期間だけでは「続いている」としない');
+  }
 });
 
 /* ============ 5. 頭痛の日数・支障の日数 ============ */
@@ -447,6 +541,60 @@ group('生理の前後（回数 × 頭痛が重なった回 × ずれ）', () =>
     const exp = show && recent.length >= c.minCycles && hits >= c.minHits && pv <= c.alpha;
     eq(hasCard(an, 'mens'), exp, '生理' + cyc + '回 重なり' + mask.toString(2) + ' ずれ' + shift + (busy ? ' 頭痛多い' : '') + (show ? '' : ' 生理の欄オフ'));
     if (show) { eq(an.mens.cycles, recent.length, '生理の回数 ' + cyc); eq(an.mens.hits, hits, '重なった回数 ' + cyc + '/' + mask + '/' + shift + '/' + busy); }
+    if (exp && hasCard(an, 'mens')) eq(cardOf(an, 'mens').facts, [put(A.cards.mens.fact, { cycles: recent.length, hits, before: c.daysBefore, until: c.daysAfterStart + 1, period: P })], '生理のカードの「記録から」 ' + cyc + '/' + mask + '/' + shift);
+  }
+});
+
+/* ============ 11b. 生理の始まりの見つけ方 ============ */
+group('生理の始まりの見つけ方（周期の長さ × しるしの日数 × 途中の出血 × 付け忘れ）', () => {
+  const c = A.mens, MIN = c.minCycleDays, N = 4, BASE = 5;
+  const key = k => addDays(TODAY, -k);
+  const firstDays = L => Array.from({ length: N }, (_, i) => BASE + (N - 1 - i) * L);            // 古い順。何日前に始まったか
+  const mark = (b, k) => { const kk = key(k); if (b.days[kk]) b.days[kk].menstruation = true; else b.set(k, { mens: true }); };
+  const build = (L, D, extra) => {                                                                // D＝しるしを付ける日数
+    const b = builder(TODAY);
+    firstDays(L).forEach(s => { for (let d = 0; d < D; d++) mark(b, s - d); if (extra) extra(b, s); });
+    return b;
+  };
+  const starts = b => H.mensStarts(b.days, TODAY);
+  ok(MIN >= 2, 'minCycleDays が小さすぎます');
+  /* (1) きちんと付けた記録：周期が minCycleDays 日以上なら、始まりはそのまま見つかる */
+  [MIN, 24, 28, 35, 40].forEach(L => [1, 3, 5, 7].forEach(D => {
+    eq(starts(build(L, D)), firstDays(L).map(key), '周期' + L + '日・' + D + '日間');
+    /* (2) 途中の出血（始まりから s 日後に1日だけ）：minCycleDays 日たっていなければ、別の回に数えない */
+    for (let s = D + 1; s < Math.min(MIN, L - 1); s++) eq(starts(build(L, D, (b, st) => mark(b, st - s))), firstDays(L).map(key), '周期' + L + '日・' + D + '日間＋' + s + '日後の出血');
+    /* (3) 途中の1日を付け忘れても、1回と数える */
+    if (D >= 3) for (let miss = 1; miss < D - 1; miss++) {
+      const b = builder(TODAY);
+      firstDays(L).forEach(s => { for (let d = 0; d < D; d++) if (d !== miss) mark(b, s - d); });
+      eq(starts(b), firstDays(L).map(key), '周期' + L + '日・' + D + '日間（' + (miss + 1) + '日目を付け忘れ）');
+    }
+    /* 頭痛の記録が入っていても同じ */
+    const b2 = build(L, D); b2.fill(0, BASE + N * L);
+    eq(starts(b2), firstDays(L).map(key), '周期' + L + '日・' + D + '日間（毎日の記録あり）');
+  }));
+  /* (4) minCycleDays より短い間隔：近すぎる回は飛ばし、十分あいた回から数えなおす */
+  [7, 10, 14, 18, MIN - 1].forEach(L => {
+    const step = Math.ceil(MIN / L), all = firstDays(L);
+    eq(starts(build(L, 2)), all.filter((_, i) => i % step === 0).map(key), '間隔' + L + '日（' + step + '回に1回を始まりとする）');
+  });
+  /* (5) ずっとしるしが続いているときは、最初の1日だけ */
+  { const b = builder(TODAY); for (let k = 0; k < 60; k++) mark(b, k); eq(starts(b), [key(59)], '60日間ずっとしるし'); }
+  /* (6) 今日よりあとの日付のしるしは見ない／しるしがなければ空 */
+  { const b = build(28, 3); mark(b, -3); mark(b, -40); eq(starts(b), firstDays(28).map(key), '先の日付のしるしは見ない'); }
+  eq(starts(builder(TODAY).fill(0, 100)), [], 'しるしなし');
+  /* (7) 分析に使うのは、期間の中で始まった新しい3回まで */
+  [24, 28, 35].forEach(L => {
+    const an = run(build(L, 5).fill(0, 200));
+    eq(an.mens.starts, firstDays(L).filter(k => k <= c.lookbackDays - 1).slice(-3).map(key), '周期' + L + '日：分析に使う回');
+  });
+  /* (8) 途中の出血があっても、「生理の前後」の重なりは本当の始まりで数える */
+  for (let s = 8; s < MIN; s++) {
+    const b = build(28, 5, (bb, st) => { mark(bb, st - s); bb.days[key(st - s)].pain = { am: 0, pm: 2, night: 0 }; });   // 途中の出血の日に頭痛
+    b.fill(0, 200);
+    const an = run(b);
+    eq([an.mens.cycles, an.mens.hits], [3, 0], '途中の出血（' + s + '日後）の日の頭痛は、生理の前後に数えない');
+    ok(!hasCard(an, 'mens'), '途中の出血（' + s + '日後）だけでは生理のカードを出さない');
   }
 });
 
@@ -590,6 +738,7 @@ group('でたらめな記録 3,000通り（こわれない・文が正しい・�
       [c.title].concat(c.facts, c.tips).forEach(s => ok(typeof s === 'string' && s.length > 0 && !/[{}]|undefined|NaN|null/.test(s), 'カードの文が不正です: ' + c.id + ' / ' + s));
     });
     ok(mohCards(an).length <= 1, '薬の日数のカードが2つ以上出ています');
+    eq(an.moh.level, levelOracle(b.days, TODAY), '薬の日数の段階（別計算）');
     eq(mohCards(an), mohCardOracle(an.moh.level, an.summary.headache), '薬の日数の段階とカードの対応');
     ok(!(hasCard(an, 'moh_criteria') && hasCard(an, 'freq_chronic')), '「基準に当てはまる可能性」と「月の半分以上」が同時に出ています');
     eq(hasCard(an, 'freq_chronic') || hasCard(an, 'moh_criteria'), an.summary.headache >= CHRONIC, '頭痛が月の半分以上のときの案内');

@@ -51,7 +51,7 @@ const CONFIG = {
     // 画面上部と「設定」に表示
     privacy: "記録はこのスマホ（この端末のブラウザ）の中だけに保存されます。クリニックを含め、どこにも送信されません。",
     // 各画面の下部と印刷物に表示
-    disclaimer: "このページは記録用です。診断や治療の判断はできません。",
+    disclaimer: "このページは、記録と、セルフケアの参考のためのものです。診断や治療の判断はできません。",
     // 各画面の下部に表示
     emergency: "突然の激しい頭痛、いつもと違う頭痛、手足のしびれやまひ、ろれつが回らない、熱を伴う頭痛などがあるときは、すぐに医療機関を受診してください。",
     // 薬の欄の説明
@@ -332,8 +332,8 @@ const CONFIG = {
        tableNote＝日数の表で、その種類の行に添える説明（なくてもよい）。 */
     medClasses: [
       { id: "gepant",  label: "ゲパント",       limitDays: 0,  cautionDays: 0,  countTowardMoh: false, acute: true,
-        tableNote: "日数の目安は決まっていません。",
-        keywords: ["ナルティーク", "リメゲパント", "アクイプタ", "アトゲパント", "ゲパント"] },
+        tableNote: "日数の目安は決まっていません。予防のために決まって飲む分は、記録しなくてよいです。",
+        keywords: ["ナルティーク", "リメゲパント", "ゲパント"] },
       { id: "ditan",   label: "ラスミジタン",   limitDays: 10, cautionDays: 8,  countTowardMoh: true,  acute: true,
         tableNote: "トリプタンと同じ目安で数えています。",
         keywords: ["レイボー", "ラスミジタン"] },
@@ -352,11 +352,12 @@ const CONFIG = {
         keywords: ["呉茱萸湯", "ごしゅゆとう", "五苓散", "ごれいさん", "葛根湯", "かっこんとう", "釣藤散", "ちょうとうさん", "川芎茶調散", "漢方"] },
       { id: "antiemetic", label: "吐き気止め",  limitDays: 0,  cautionDays: 0,  countTowardMoh: false, acute: false,
         keywords: ["ナウゼリン", "ドンペリドン", "プリンペラン", "メトクロプラミド", "吐き気止め"] },
-      /* 予防のために決まって飲む薬（記録しなくてよい薬）。記録されていても、頭痛薬の日数には数えません */
+      /* 予防のために決まって飲む薬（記録しなくてよい薬）。記録されていても、頭痛薬の日数には数えません。
+         アトゲパント（商品名：アクイプタ）は、毎日飲む予防の薬として、ここに入れています。 */
       { id: "prevent", label: "予防の薬",       limitDays: 0,  cautionDays: 0,  countTowardMoh: false, acute: false,
         tableNote: "予防のために飲む薬は、日数の計算に入れていません。",
-        keywords: ["ミグシス", "ロメリジン", "デパケン", "セレニカ", "バルプロ酸", "インデラル", "プロプラノロール", "トリプタノール", "アミトリプチリン",
-                   "エムガルティ", "ガルカネズマブ", "アジョビ", "フレマネズマブ", "アイモビーグ", "エレヌマブ", "予防"] },
+        keywords: ["ミグシス", "テラナス", "ロメリジン", "デパケン", "セレニカ", "バルプロ酸", "インデラル", "プロプラノロール", "トリプタノール", "アミトリプチリン",
+                   "エムガルティ", "ガルカネズマブ", "アジョビ", "フレマネズマブ", "アイモビーグ", "エレヌマブ", "アクイプタ", "アトゲパント", "予防"] },
     ],
     /* 名前から種類がわからない薬（成分がわからない市販薬などを含む）は、少ないほうの目安（月10日未満）で数えます */
     unknownClass: { id: "other", label: "種類がわからない薬", limitDays: 10, cautionDays: 8, countTowardMoh: true, acute: true },
@@ -387,8 +388,9 @@ const CONFIG = {
        （回数の基準はガイドラインにはなく、このアプリでの決めごとです。制限が重なりすぎないよう、件数をしぼっています） */
     trigger: { minCount: 3, maxCards: 2 },
     /* 生理の前後：生理が始まる daysBefore 日前〜始まって daysAfterStart 日後までを「生理の前後」とみます。
-       直近の最大3回のうち minHits 回以上で頭痛が重なり、かつ、偶然とは考えにくい偏り（確率 alpha 以下）のときだけ表示 */
-    mens: { lookbackDays: 100, daysBefore: 2, daysAfterStart: 2, newCycleGapDays: 10, minCycles: 2, minHits: 2, alpha: 0.05 },
+       直近の最大3回のうち minHits 回以上で頭痛が重なり、かつ、偶然とは考えにくい偏り（確率 alpha 以下）のときだけ表示。
+       生理の始まりは、前の日にしるしがなく、前の始まりから minCycleDays 日以上あいた日とします（途中の出血を別の回に数えないため）。 */
+    mens: { lookbackDays: 100, daysBefore: 2, daysAfterStart: 2, minCycleDays: 21, minCycles: 2, minHits: 2, alpha: 0.05 },
     /* 土日：土日の頭痛の割合が平日の ratio 倍以上で、かつ、偶然とは考えにくい偏り（確率 alpha 以下）のときだけ表示 */
     weekend: { lookbackDays: 60, minWeekendRecorded: 6, minWeekdayRecorded: 10, minWeekendHeadache: 3, ratio: 1.5, alpha: 0.05 },
     /* 朝（午前）から：直近 lookbackDays 日の「新しく始まった頭痛の日」（前の日の夜から続いている日は数えません）のうち、
@@ -422,7 +424,7 @@ const CONFIG = {
       tipsLabel: "できること",
       levelTags: { alert: "医師に相談", caution: "注意", info: "ヒント", good: "よい点" },
       medTableTitle: "直近{period}日に頭痛薬を飲んだ日数（種類ごと）",
-      medTableLimit: "目安：月{limit}日未満",
+      medTableLimit: "目安：月{limit}日未満",          // {limit}＝目安の日数、{max}＝その1日前（「月{max}日まで」と書きたいときに使えます）
       medTableNoLimit: "日数の目安はありません。",
       medTableNames: "記録された名前：{names}",
       medTableNone: "直近{period}日に、頭痛薬の記録はありません。",
@@ -549,8 +551,10 @@ const CONFIG = {
           "前兆があることを、受診のとき医師に伝えてください。",
           "ほかの病院や薬局で薬をもらうときも、前兆のある頭痛があることを伝えてください。",
         ],
+        /* トリプタンの記録がある方にだけ足す文 */
         tipsTriptan: [
-          "トリプタンは、前兆のあいだではなく、痛みが始まってから早めに飲むのが基本とされています。",
+          "トリプタンは、前兆のあいだに飲むと、効きにくいことがあるとされています。",
+          "痛みが始まったら、軽いうちに早めに飲みましょう。",
           "医師から飲み方の指示があるときは、その指示に従ってください。",
         ],
       },
@@ -575,7 +579,7 @@ const CONFIG = {
       },
       mens: {
         title: "生理の前後に、頭痛が出やすいようです",
-        fact: "直近{cycles}回の生理のうち{hits}回で、生理が始まる2日前から3日目までに頭痛の記録がありました。",
+        fact: "直近{cycles}回の生理のうち{hits}回で、生理が始まる{before}日前から{until}日目までに頭痛の記録がありました。",
         tips: [
           "生理の時期の頭痛は、ほかの時期より強く、長引きやすいとされています。",
           "頭痛薬を早めに使えるよう、手元に用意しておきましょう。",
@@ -1203,27 +1207,27 @@ function windowMetrics(days, from, to) {
 
 /* ---------- 薬の使いすぎによる頭痛の目安 ---------- */
 var RANK = { ok: 0, approach: 1, over: 2, sustained: 3 };
+/* limit＝目安の日数（この日数以上で「目安以上」）、caution＝この日数以上で「増えています」 */
+function stateOf(d, limit, caution) {
+  if (!(limit > 0)) return 'ok';
+  if (d >= limit) return 'over';
+  if (caution > 0 && d >= caution) return 'approach';
+  return 'ok';
+}
+/* その期間が「目安以上」か：どれかの種類が単独で目安以上、または、2種類以上を合わせた日数が目安以上 */
+function overIn(w) {
+  if (!w) return false;
+  var single = allClasses().some(function (c) { return c.countTowardMoh && stateOf(w.classDays[c.id] || 0, c.limitDays, 0) === 'over'; });
+  return single || (w.countedClasses.length >= 2 && stateOf(w.countedDays, A.moh.multiLimitDays, 0) === 'over');
+}
 function mohStatus(W) {
   var need = A.moh.sustainedWindows;
   var items = [], level = 'ok';
-  /* limit＝目安の日数（この日数以上で「目安以上」）、caution＝この日数以上で「増えています」 */
-  function stateOf(d0, limit, caution, prevDays) {
-    if (!(limit > 0)) return 'ok';
-    if (d0 >= limit) {
-      var all = need > 1;
-      for (var i = 0; i < need - 1; i++) if (!(prevDays[i] >= limit)) all = false;
-      return all ? 'sustained' : 'over';
-    }
-    if (caution > 0 && d0 >= caution) return 'approach';
-    return 'ok';
-  }
   allClasses().forEach(function (c) {
     var d0 = W[0].classDays[c.id] || 0;
     if (!d0) return;
-    var prev = [];
-    for (var i = 1; i < need; i++) prev.push(W[i] ? (W[i].classDays[c.id] || 0) : 0);
     var it = { id: c.id, label: c.label, days: d0, limit: c.limitDays, counted: !!c.countTowardMoh, names: (W[0].classNames[c.id] || []).slice(),
-      state: c.countTowardMoh ? stateOf(d0, c.limitDays, c.cautionDays, prev) : 'ok' };
+      state: c.countTowardMoh ? stateOf(d0, c.limitDays, c.cautionDays) : 'ok' };
     if (RANK[it.state] > RANK[level]) level = it.state;
     items.push(it);
   });
@@ -1231,10 +1235,19 @@ function mohStatus(W) {
   var multi = { days: W[0].countedDays, limit: A.moh.multiLimitDays, classes: W[0].countedClasses.length, state: 'ok' };
   var anyOver = items.some(function (it) { return RANK[it.state] >= RANK.over; });
   if (multi.classes >= 2 && !anyOver) {
-    var prevM = [];
-    for (var j = 1; j < need; j++) prevM.push(W[j] ? W[j].countedDays : 0);
-    multi.state = stateOf(multi.days, multi.limit, A.moh.multiCautionDays, prevM);
+    multi.state = stateOf(multi.days, multi.limit, A.moh.multiCautionDays);
     if (RANK[multi.state] > RANK[level]) level = multi.state;
+  }
+  /* 「続いている」：直近の期間が目安以上で、その前の期間も続けて目安以上のとき（need＝続けてみる期間の数）。
+     薬の種類が期間ごとに入れ替わっていても、合わせた日数での目安以上でも、「続いている」と数えます。 */
+  if (level === 'over' && need > 1) {
+    var all = true;
+    for (var i = 1; i < need; i++) if (!overIn(W[i])) all = false;
+    if (all) {
+      level = 'sustained';
+      items.forEach(function (it) { if (it.state === 'over') it.state = 'sustained'; });
+      if (multi.state === 'over') multi.state = 'sustained';
+    }
   }
   return { level: level, items: items, multi: multi };
 }
@@ -1277,15 +1290,22 @@ function binomTail(k, n, p) {
 }
 
 /* ---------- 生理の前後 ---------- */
+/* 生理が始まった日を見つける。
+   しるしのある日のうち、「前の日にしるしがない」かつ「前の始まりから minCycleDays 日以上あいている」日を、始まりとします。
+   （途中の出血や、しるしの付け忘れで、1回の生理を2回に数えないため） */
+function mensStarts(days, today) {
+  var c = A.mens, starts = [], last = null;
+  Object.keys(days).filter(function (k) { return k <= today && days[k] && days[k].menstruation === true; }).sort().forEach(function (k) {
+    var prev = days[addDays(k, -1)];
+    if (prev && prev.menstruation === true) return;
+    if (last != null && Math.round((parseYmd(k) - parseYmd(last)) / 86400000) < c.minCycleDays) return;
+    starts.push(k); last = k;
+  });
+  return starts;
+}
 function mensAnalysis(days, today) {
-  var c = A.mens, from = addDays(today, -(c.lookbackDays - 1)), scanFrom = addDays(from, -(c.newCycleGapDays + 2));
-  var starts = [], prevMarked = null;
-  for (var key = scanFrom; key <= today; key = addDays(key, 1)) {
-    var day = days[key];
-    if (!day || day.menstruation !== true) continue;
-    if (prevMarked == null || (parseYmd(key) - parseYmd(prevMarked)) / 86400000 > c.newCycleGapDays) starts.push(key);
-    prevMarked = key;
-  }
+  var c = A.mens, from = addDays(today, -(c.lookbackDays - 1));
+  var starts = mensStarts(days, today);
   /* 期間の中で始まった生理だけを、新しい順に最大3回みる */
   var recent = starts.filter(function (s) { return s >= from; }).slice(-3);
   var cycles = 0, hits = 0, inWin = {};
@@ -1311,7 +1331,7 @@ function mensAnalysis(days, today) {
     if (inWin[key2]) { inDays++; if (hd2) inHead++; }
   }
   var pv = allRec ? binomTail(inHead, allHead, inDays / allRec) : 1;
-  return { cycles: cycles, hits: hits, inDays: inDays, inHead: inHead, allRec: allRec, allHead: allHead, p: pv };
+  return { cycles: cycles, hits: hits, starts: recent, inDays: inDays, inHead: inHead, allRec: allRec, allHead: allHead, p: pv };
 }
 
 /* ---------- 土日と平日 ---------- */
@@ -1360,9 +1380,9 @@ function makeCard(id, group, level, vars, opt) {
 function mohFactLines(moh) {
   var T = A.text, lines = [];
   moh.items.forEach(function (it) {
-    if (RANK[it.state] >= RANK.approach) lines.push(fmt(T.mohItem, { label: it.label, days: it.days, limit: it.limit }));
+    if (RANK[it.state] >= RANK.approach) lines.push(fmt(T.mohItem, { label: it.label, days: it.days, limit: it.limit, max: it.limit - 1 }));
   });
-  if (RANK[moh.multi.state] >= RANK.approach) lines.push(fmt(T.mohMulti, { days: moh.multi.days, limit: moh.multi.limit }));
+  if (RANK[moh.multi.state] >= RANK.approach) lines.push(fmt(T.mohMulti, { days: moh.multi.days, limit: moh.multi.limit, max: moh.multi.limit - 1 }));
   return lines;
 }
 
@@ -1445,7 +1465,7 @@ function analyze(days, today, opts) {
   var mens = null;
   if (opts.showMenstruation !== false) {
     mens = mensAnalysis(days, today);
-    if (mens.cycles >= A.mens.minCycles && mens.hits >= A.mens.minHits && mens.p <= A.mens.alpha) add('mens', 'pattern', 'info', { cycles: mens.cycles, hits: mens.hits });
+    if (mens.cycles >= A.mens.minCycles && mens.hits >= A.mens.minHits && mens.p <= A.mens.alpha) add('mens', 'pattern', 'info', { cycles: mens.cycles, hits: mens.hits, before: A.mens.daysBefore, until: A.mens.daysAfterStart + 1 });
   }
   var wk = weekendAnalysis(days, today);
   wk.p = (wk.wr + wk.dr) ? binomTail(wk.wh, wk.wh + wk.dh, wk.wr / (wk.wr + wk.dr)) : 1;
@@ -1469,8 +1489,8 @@ function allCards() {
   var P = A.periodDays, cards = [];
   var ex = { period: P, n: 6, prev: 3, hours: A.late.gapHours, cycles: 3, hits: 2, days: A.weekend.lookbackDays, wr: 16, wh: 7, dr: 40, dh: 6, hd: 9,
     months: Math.round(A.moh.sustainedWindows * P / 30) };
-  var exLine = fmt(A.text.mohItem, { label: classById('triptan').label, days: classById('triptan').limitDays + 1, limit: classById('triptan').limitDays });
-  var exLineNear = fmt(A.text.mohItem, { label: classById('triptan').label, days: classById('triptan').cautionDays, limit: classById('triptan').limitDays });
+  var exLine = fmt(A.text.mohItem, { label: classById('triptan').label, days: classById('triptan').limitDays + 1, limit: classById('triptan').limitDays, max: classById('triptan').limitDays - 1 });
+  var exLineNear = fmt(A.text.mohItem, { label: classById('triptan').label, days: classById('triptan').cautionDays, limit: classById('triptan').limitDays, max: classById('triptan').limitDays - 1 });
   var exSus = fmt(A.text.mohSustained, ex);
   var order = [['few_records', 'priority', 'info'], ['moh_criteria', 'priority', 'alert'], ['freq_chronic', 'priority', 'alert'], ['moh_sustained', 'priority', 'alert'], ['moh_over', 'priority', 'caution'],
     ['moh_approach', 'priority', 'caution'], ['freq_prevent', 'priority', 'info'], ['untreated', 'priority', 'caution'], ['effect_poor', 'priority', 'caution'],
@@ -1491,19 +1511,20 @@ function allCards() {
   });
   O.triggers.forEach(function (t) {
     if (!A.triggerTips[t.id]) return;
-    var v = {}; for (var k in ex) v[k] = ex[k]; v.name = t.label; v.n = 3;
+    var v = {}; for (var k in ex) v[k] = ex[k]; v.name = t.label; v.n = A.trigger.minCount;
     cards.push(makeCard('trigger_' + t.id, 'pattern', 'info', v, { textId: 'trigger', tips: A.triggerTips[t.id] }));
   });
   ['mens', 'weekend', 'morning', 'attack_migraine_like', 'attack_tension_like'].forEach(function (id) {
     var v = {}; for (var k in ex) v[k] = ex[k];
     if (id === 'morning') { v.days = A.morning.lookbackDays; v.hd = 9; v.n = 7; }
+    if (id === 'mens') { v.before = A.mens.daysBefore; v.until = A.mens.daysAfterStart + 1; }
     cards.push(makeCard(id, 'pattern', 'info', v));
   });
   return cards;
 }
 
 return { analyze: analyze, allCards: allCards, classifyMed: classifyMed, classById: classById, normalizeName: normalizeName,
-  windowMetrics: windowMetrics, mohStatus: mohStatus, effectAnalysis: effectAnalysis, mensAnalysis: mensAnalysis, weekendAnalysis: weekendAnalysis, morningAnalysis: morningAnalysis,
+  windowMetrics: windowMetrics, mohStatus: mohStatus, effectAnalysis: effectAnalysis, mensStarts: mensStarts, mensAnalysis: mensAnalysis, weekendAnalysis: weekendAnalysis, morningAnalysis: morningAnalysis,
   binomTail: binomTail, addDays: addDays, fmt: fmt };
 })();
 </script>
@@ -1807,6 +1828,14 @@ var list = [
       var b = B(t);
       each(b.pick(1, 29, false, 3), function (k) { b.set(k, { p: [1, 1, 0], i: 0, m: [['カロナール', '16:30', null]] }); });
       each(b.pick(31, 59, false, 3), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'irekawari', title: '例30：薬の種類が入れ替わりながら、目安以上が約3か月', note: '直近30日はトリプタン10日、その前は市販薬10日、さらに前はトリプタン11日です。種類が入れ替わっていても、どの期間も目安以上なら「続いている」と数えます。',
+    expect: ['moh_sustained'],
+    build: function (t) {
+      var b = B(t), names = ['トリプタン', '市販薬', 'トリプタン'], n = [10, 10, 11];
+      for (var w = 0; w < 3; w++) (function (w) { each(b.pick(w * 30 + 1, w * 30 + 29, false, n[w]), function (k) { b.set(k, { p: [0, 2, 1], i: 0, m: [[names[w], '13:00', null]] }); }); })(w);
       return b.fill(0, 89);
     } }
 ];
@@ -2444,7 +2473,7 @@ function advMedTable(an) {
   const X = AD.text, u = esc(T.dayUnit), moh = an.moh;
   const row = (label, days, limit, counted, names, state, note) => '<li><div class="top"><span>' + esc(label)
     + (state && state !== 'ok' ? '<span class="st">' + esc(X.medStateTags[state] || '') + '</span>' : '') + '</span><span class="d">' + days + u + '</span></div>'
-    + '<div class="sub2">' + esc(counted && limit > 0 ? fmt(X.medTableLimit, { limit }) + (note ? '　' + note : '') : (note || X.medTableNoLimit)) + '</div>'
+    + '<div class="sub2">' + esc(counted && limit > 0 ? fmt(X.medTableLimit, { limit, max: limit - 1 }) + (note ? '　' + note : '') : (note || X.medTableNoLimit)) + '</div>'
     + (names && names.length ? '<div class="sub2">' + esc(fmt(X.medTableNames, { names: names.join('、') })) + '</div>' : '') + '</li>';
   const rows = [];
   AD.medClasses.concat([AD.unknownClass]).forEach(c => {
