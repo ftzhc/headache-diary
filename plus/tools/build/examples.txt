@@ -1,0 +1,374 @@
+<script id="advice-examples">
+/* =====================================================================================
+   見本の例（確認用）
+   ・アドレスの末尾に ?demo=（例のid） を付けると、その例の記録で画面を確認できます（保存はされません）。
+   ・tests/ のテストも同じ例を使い、「出るはずのアドバイス（expect）」と実際の表示が一致するかを確かめます。
+   ・例を足すときは、この一覧に1つ足してください。
+   ===================================================================================== */
+var HDExamples = (function () {
+'use strict';
+var ad = HDAdvice.addDays;
+/* 記録を組み立てる道具。off＝何日前か（0＝今日）。
+   p＝[午前, 午後, 夜] の痛み（0なし 1軽い 2中くらい 3強い。null は「入力なし」）、i＝支障（省略すると、痛みが中くらい以上なら1。null は「入力なし」）、
+   m＝[[薬の名前, 時刻, 効き目(good/some/none)], …]、mens＝生理、type＝痛み方、sym＝症状、trig＝きっかけ */
+function B(today) {
+  var days = {};
+  var b = {
+    days: days,
+    set: function (off, o) {
+      o = o || {};
+      var p = o.p || [0, 0, 0];
+      days[ad(today, -off)] = {
+        pain: { am: p[0], pm: p[1], night: p[2] },
+        impact: o.i === undefined ? (Math.max(p[0], p[1], p[2]) >= 2 ? 1 : 0) : o.i,
+        meds: (o.m || []).map(function (x) { return { name: x[0], time: x[1] || '', effect: x[2] || null }; }),
+        menstruation: !!o.mens, painType: o.type || null, symptoms: o.sym || [], triggers: o.trig || [], memo: o.memo || ''
+      };
+      return b;
+    },
+    /* まだ記録がない日を「頭痛なし」で埋める */
+    fill: function (fromOff, toOff) { for (var k = fromOff; k <= toOff; k++) if (!days[ad(today, -k)]) b.set(k, {}); return b; },
+    dow: function (off) { return HDAdvice.dayOfWeek(ad(today, -off)); },
+    /* fromOff〜toOff のうち、平日（または土日）にあたる日を、新しい順に n 個えらぶ */
+    pick: function (fromOff, toOff, weekend, n) {
+      var out = [];
+      for (var k = fromOff; k <= toOff && out.length < n; k++) { var w = b.dow(k), we = (w === 0 || w === 6); if (we === weekend) out.push(k); }
+      return out;
+    }
+  };
+  return b;
+}
+function each(list, fn) { list.forEach(fn); }
+
+var list = [
+  { id: 'kiroku-sukunai', title: '例1：記録がまだ3日分', note: '記録が少ないときは、記録をすすめる案内だけが出ます。',
+    expect: ['few_records'],
+    build: function (t) { return B(t).set(0, {}).set(1, { p: [0, 1, 0] }).set(3, {}); } },
+
+  { id: 'ochitsuite-iru', title: '例2：頭痛が少なく、薬がよく効いている', note: '急いで確認する点はなく、「よい点」だけが出ます。',
+    expect: ['effect_good'],
+    build: function (t) {
+      var b = B(t);
+      var a = b.pick(3, 29, false, 3), c = b.pick(33, 59, false, 3);
+      b.set(a[0], { p: [0, 2, 1], m: [['ロキソニン', '13:00', 'good']] }).set(a[1], { p: [1, 0, 0], m: [['カロナール', '09:00', 'good']] }).set(a[2], { p: [0, 2, 0], m: [['ロキソニン', '14:00', 'good']] });
+      b.set(c[0], { p: [0, 2, 0], m: [['ロキソニン', '13:00', 'good']] }).set(c[1], { p: [1, 0, 0] }).set(c[2], { p: [0, 1, 0], m: [['カロナール', '15:00', 'good']] });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'yobou-soudan', title: '例3：ズキズキする頭痛が月5日、生活に支障あり', note: '生活に支障のある日が月3日以上あるので、予防の治療を相談できることを案内します。',
+    expect: ['freq_prevent', 'effect_good', 'attack_migraine_like'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(2, 29, false, 5), function (k, i) { b.set(k, { p: i % 2 ? [2, 2, 0] : [0, 3, 2], i: i % 2 ? 1 : 2, type: 'throb', sym: ['nausea', 'photo'], m: [['トリプタン', i % 2 ? '09:30' : '13:30', 'good']] }); });
+      each(b.pick(32, 59, false, 5), function (k) { b.set(k, { p: [0, 2, 1], type: 'throb', sym: ['nausea'], m: [['トリプタン', '13:30', 'good']] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'triptan-10', title: '例4：トリプタンを飲んだ日が月10日', note: 'トリプタンを飲んだ日が、注意の目安（月10日以上）になったので、注意を出します。前の30日より頭痛も増えています。',
+    expect: ['moh_over', 'trend_up', 'effect_good'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 10), function (k) { b.set(k, { p: [0, 2, 1], i: 1, m: [['トリプタン', '13:00', 'good']] }); });
+      each(b.pick(31, 59, false, 4), function (k) { b.set(k, { p: [0, 2, 0], m: [['トリプタン', '13:00', 'good']] }); });
+      each(b.pick(61, 89, false, 3), function (k) { b.set(k, { p: [0, 2, 0], m: [['トリプタン', '13:00', 'good']] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'moh-tsuzuku', title: '例5：頭痛が月16日、トリプタン12日の状態が約3か月', note: '頭痛が月の半分以上あり、薬の日数が目安以上の状態も約3か月続いています。薬の使いすぎによる頭痛についての一般的な説明をそえて、早めの受診をすすめます。',
+    expect: ['moh_criteria'],
+    build: function (t) {
+      var b = B(t);
+      for (var w = 0; w < 3; w++) for (var j = 0; j < 16; j++) {
+        var k = w * 30 + 1 + Math.floor(j * 29 / 16);
+        b.set(k, j < 12 ? { p: [0, 2, 1], i: 1, m: [['トリプタン', '14:00', null]] } : { p: [0, 1, 0], i: 0 });
+      }
+      return b.fill(0, 89);
+    } },
+
+  { id: 'shihan-8', title: '例6：市販薬を飲んだ日が月8日', note: '市販薬・複合鎮痛薬を飲んだ日が、注意の目安（月10日以上）に近づいているので、早めに気づけるよう知らせます。',
+    expect: ['moh_approach'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 8), function (k) { b.set(k, { p: [0, 1, 1], m: [['市販薬', '15:00', null]] }); });
+      each(b.pick(31, 59, false, 7), function (k) { b.set(k, { p: [0, 1, 0], m: [['市販薬', '15:00', null]] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'nsaids-12', title: '例7：ロキソニンを飲んだ日が月12日', note: '成分が1つの痛み止めだけのときは、注意の目安は月15日以上です。月10日以上で「目安に近い」と早めに知らせます。',
+    expect: ['moh_approach', 'freq_prevent'],
+    build: function (t) {
+      var b = B(t);
+      for (var w = 0; w < 3; w++) each(b.pick(w * 30 + 1, w * 30 + 29, false, 12), function (k, j) {
+        b.set(k, { p: [0, 1, 1], i: j < 4 ? 1 : 0, m: [['ロキソニン', '14:00', null]] });
+      });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'fukusuu-11', title: '例8：トリプタン6日＋市販薬5日（合わせて11日）', note: 'どちらも単独では目安より少ないですが、複数の種類を合わせた日数が、注意の目安（月10日以上）になっています。',
+    expect: ['moh_over'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 11), function (k, j) { b.set(k, j % 2 ? { p: [0, 1, 0], i: 0, m: [['イブ', '15:00', null]] } : { p: [0, 1, 1], i: 0, m: [['トリプタン', '13:00', null]] }); });
+      each(b.pick(31, 59, false, 9), function (k) { b.set(k, { p: [0, 1, 0], i: 0, m: [['トリプタン', '13:00', null]] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'gaman', title: '例9：生活に支障のあった頭痛が6日あるのに、薬の記録がない', note: 'つらい頭痛の日に薬の記録がないことを知らせ、医師の指示どおりに頭痛薬を使うことと、予防の相談を案内します。',
+    expect: ['freq_prevent', 'untreated'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 6), function (k, i) { b.set(k, { p: i % 2 ? [0, 2, 2] : [0, 3, 2], i: i % 2 ? 1 : 2 }); });
+      each(b.pick(31, 59, false, 6), function (k) { b.set(k, { p: [0, 2, 1], i: 1 }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'kikinikui', title: '例10：薬が効きにくく、飲むのが遅めの日が多い', note: '効き目の記録から、早めに飲むことと、薬の見直しの相談を案内します。',
+    expect: ['freq_prevent', 'effect_poor'],
+    build: function (t) {
+      var b = B(t), eff = ['none', 'some', 'some', 'none', 'good'];
+      each(b.pick(1, 29, false, 5), function (k, i) { b.set(k, { p: [2, 2, 2], i: 2, m: [['トリプタン', '16:00', eff[i]]] }); });
+      each(b.pick(31, 59, false, 5), function (k, i) { b.set(k, { p: [2, 2, 1], i: 1, m: [['トリプタン', '16:30', eff[i]]] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'kikkake', title: '例11：寝不足とストレスをきっかけに選んだ日が多い', note: '頭痛のあった日に3日以上選んだきっかけについて、多い順に2つまで、生活の工夫を表示します（天気は1日だけなので出ません）。',
+    expect: ['effect_good', 'trigger_sleepless', 'trigger_stress'],
+    build: function (t) {
+      var b = B(t);
+      var tr = [['sleepless', 'stress'], ['sleepless'], ['stress', 'weather'], ['sleepless'], ['sleepless', 'stress'], []];
+      each(b.pick(1, 29, false, 6), function (k, i) { b.set(k, { p: [0, 1, 1], i: 0, trig: tr[i], m: i < 3 ? [['カロナール', '14:00', 'good']] : [] }); });
+      each(b.pick(31, 59, false, 6), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'seiri', title: '例12：生理の前後に頭痛がある（3回分）', note: '生理が始まる2日前から3日目までに頭痛が重なる回が、3回のうち2回以上あるときに表示します。',
+    expect: ['freq_prevent', 'effect_good', 'mens', 'attack_migraine_like'],
+    build: function (t) {
+      var b = B(t);
+      each([18, 48, 77], function (s) {   // 生理が始まった日（何日前か）。間隔は30日と29日
+        for (var d = 0; d < 5; d++) b.set(s - d, { mens: true });
+        each([s + 1, s, s - 1], function (k) { b.set(k, { p: [0, 2, 1], i: 1, mens: k <= s, type: 'throb', sym: ['nausea'], m: [['トリプタン', '13:00', 'good']] }); });
+      });
+      return b.fill(0, 99);
+    } },
+
+  { id: 'donichi', title: '例13：土曜日に頭痛が多い', note: '土日と平日で、頭痛のあった日の割合をくらべます。',
+    expect: ['weekend'],
+    build: function (t) {
+      var b = B(t);
+      for (var k = 0; k < 90; k++) if (b.dow(k) === 6) b.set(k, { p: [0, 1, 1], i: 0 });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'asa', title: '例14：午前から始まる頭痛が多い', note: '直近60日の、新しく始まった頭痛の日のうち、午前から痛みがある日が5日以上あり、7割以上のときに表示します。偶然でも起こりやすい程度の偏りのときは、表示しません。',
+    expect: ['morning'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 7), function (k) { b.set(k, { p: [1, 1, 0], i: 0 }); });
+      each(b.pick(31, 59, false, 6), function (k) { b.set(k, { p: [1, 0, 0], i: 0 }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'shimetsuke', title: '例15：締めつけられる・重い頭痛が多い', note: '痛み方の記録から、頭痛のときの過ごし方（体操・温める）を表示します。',
+    expect: ['attack_tension_like'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(2, 29, false, 5), function (k, i) { b.set(k, { p: [0, 1, 1], i: 0, type: 'tight', trig: i === 0 ? ['stress'] : [] }); });
+      each(b.pick(32, 59, false, 4), function (k) { b.set(k, { p: [0, 1, 0], i: 0, type: 'tight' }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'fueta', title: '例16：頭痛の日が、前の30日より増えた', note: '前の30日より3日以上増えたときに知らせます（どちらの期間も20日以上記録があるとき）。',
+    expect: ['trend_up'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 8), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
+      each(b.pick(31, 59, false, 3), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'hetta', title: '例17：頭痛の日が、前の30日より減った', note: '前の30日より3日以上減ったときに「よい点」として知らせます。',
+    expect: ['trend_down'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 3), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
+      each(b.pick(31, 59, false, 9), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'gepant-12', title: '例18：リメゲパント（商品名：ナルティーク）だけを月12日', note: 'ゲパントは、薬の日数の目安の計算に入れていません。薬を飲んだ日が月10日以上あるので、予防の治療を相談できることを案内します。',
+    expect: ['freq_prevent', 'effect_good'],
+    build: function (t) {
+      var b = B(t);
+      for (var w = 0; w < 2; w++) each(b.pick(w * 30 + 1, w * 30 + 29, false, 12), function (k) {
+        b.set(k, { p: [0, 2, 1], i: 1, m: [['ナルティーク', '13:00', 'good']] });
+      });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'lasmiditan-10', title: '例19：ラスミジタン（商品名：レイボー）だけを月10日', note: 'ラスミジタンは、ゲパントと同じく、薬の日数の目安の計算に入れていません。薬を飲んだ日が月10日以上あるので、予防の治療を相談できることを案内します。',
+    expect: ['freq_prevent', 'effect_good'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 10), function (k) { b.set(k, { p: [0, 2, 1], i: 1, m: [['レイボー', '13:00', 'good']] }); });
+      each(b.pick(31, 59, false, 9), function (k) { b.set(k, { p: [0, 2, 1], i: 1, m: [['レイボー', '13:00', 'good']] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'zencho', title: '例20：前兆（チカチカ）の記録がある', note: '前兆の記録があるときは、医師に伝えるよう案内します。',
+    expect: ['freq_prevent', 'aura_note', 'effect_good', 'attack_migraine_like'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(2, 29, false, 3), function (k) { b.set(k, { p: [0, 2, 1], i: 1, type: 'throb', sym: ['photo', 'aura'], m: [['トリプタン', '13:00', 'good']] }); });
+      each(b.pick(32, 59, false, 3), function (k) { b.set(k, { p: [0, 2, 1], i: 1, type: 'throb', sym: ['aura'], m: [['トリプタン', '13:00', 'good']] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'fumei-kusuri', title: '例21：種類がわからない名前の薬を月11日', note: '名前から種類を判別できない薬は、少ないほうの目安（月10日以上で注意）で数えます。',
+    expect: ['moh_over'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 11), function (k) { b.set(k, { p: [0, 1, 1], i: 0, m: [['頭痛の薬A', '13:00', null]] }); });
+      each(b.pick(31, 59, false, 10), function (k) { b.set(k, { p: [0, 1, 0], i: 0, m: [['頭痛の薬A', '13:00', null]] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'zutsuu-nashi', title: '例22：頭痛のない日が続いている', note: '痛みを記録した日が10日以上あり、頭痛・頭痛薬・支障・前兆の記録が1日もないときに表示します。',
+    expect: ['no_headache'],
+    build: function (t) { return B(t).fill(0, 59); } },
+
+  { id: 'moh-3kagetsu', title: '例23：トリプタン11日の状態が約3か月（頭痛は月11日）', note: '薬の日数が目安以上の状態が約3か月続いていますが、頭痛は月15日未満です。「薬の使いすぎによる頭痛」とは表示せず、早めの相談をすすめます。',
+    expect: ['moh_sustained'],
+    build: function (t) {
+      var b = B(t);
+      for (var w = 0; w < 3; w++) each(b.pick(w * 30 + 1, w * 30 + 29, false, 11), function (k) { b.set(k, { p: [0, 2, 1], i: 0, m: [['トリプタン', '13:00', null]] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'zutsuu-16', title: '例24：軽い頭痛が月16日（薬は月2日）', note: '頭痛が月の半分以上あるときは、薬の日数が少なくても、早めの受診をすすめます。',
+    expect: ['freq_chronic'],
+    build: function (t) {
+      var b = B(t);
+      for (var w = 0; w < 3; w++) for (var j = 0; j < 16; j++) {
+        var k = w * 30 + 1 + Math.floor(j * 29 / 16);
+        b.set(k, { p: [0, 1, 1], i: 0, m: j % 8 === 0 ? [['カロナール', '14:00', null]] : [] });
+      }
+      return b.fill(0, 89);
+    } },
+
+  { id: 'zutsuu-11', title: '例25：軽い頭痛が月11日（支障なし・薬なし）', note: '頭痛のあった日が月10日以上あるので、支障の記録がなくても、予防の治療を相談できることを案内します。',
+    expect: ['freq_prevent'],
+    build: function (t) {
+      var b = B(t);
+      for (var w = 0; w < 3; w++) each(b.pick(w * 30 + 1, w * 30 + 29, false, 11), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'kusuri-goto', title: '例26：2つの薬のうち、1つが効きにくい', note: '効き目は薬の名前ごとに数えます。効き目を3回以上記録した薬で、「よく効いた」が3回中2回に満たないときに知らせます。吐き気の記録があるので、吐き気止めの相談も案内します。',
+    expect: ['effect_poor'],
+    build: function (t) {
+      var b = B(t), eff = ['none', 'some', 'good', 'some'];
+      each(b.pick(1, 20, false, 4), function (k, i) { b.set(k, { p: [0, 1, 1], i: 0, m: [['ロキソニン', '14:00', eff[i]]] }); });
+      each(b.pick(21, 29, false, 2), function (k, i) { b.set(k, { p: [0, 1, 1], i: 0, sym: i === 0 ? ['nausea'] : [], m: [['トリプタン', '13:00', 'good']] }); });
+      each(b.pick(31, 59, false, 4), function (k, i) { b.set(k, { p: [0, 1, 0], i: 0, m: i < 2 ? [['トリプタン', '13:00', 'good']] : [] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'shishou-gaman', title: '例27：軽い頭痛でも支障があった日に、薬の記録がない', note: '痛みが軽くても、生活に支障があった日に薬の記録がなければ数えます（2日以上で表示）。',
+    expect: ['untreated'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 2), function (k) { b.set(k, { p: [0, 1, 1], i: 1 }); });
+      each(b.pick(31, 59, false, 2), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'gaman-dasanai', title: '例28：薬を飲んだ日が月9日あり、薬の記録がないつらい日も3日ある', note: '頭痛薬を飲んだ日と、薬の記録がないつらい日を合わせて、月8日以上あります。頭痛の日も月10日以上あり、予防の相談のカードが出ます。このときは、薬をすすめるカードは出さず、予防の治療の相談を案内します。',
+    expect: ['freq_prevent'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 12), function (k, j) { b.set(k, j < 9 ? { p: [0, 2, 1], i: 0, m: [['ナルティーク', '13:00', null]] } : { p: [0, 2, 0], i: 1 }); });
+      each(b.pick(31, 59, false, 10), function (k) { b.set(k, { p: [0, 2, 0], i: 0, m: [['ナルティーク', '13:00', null]] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'osome', title: '例29：薬を飲むのが遅めの日がある', note: '午前から中くらい以上の痛みがあり、午後3時以降にはじめて頭痛薬を飲んだ日が、2日以上あります。このときに、飲んだ時刻を確かめる案内を出します。',
+    expect: ['late_intake'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 3), function (k) { b.set(k, { p: [2, 2, 0], i: 0, m: [['カロナール', '16:30', null]] }); });
+      each(b.pick(31, 59, false, 3), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'irekawari', title: '例30：薬の種類が入れ替わりながら、目安以上が約3か月', note: '直近30日はトリプタン10日、その前は市販薬10日、さらに前はトリプタン11日です。種類が入れ替わっていても、どの期間も目安以上なら「続いている」と数えます。',
+    expect: ['moh_sustained'],
+    build: function (t) {
+      var b = B(t), names = ['トリプタン', '市販薬', 'トリプタン'], n = [10, 10, 11];
+      for (var w = 0; w < 3; w++) (function (w) { each(b.pick(w * 30 + 1, w * 30 + 29, false, n[w]), function (k) { b.set(k, { p: [0, 2, 1], i: 0, m: [[names[w], '13:00', null]] }); }); })(w);
+      return b.fill(0, 89);
+    } },
+
+  { id: 'tsuyoi-tsuzuku', title: '例31：強い頭痛が4日続いた', note: '痛み「強い」の日が4日以上続けて記録されているときは、早めの受診をすすめます。',
+    expect: ['severe_long', 'freq_prevent'],
+    build: function (t) {
+      var b = B(t);
+      for (var k = 3; k <= 6; k++) b.set(k, { p: [3, 3, 3], i: 2, m: [['トリプタン', '09:00', null]] });
+      each(b.pick(31, 59, false, 4), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'kusuri-dake', title: '例32：薬の記録だけで、痛みの強さが入っていない日がある', note: '痛みの強さが入っていない日は、頭痛の日に数えられません。あとから記録できることを案内します。',
+    expect: ['pain_missing'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 2), function (k) { b.set(k, { p: [null, null, null], i: null, m: [['ロキソニン', '', null]] }); });
+      each(b.pick(31, 59, false, 2), function (k) { b.set(k, { p: [0, 1, 0], i: 0 }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'matomete', title: '例33：2つの薬を、1つの名前にまとめて書いた（月8日）', note: '「イブとロキソニン」のように書いた名前は、それぞれの種類として数えます。',
+    expect: ['moh_approach'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 8), function (k) { b.set(k, { p: [0, 1, 1], i: 0, m: [['イブとロキソニン', '15:00', null]] }); });
+      each(b.pick(31, 59, false, 7), function (k) { b.set(k, { p: [0, 1, 0], i: 0, m: [['イブとロキソニン', '15:00', null]] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'hetta-chuui', title: '例34：頭痛の日は減ったが、薬を飲んだ日は月9日', note: '頭痛の日が減ったことは「よい点」として知らせますが、注意のカードが出ているので「このまま続けましょう」とは書きません。',
+    expect: ['moh_approach', 'trend_down'],
+    build: function (t) {
+      var b = B(t);
+      each(b.pick(1, 29, false, 9), function (k) { b.set(k, { p: [0, 1, 1], i: 0, m: [['トリプタン', '13:00', null]] }); });
+      each(b.pick(31, 59, false, 14), function (k, j) { b.set(k, { p: [0, 1, 0], i: 0, m: j < 9 ? [['トリプタン', '13:00', null]] : [] }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'tsuyoi-kusuri-nashi', title: '例35：強い頭痛が月8日あり、薬の記録も支障の記録もない', note: '薬の記録がないつらい日が、月8日あります。頭痛は月10日未満で、支障の記録もないので、予防の相談のカードは出ません。このときは、日数が多くても、薬の記録がない日のカードを出します。',
+    expect: ['untreated'],
+    build: function (t) {
+      var b = B(t);
+      /* 平日を1日おきにえらぶ（強い頭痛が4日続かないように）。前の30日も同じ日数にする（「増えています」を出さないため） */
+      each(b.pick(1, 29, false, 16), function (k, j) { if (j % 2 === 0) b.set(k, { p: [0, 3, 0], i: null }); });
+      each(b.pick(31, 59, false, 16), function (k, j) { if (j % 2 === 0) b.set(k, { p: [0, 3, 0], i: null }); });
+      return b.fill(0, 89);
+    } },
+
+  { id: 'awasete-nozoku', title: '例36：トリプタン5日＋痛み止め4日に、レイボーとアクイプタも飲んでいる', note: 'トリプタンと痛み止めを合わせて月9日で、「目安に近い」です。ラスミジタン（商品名：レイボー）とアトゲパント（商品名：アクイプタ）の日は、合わせた日数に入れていないことを書きそえます。頭痛が月10日以上あるので、予防の治療の相談も案内します。',
+    expect: ['moh_approach', 'freq_prevent'],
+    build: function (t) {
+      var b = B(t);
+      /* 直近の30日：トリプタン5日、ロキソニン4日、レイボー2日、アクイプタ1日（頭痛は12日）。前の30日も同じ日数にする（「増えています」を出さないため） */
+      for (var w = 0; w < 2; w++) each(b.pick(w * 30 + 1, w * 30 + 29, false, 12), function (k, j) {
+        var name = j < 5 ? 'トリプタン' : j < 9 ? 'ロキソニン' : j < 11 ? 'レイボー' : 'アクイプタ';
+        b.set(k, { p: [0, 2, 0], i: 0, m: [[name, '13:00', null]] });
+      });
+      return b.fill(0, 89);
+    } }
+];
+
+function find(id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+return { list: list, find: find };
+})();
+</script>

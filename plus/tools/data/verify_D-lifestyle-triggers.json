@@ -1,0 +1,312 @@
+{
+ "verdicts": [
+  {
+   "id": "D-G01",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G02",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G03",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G04",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G05",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G06",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G07",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G08",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G09",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G10",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G11",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G12",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G13",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G14",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G15",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G16",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G17",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G18",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G19",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G20",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G21",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G22",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G23",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G24",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G25",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G26",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G27",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G28",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G29",
+   "verdict": "corrected",
+   "corrected_statement": "ガイドライン本文は、ICHD-3付録の「前兆のない純粋月経時片頭痛」（A1.1.1）について、発作が月経開始日（day 1）±2日（月経開始2日前から月経3日目まで）のみに生じ、月経3周期中2周期以上で認め、その他の時期には認めないものと説明している。同じ時期に加えてその他の時期にも発作を認めるものは「前兆のない月経関連片頭痛」（A1.1.2）である。"
+  },
+  {
+   "id": "D-G30",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G31",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-G32",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P01",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P02",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P03",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P04",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P05",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P06",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P07",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P08",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P09",
+   "verdict": "corrected",
+   "corrected_statement": "反復性片頭痛の成人98人の6週間の前向き研究で、睡眠時間が6.5時間以下であることや睡眠の質の低さは、その睡眠の直後の日（day 0）にも、その次の日（day 1）にも片頭痛と関連しなかった。日誌で測った睡眠効率の低さは、睡眠の直後の日ではなく、その次の日（day 1）の頭痛と関連した（オッズ比1.39、95%信頼区間1.06～1.81）。"
+  },
+  {
+   "id": "D-P10",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P11",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P12",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P13",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P14",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P15",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P16",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P17",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P18",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P19",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P20",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P21",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P22",
+   "verdict": "corrected",
+   "corrected_statement": "片頭痛に対する有酸素運動の系統的レビュー（6研究を採用）で、データを統合できた4研究（計176人）のメタ解析では、有酸素運動群のほうが片頭痛日数が月あたり平均0.6±0.3日多く減った。著者は中等度の質の根拠としつつ、この結果の臨床的な意義は小さいと述べている。",
+   "corrected_citation": "Lemmens J, et al. J Headache Pain. 2019;20(1):16.（PMID 30764753; PMCID PMC6734345; DOI https://doi.org/10.1186/s10194-019-0961-8。統合した研究数はPMC全文で確認）"
+  },
+  {
+   "id": "D-P23",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P24",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P25",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P26",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P27",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P28",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-P29",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D-W01",
+   "verdict": "confirmed"
+  }
+ ],
+ "missed": [
+  {
+   "statement": "ガイドラインは慢性片頭痛の解説で、頭痛ダイアリーで誘因を把握できるので、それらを避けることが重要と述べている。",
+   "citation": "「頭痛の診療ガイドライン」作成委員会 編. 頭痛の診療ガイドライン2021. 医学書院; 2021.",
+   "locator": "CQ II-3-17 本p.257（文の前半は本p.256）"
+  },
+  {
+   "statement": "ガイドラインは、対処法を学ぶほうが適するという意見を紹介する文の冒頭で、一般的には片頭痛を防ぐために誘因を避けることはよいとされると述べている。",
+   "citation": "「頭痛の診療ガイドライン」作成委員会 編. 頭痛の診療ガイドライン2021. 医学書院; 2021.",
+   "locator": "CQ II-1-6 本p.105"
+  },
+  {
+   "statement": "ガイドラインは同じ箇所で、「対処」には広い意味があり、そのなかには「避ける」も含まれるとしている。",
+   "citation": "「頭痛の診療ガイドライン」作成委員会 編. 頭痛の診療ガイドライン2021. 医学書院; 2021.",
+   "locator": "CQ II-1-6 本p.105"
+  },
+  {},
+  {
+   "statement": "ガイドラインの小児・思春期の章は、避けられる誘因は避けるのが原則だが、すべての誘因を制限するとストレスになるおそれがあり、過度な制限は不要と考えられているとしている。",
+   "citation": "「頭痛の診療ガイドライン」作成委員会 編. 頭痛の診療ガイドライン2021. 医学書院; 2021.",
+   "locator": "CQ VII-4 本p.370（患者教育：弱い推奨/エビデンスの確実性C）"
+  },
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {
+   "statement": "ガイドラインは、運動で誘発される頭痛が最初に出た場合は、必ずくも膜下出血、動脈解離、RCVSを除外する必要があるとしている。",
+   "citation": "「頭痛の診療ガイドライン」作成委員会 編. 頭痛の診療ガイドライン2021. 医学書院; 2021.",
+   "locator": "CQ V-2 本p.330（一次性運動時頭痛の診断基準の注。次の行「出血，動脈解離，RCVS を除外する必要がある．」に続く）"
+  },
+  {},
+  {},
+  {},
+  {
+   "statement": "ガイドラインは、睡眠時無呼吸性頭痛を、睡眠時無呼吸が原因となって朝に起こる頭痛と説明している。",
+   "citation": "「頭痛の診療ガイドライン」作成委員会 編. 頭痛の診療ガイドライン2021. 医学書院; 2021.",
+   "locator": "CQ VIII-16 本p.448（推奨：睡眠時無呼吸の治療を行うことを推奨、弱い推奨/エビデンスの確実性B）"
+  },
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {
+   "statement": "市販の解熱鎮痛薬の添付文書には、「してはいけないこと」として服用前後の飲酒を禁じる記載がある製品が複数ある（検索結果の要約による。添付文書の原本は未読）。",
+   "citation": "医薬品医療機器総合機構（PMDA）. 一般用医薬品・要指導医薬品 添付文書情報（解熱鎮痛薬の製品例）.",
+   "locator": "https://www.pmda.go.jp/PmdaSearch/otcDetail/431011_K2111000002_03_01 ほか（WebSearchの検索結果の要約。添付文書の本文は未読。verified_primary=false）"
+  },
+  {}
+ ]
+}

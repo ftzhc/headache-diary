@@ -1,0 +1,404 @@
+{
+ "claims": [
+  {
+   "id": "G-01",
+   "source_type": "guideline2021",
+   "statement": "『頭痛の診療ガイドライン2021』は、atogepantとrimegepantについて「慢性投与されてもMOHをきたさないことが明らかとなった」と記載している。",
+   "citation": "頭痛の診療ガイドライン2021（日本神経学会・日本頭痛学会・日本神経治療学会 監修）CQ II-3-14 解説・エビデンス",
+   "locator": "CQ II-3-14 本p.240",
+   "caveat": "文は2行にまたがり、次行が「きたさないことが明らかとなった．」（ページ画像でも確認）。この文自体に文献番号は付いておらず、MOH発症率などの具体的データは本文に示されていない。直前は両剤の予防薬としての試験（文献23〜25）の説明で、定期的な予防内服の文脈。ubrogepantとlasmiditanには触れていない。2021年時点で両剤とも国内未発売。"
+  },
+  {
+   "id": "G-02",
+   "source_type": "guideline2021",
+   "statement": "『頭痛の診療ガイドライン2021』には、lasmiditan（ジタン）とMOHの関係（起こしにくい・起こす）についての記載がない。",
+   "citation": "頭痛の診療ガイドライン2021 CQ II-2-1 解説・エビデンス（lasmiditanの長期試験に触れた箇所）",
+   "locator": "CQ II-2-1 本p.138（lasmiditanの他の記載箇所：本p.94, 134, 135, 137, 151, 180, 187）",
+   "caveat": "「記載がない」ことは、全文テキストを ラスミジタン／lasmiditan／ジタン／ditan で検索し、該当箇所の前後を通読して確認した。引用文は長期試験（GLADIATOR中間解析）に触れた唯一の箇所で、有効性の一貫性だけを述べている。CQ VI-3（本p.353-356）にもジタン・ゲパントの記載はない。"
+  },
+  {
+   "id": "G-03",
+   "source_type": "guideline2021"
+  },
+  {
+   "id": "G-04",
+   "source_type": "guideline2021"
+  },
+  {
+   "id": "G-05",
+   "source_type": "guideline2021"
+  },
+  {
+   "id": "G-06",
+   "source_type": "guideline2021",
+   "statement": "『頭痛の診療ガイドライン2021』は、atogepantとrimegepantが片頭痛予防薬としての有効性と安全性を実証されたと記載している。",
+   "citation": "頭痛の診療ガイドライン2021 CQ II-3-14 解説・エビデンス",
+   "locator": "CQ II-3-14 本p.240",
+   "caveat": "括弧内は次行で「反復性および慢性片頭痛）」と続く。"
+  },
+  {
+   "id": "G-07",
+   "source_type": "guideline2021",
+   "statement": "ガイドライン2021に掲載されたICHD-3のMOH服薬日数の表には、8.2.8「その他の治療薬による薬物乱用頭痛」という区分がある。",
+   "citation": "頭痛の診療ガイドライン2021 CQ VI-1 表1 薬剤の使用過多による頭痛における服薬日数（ICHD-3）",
+   "locator": "CQ VI-1 表1 本p.349",
+   "caveat": "ページ画像で確認すると、8.2.4〜8.2.8が「1ヵ月に10日以上」の枠に入っている。表にゲパント・ジタンを名指しした下位分類はない。新規薬を8.2.8に当てはめるかどうかはガイドラインに書かれておらず、当てはめは推論になる。"
+  },
+  {
+   "id": "G-08",
+   "source_type": "guideline2021"
+  },
+  {
+   "id": "G-09",
+   "source_type": "guideline2021"
+  },
+  {
+   "id": "G-10",
+   "source_type": "guideline2021",
+   "statement": "ガイドライン2021は、lasmiditanには浮動性めまい・傾眠の副作用があり、FDAでは投与後8時間以内は自動車運転や機械操作に従事しないよう注意喚起されていると記載している。",
+   "citation": "頭痛の診療ガイドライン2021 CQ II-2-1 解説・エビデンス",
+   "locator": "CQ II-2-1 本p.138",
+   "caveat": "米国FDAの注意喚起についての記載。日本の添付文書の運転に関する記載は本調査では原本未確認。"
+  },
+  {
+   "id": "G-11",
+   "source_type": "guideline2021"
+  },
+  {
+   "id": "P-01",
+   "source_type": "pubmed",
+   "statement": "ラットのMOHモデルで、ubrogepant 100 mg/kgを2週間に6回経口投与しても、スマトリプタンと違って皮膚アロディニアや潜在的感作は生じなかった。",
+   "citation": "Navratilova E, et al. Cephalalgia. 2020;40(9):892-902.",
+   "locator": "PMID 32615788; DOI 10.1177/0333102420938652",
+   "caveat": "雌ラットでの実験で、ヒトのMOHを直接示すものではない。著者にメーカー（Allergan）所属者を含む。ubrogepantは日本での承認が確認できていない。抄録で確認。"
+  },
+  {
+   "id": "P-02",
+   "source_type": "pubmed",
+   "statement": "同じ系統のラットMOHモデルで、lasmiditan 10 mg/kgを2週間に6回経口投与すると、スマトリプタンと同程度の皮膚アロディニアが生じ、消失後も明光ストレスやNO供与体で再び誘発された。",
+   "citation": "Rau JC, et al. Cephalalgia. 2020;40(9):903-912.",
+   "locator": "PMID 32580575; DOI 10.1177/0333102420920006",
+   "caveat": "ラットでの実験で、ヒトで確認されたものではない。著者にメーカー（Eli Lilly）所属者を含む研究で、自社薬に不利な結果。抄録で確認。"
+  },
+  {
+   "id": "P-03",
+   "source_type": "pubmed",
+   "statement": "マウスで、5-HT1F作動薬LY344864を持続的に投与すると機械的逃避閾値が低下し三叉神経のCGRP発現が増えたが、ゲパントのolcegepantではこれらが起きなかった。",
+   "citation": "Saengjaroentham C, et al. Brain. 2020;143(9):2681-2688.",
+   "locator": "PMID 32810212; DOI 10.1093/brain/awaa211",
+   "caveat": "LY344864はlasmiditanそのものではない（同じ5-HT1F作動薬の実験用化合物）。olcegepantは注射用の初期ゲパントで市販薬ではない。雄マウスの実験。抄録で確認。"
+  },
+  {
+   "id": "P-04",
+   "source_type": "pubmed"
+  },
+  {
+   "id": "P-05",
+   "source_type": "pubmed",
+   "statement": "リメゲパント75mgを頓用で最長52週（1日1錠まで）、または隔日＋頓用で12週使用した成人1800人の非盲検長期安全性試験（Study 201）で、MOHのシグナルは認められなかったと報告されている。",
+   "citation": "Croop R, et al. Cephalalgia. 2024;44(4):3331024241232944.",
+   "locator": "PMID 38659334; DOI 10.1177/03331024241232944",
+   "caveat": "非盲検・対照群なしの企業試験（Biohaven/Pfizer）。抄録のみ確認（全文はPMC未収載）で、MOHをどう評価したかは不明。対象は月2〜14回の中等度以上の発作歴がある人。観察は最長52週。"
+  },
+  {
+   "id": "P-06",
+   "source_type": "pubmed",
+   "statement": "同試験の事後解析で、月6日以上の片頭痛日数がある1044人では、リメゲパント頓用52週の間に月間片頭痛日数が平均10.9日から8.9日に減り、錠剤の使用量は増えなかった。",
+   "citation": "Johnston K, et al. J Headache Pain. 2022;23(1):10.",
+   "locator": "PMID 35038983; DOI 10.1186/s10194-021-01378-5",
+   "caveat": "事後解析で対照群がないため、自然経過、平均への回帰、脱落の影響を除けない。企業（Biohaven）関与。著者は「薬剤に関連した片頭痛日数増加の証拠はなかった」と結論している。抄録で確認。"
+  },
+  {
+   "id": "P-07",
+   "source_type": "pubmed"
+  },
+  {
+   "id": "P-08",
+   "source_type": "pubmed",
+   "statement": "日本の第3相試験の非盲検延長期（リメゲパント75mgを隔日＋非投与日の頓用、1日1錠まで、最長40週、458人）で、「薬剤の使用過多による頭痛」の有害事象は0件だった。",
+   "citation": "Matsumori Y, et al. J Headache Pain. 2026;27(1)（2026年2月27日公開。頁・論文番号はPubMed記録に記載なし）.",
+   "locator": "PMID 41761058; DOI 10.1186/s10194-026-02290-6（PMC12961872 全文 Table 3）",
+   "caveat": "Table 3の行を転記（原文は列がタブ区切り）。二重盲検期を含めリメゲパントを使用した478人でも0件。非盲検・対照なしのPfizer試験。月19日以上頭痛がある人は除外され、延長期はトリプタン使用禁止。有害事象として報告されなかったという意味で、MOHを系統的に診断評価した結果ではない。"
+  },
+  {
+   "id": "P-09",
+   "source_type": "pubmed",
+   "statement": "同試験の非盲検延長期におけるリメゲパントの平均使用量は月15.5錠（SD 1.8）だった。",
+   "citation": "Matsumori Y, et al. J Headache Pain. 2026;27(1).",
+   "locator": "PMID 41761058; DOI 10.1186/s10194-026-02290-6（PMC12961872 全文 Table 2）",
+   "caveat": "Table 2の行を転記（3番目の値が延長期全体458人）。隔日投与（予防）が基本の用法なので月約15日の服用は設計どおり。これを急性期薬の「月10日以上」と同じに数えると全員が該当してしまう。"
+  },
+  {
+   "id": "P-10",
+   "source_type": "pubmed",
+   "statement": "同試験で月間片頭痛日数は、観察期の平均9.2日から延長期全体で平均4.6日になった。",
+   "citation": "Matsumori Y, et al. J Headache Pain. 2026;27(1).",
+   "locator": "PMID 41761058; DOI 10.1186/s10194-026-02290-6（PMC12961872 全文 Results）",
+   "caveat": "観察期9.2日は本文の別の文（During the OP, participants overall reported a mean (SD) of 9.2 (3.1) MMD of any intensity）による。非盲検・対照なしで、プラセボ効果や期待の影響を区別できないと著者自身が限界として記載している。"
+  },
+  {
+   "id": "P-11",
+   "source_type": "pubmed",
+   "statement": "慢性片頭痛の第3相試験PROGRESSのサブグループ解析で、開始時に急性期治療薬の使用過多基準を満たしていた500人（66.2%）でも、アトゲパントの連日内服はプラセボより月間片頭痛日数を減らした。",
+   "citation": "Goadsby PJ, et al. Neurology. 2024;103(2):e209584.",
+   "locator": "PMID 38924724; DOI 10.1212/WNL.0000000000209584",
+   "caveat": "12週間の無作為化試験のサブグループ解析（AbbVie試験）。訂正記事あり（PMID 39432877、訂正内容は未確認）。使用過多の定義はトリプタン/エルゴタミン月10日以上、単純鎮痛薬月15日以上など。抄録で確認。"
+  },
+  {
+   "id": "P-12",
+   "source_type": "pubmed",
+   "statement": "同解析で、アトゲパント群では12週間のうちに急性期治療薬の使用過多基準を満たす人の割合が52.1〜61.9%減った。",
+   "citation": "Goadsby PJ, et al. Neurology. 2024;103(2):e209584.",
+   "locator": "PMID 38924724; DOI 10.1212/WNL.0000000000209584",
+   "caveat": "プラセボ群での減少割合は抄録に記載がなく、差の大きさは抄録からは分からない。抄録で確認。"
+  },
+  {
+   "id": "P-13",
+   "source_type": "pubmed",
+   "statement": "デンマークの全国レジストリ研究では、リメゲパント開始後に急性期頭痛薬の使用過多が大きく減ったと報告されている。",
+   "citation": "Pellesi L, et al. J Headache Pain. 2025;26(1):83.",
+   "locator": "PMID 40251473; DOI 10.1186/s10194-025-02028-w",
+   "caveat": "処方データの研究で頭痛日数は分からず、因果関係は示せない。同じ抄録に、開始者の69%が開始前に薬剤使用過多の基準を満たしていたこと、45%は1回の処方のみで中止したことが記載されている。抄録で確認。"
+  },
+  {
+   "id": "P-14",
+   "source_type": "pubmed",
+   "statement": "米国FDA有害事象報告システム（FAERS、2020年第2四半期〜2024年第1四半期、リメゲパントが第一被疑薬の6659報告）の不均衡分析で、シグナル強度の上位5事象に「medication overuse headache」が含まれていた。",
+   "citation": "Pan H, Lin S. Expert Opin Drug Saf. 2026;25(2):385-390.",
+   "locator": "PMID 39412590; DOI 10.1080/14740338.2024.2418319",
+   "caveat": "自発報告の解析で因果関係は示せない。もともと使用過多の患者に処方されやすいこと（P-13）による見かけのシグナルの可能性がある。報告件数や指標の値は抄録に記載なし。全文未読。"
+  },
+  {
+   "id": "P-15",
+   "source_type": "pubmed",
+   "statement": "ゲパントとMOHについて、「ランダム化比較試験で観察された52週を超える中長期にMOHが生じないという証拠はない」と指摘する意見（レター）がある。",
+   "citation": "Pellesi L, Martelletti P. J Headache Pain. 2024;25(1):137.",
+   "locator": "PMID 39174943; DOI 10.1186/s10194-024-01841-z（PMC11340082 全文）",
+   "caveat": "専門家の意見であり、データの提示ではない。同レターは「月18回を超えないという推奨では不十分かもしれない」とも述べている。"
+  },
+  {
+   "id": "P-16",
+   "source_type": "pubmed",
+   "statement": "2021年の迅速レビューは、ラスミジタン・ウブロゲパント・リメゲパントの臨床試験は期間が短くMOHリスクを評価していないため、結論は出せないとした。",
+   "citation": "Lo Castro F, et al. Drug Healthc Patient Saf. 2021;13:233-240.",
+   "locator": "PMID 34849034; DOI 10.2147/DHPS.S304373（PMC8627250 全文）",
+   "caveat": "2021年6月までの文献に基づく。その後、リメゲパントの52週データ（P-05〜P-10）などが出ている。"
+  },
+  {
+   "id": "P-17",
+   "source_type": "pubmed",
+   "statement": "同レビューは、前臨床研究からラスミジタンには一定のMOHリスクがある可能性が示唆されるとしている。",
+   "citation": "Lo Castro F, et al. Drug Healthc Patient Saf. 2021;13:233-240.",
+   "locator": "PMID 34849034; DOI 10.2147/DHPS.S304373（PMC8627250 全文 Conclusions）",
+   "caveat": "根拠は動物実験（P-02, P-03）であり、ヒトで確認されたものではない。"
+  },
+  {
+   "id": "P-18",
+   "source_type": "pubmed",
+   "statement": "同レビューは、ラスミジタンの慢性投与がMOHを引き起こすことを示すデータは（2021年時点で）ないとも述べている。",
+   "citation": "Lo Castro F, et al. Drug Healthc Patient Saf. 2021;13:233-240.",
+   "locator": "PMID 34849034; DOI 10.2147/DHPS.S304373（PMC8627250 全文）",
+   "caveat": "「起こす証拠がない」ことと「起こしにくい証拠がある」ことは別。ヒトでMOHを評価した研究自体が見つかっていない。"
+  },
+  {
+   "id": "P-19",
+   "source_type": "pubmed"
+  },
+  {
+   "id": "P-20",
+   "source_type": "pubmed",
+   "statement": "2026年のナラティブレビューは、入手可能なエビデンスはゲパントがMOHを誘発することを示していないと述べている。",
+   "citation": "Lipton RB, et al. Headache. 2026;66(4):976-989.",
+   "locator": "PMID 41709494; DOI 10.1111/head.70047（PMC13044571 全文）",
+   "caveat": "メーカー（AbbVie）が資金を提供し、設計・解釈にも関与したと明記されたナラティブレビュー。著者自身が、げっ歯類モデルはヒトの反応の予測に不完全で、追加の縦断研究が必要と書いている。"
+  },
+  {
+   "id": "P-21",
+   "source_type": "pubmed"
+  },
+  {
+   "id": "P-22",
+   "source_type": "pubmed",
+   "statement": "2026年のスコーピングレビューは、前臨床と予備的な臨床エビデンスから、ゲパントがMOHを誘発する可能性は低いとしている。",
+   "citation": "Iannone LF, et al. Headache. 2026;66(7):1628-1643.",
+   "locator": "PMID 42265882; DOI 10.1111/head.70114",
+   "caveat": "臨床エビデンスは「予備的（preliminary）」と表現されている。抄録のみ確認。"
+  },
+  {
+   "id": "P-23",
+   "source_type": "pubmed",
+   "statement": "台湾頭痛学会の2026年急性期治療ガイドラインは、MOH予防のため急性期治療薬は週2日を超えないこととし、「おそらくリメゲパントは例外」と記載している。",
+   "citation": "Lau CI, et al. J Chin Med Assoc. 2026;89(11):777-785.",
+   "locator": "PMID 42723131; DOI 10.1097/JCMA.0000000000001427",
+   "caveat": "台湾のガイドラインで、「probably（おそらく）」という留保付き。抄録にラスミジタンへの言及はない。抄録のみ確認。"
+  },
+  {
+   "id": "P-24",
+   "source_type": "pubmed"
+  },
+  {
+   "id": "P-25",
+   "source_type": "pubmed",
+   "statement": "ラスミジタンの最長1年の非盲検第3相試験GLADIATORの中間解析（1978人、19,058発作）では、主な有害事象は浮動性めまい18.6%、傾眠8.5%、錯感覚6.8%で、抄録にMOHの評価は記載されていない。",
+   "citation": "Brandes JL, et al. Cephalalgia. 2019;39(11):1343-1357.",
+   "locator": "PMID 31433669; DOI 10.1177/0333102419864132",
+   "caveat": "抄録のみ確認（全文は未読のため、本文中にMOHへの言及があるかは未確認）。中等度以上の発作に頓用する設計で、頻回使用者でのMOH発症を調べた研究ではない。Eli Lilly試験。"
+  },
+  {
+   "id": "P-26",
+   "source_type": "pubmed",
+   "statement": "GLADIATOR試験では、ラスミジタンを頓用した1年間、MIDASスコアと月間頭痛日数がベースラインより有意に改善したと報告されている。",
+   "citation": "Lipton RB, et al. J Headache Pain. 2020;21(1):20.",
+   "locator": "PMID 32093628; DOI 10.1186/s10194-020-01088-4",
+   "caveat": "非盲検・対照なし（Eli Lilly試験）で、改善が薬によるものかは判断できない。月あたりの使用日数の分布は抄録に記載がなく、月10日以上使った人での検討ではない。抄録で確認。"
+  },
+  {
+   "id": "P-27",
+   "source_type": "pubmed"
+  },
+  {
+   "id": "P-28",
+   "source_type": "pubmed",
+   "statement": "日本のラスミジタン市販後観察研究（安全性解析400人）は観察期間が最長12週で、MOHについての評価や記載はない。",
+   "citation": "Sanno N, et al. Neurol Ther. 2026;15(4):1807-1827.",
+   "locator": "PMID 42177382; DOI 10.1007/s40120-026-00966-4（PMC13396076 全文）",
+   "caveat": "全文を読み、medication overuseに関する記述がないことを確認した。結論は「新たな安全性の懸念なし」。対象の24.5%が慢性片頭痛、開始前3か月の発作は平均月10.2回。Eli Lilly Japanの研究。"
+  },
+  {
+   "id": "P-29",
+   "source_type": "pubmed",
+   "statement": "日本のレセプトデータ研究（ラスミジタン処方21,199人、最長2年）は、処方パターンが「大量継続使用」「漸減」「早期中止」の3群に分かれたと報告し、薬剤使用過多の可能性についてさらなる研究が必要としている。",
+   "citation": "Katsuki M, et al. Ther Adv Neurol Disord. 2025;18:17562864251381900.",
+   "locator": "PMID 41084631; DOI 10.1177/17562864251381900",
+   "caveat": "処方データのため頭痛日数やMOHの診断は分からない。各群の人数は抄録に記載なし。抄録のみ確認（全文未読）。"
+  },
+  {
+   "id": "P-30",
+   "source_type": "pubmed"
+  },
+  {
+   "id": "P-31",
+   "source_type": "pubmed",
+   "statement": "ウブロゲパントの52週延長試験（安全性解析1230人、21,454発作を31,968回の投与で治療）は安全性・忍容性が良好と報告しており、抄録にMOHの評価は記載されていない。",
+   "citation": "Ailani J, et al. Headache. 2020;60(1):141-152.",
+   "locator": "PMID 31913519; DOI 10.1111/head.13682",
+   "caveat": "抄録のみ確認。Allergan試験。ウブロゲパントは日本での承認が確認できていない。"
+  },
+  {
+   "id": "P-32",
+   "source_type": "pubmed"
+  },
+  {
+   "id": "W-01",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "W-02",
+   "source_type": "websearch_secondary",
+   "statement": "レイボーの電子添文の重要な基本的注意（8.2）には、急性期治療薬の服用日数の多い患者で頭痛が悪化する場合は「薬剤の使用過多による頭痛」の可能性を考慮し、投与中止など適切な処置を行う旨の記載がある。",
+   "citation": "日本イーライリリー 医療関係者向けQ&A「レイボー（ラスミジタン）は薬剤の使用過多による頭痛（MOH）を引き起こすか？」／日経メディカル処方薬事典（WebSearchの検索結果要約）",
+   "locator": "https://medical.lilly.com/jp/answers/154938（2026-12-10検索）",
+   "caveat": "検索結果の要約に引用された文言で、電子添文の原本（PMDA）は読んでいない。項番号・文言は院長側で原本確認が必要。"
+  },
+  {
+   "id": "W-03",
+   "source_type": "websearch_secondary",
+   "statement": "メーカー（日本イーライリリー）の医療関係者向けQ&Aは、国内外の第II/III相試験で因果関係が否定できないと報告されたMOHはないとしている。",
+   "citation": "日本イーライリリー 医療関係者向けQ&A「レイボー（ラスミジタン）は薬剤の使用過多による頭痛（MOH）を引き起こすか？」（WebSearchの検索結果要約）",
+   "locator": "https://medical.lilly.com/jp/answers/154938（2026-12-10検索）",
+   "caveat": "検索結果の要約であり原文未読。メーカーの見解。臨床試験は頓用・短期が中心でMOHを評価する設計ではない（P-16）。同Q&Aは、他のセロトニン作動性の急性期治療薬と同様に添付文書で注意喚起しているとも説明しているとされる。"
+  },
+  {
+   "id": "W-04",
+   "source_type": "websearch_secondary",
+   "statement": "レイボーの用法・用量は、通常成人に1回100mgを片頭痛発作時に経口投与（状態に応じ1回50mgまたは200mg）で、24時間あたりの総投与量は200mgを超えないこととされている。",
+   "citation": "PMDA 医療用医薬品情報（レイボー錠）／医薬品インタビューフォーム（WebSearchの検索結果要約）",
+   "locator": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/530471_1190030F1024_1_03（2026-12-10検索）",
+   "caveat": "検索結果の要約で原本未読。月あたりの服用日数の上限は検索の範囲では見つからなかった。"
+  },
+  {
+   "id": "W-05",
+   "source_type": "websearch_secondary",
+   "statement": "ナルティークOD錠75mg（リメゲパント硫酸塩水和物、ファイザー）は2025年9月19日に承認され、2025年12月16日に発売された（効能・効果：片頭痛発作の急性期治療及び発症抑制）。",
+   "citation": "ケアネット「片頭痛の急性期治療・発症抑制に適応の経口薬「ナルティークOD錠 75mg」発売/ファイザー」／PMDA審議結果報告書（WebSearchの検索結果要約）",
+   "locator": "https://www.carenet.com/news/general/carenet/61976 ; https://www.pmda.go.jp/drugs/2025/P20250922005/672212000_30700AMX00243_A100_1.pdf（2026-12-10検索）",
+   "caveat": "検索結果の要約であり原文未読。日本頭痛学会CQ-10の検索要約でも「2025年9月に国内承認された初のゲパント製剤」とされている。"
+  },
+  {
+   "id": "W-06",
+   "source_type": "websearch_secondary",
+   "statement": "ナルティークの用法・用量は、急性期治療では1回75mgを発作時に、発症抑制では75mgを隔日に経口投与で、1日あたりの総投与量は75mgを超えないこととされている。",
+   "citation": "PMDA 医療用医薬品情報（ナルティークOD錠75mg）／愛媛大学医学部附属病院 DIニュース（WebSearchの検索結果要約）",
+   "locator": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/672212_1190035F1027_1_02（2026-12-10検索）",
+   "caveat": "検索結果の要約で原本未読。日本の第3相試験の延長期も同じ用法（隔日＋頓用、1日1錠まで）だった（P-08, P-09：こちらは一次資料で確認）。"
+  },
+  {
+   "id": "W-07",
+   "source_type": "websearch_secondary",
+   "statement": "日本頭痛学会のCGRP関連新規片頭痛治療薬ガイドライン CQ-10（リメゲパント）は、国内の添付文書や適正使用ガイドにはリメゲパントの月間投与日数に関する記載はないと述べている。",
+   "citation": "日本頭痛学会 CGRP関連新規片頭痛治療薬ガイドライン CQ-10「CGRP受容体拮抗薬リメゲパントを片頭痛治療においてどのように使用するか」（WebSearchの検索結果要約）",
+   "locator": "https://www.jhsnet.net/GUIDELINE/CGRP/14.pdf（2026-12-10検索）",
+   "caveat": "検索結果の要約に引用された文言で、PDF原文は読んでいない。改訂日・推奨度は未確認。"
+  },
+  {
+   "id": "W-08",
+   "source_type": "websearch_secondary",
+   "statement": "同CQ-10は、リメゲパントが慢性投与で予防効果を示しMOHを誘発しない点がトリプタンとの相違として注目されたと記載している。",
+   "citation": "日本頭痛学会 CGRP関連新規片頭痛治療薬ガイドライン CQ-10（WebSearchの検索結果要約）",
+   "locator": "https://www.jhsnet.net/GUIDELINE/CGRP/14.pdf（2026-12-10検索）",
+   "caveat": "検索ツールによる要約文であり、学会原文の正確な文言ではない可能性がある。原文確認が必要。要約には、日本人対象の52週間の長期投与でもMOHの報告はなかったとの記載もある（一次資料はP-08）。"
+  },
+  {
+   "id": "W-09",
+   "source_type": "websearch_secondary",
+   "statement": "同CQ-10は、急性期治療目的でのリメゲパント服用が頻回となる場合は治療方針の再検討を行うとしている。",
+   "citation": "日本頭痛学会 CGRP関連新規片頭痛治療薬ガイドライン CQ-10（WebSearchの検索結果要約）",
+   "locator": "https://www.jhsnet.net/GUIDELINE/CGRP/14.pdf（2026-12-10検索）",
+   "caveat": "検索ツールによる要約文で原文未読。「頻回」の日数の目安は検索要約には示されていない。"
+  },
+  {
+   "id": "W-10",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "W-11",
+   "source_type": "websearch_secondary",
+   "statement": "米国のリメゲパント（NURTEC ODT）添付文書には、30日間に18回を超える投与の安全性は確立していない旨の記載がある。",
+   "citation": "国内解説記事（西新宿今野クリニック コラム「リメゲパントとは？」ほか）経由のWebSearch検索結果要約",
+   "locator": "https://www.honenaika.com/column/rimegepant/（2026-12-10検索）",
+   "caveat": "解説記事を介した二次情報で、米国添付文書の原文は読んでいない。PubMed収載のレター（P-15）にも「月18回を超えない」という推奨への言及がある。国内添付文書には同じ回数上限はないとされる（W-07）。"
+  },
+  {
+   "id": "W-12",
+   "source_type": "websearch_secondary",
+   "statement": "アクイプタ錠（アトゲパント、アッヴィ）は2026年2月19日に成人の片頭痛発作の発症抑制で承認され、2026年4月17日に発売された。",
+   "citation": "アッヴィ合同会社プレスリリース（2026年4月）／ケアネット（WebSearchの検索結果要約）",
+   "locator": "https://kyodonewsprwire.jp/release/202604167524 ; https://www.carenet.com/news/general/carenet/62707（2026-12-10検索）",
+   "caveat": "検索結果の要約で原文未読。厚労省の薬価算定資料に承認日を令和7年12月22日とする記載があるとの要約もあり、日付に食い違いがある（未解決）。"
+  },
+  {
+   "id": "W-13",
+   "source_type": "websearch_secondary",
+   "statement": "アッヴィは2026年11月16日、アクイプタが成人の片頭痛発作の急性期治療薬として日本で適応追加承認を取得したと発表した。",
+   "citation": "アッヴィ合同会社プレスリリース（共同通信PRワイヤー、2026年11月）（WebSearchの検索結果要約）",
+   "locator": "https://kyodonewsprwire.jp/release/202611130096（2026-12-10検索）",
+   "caveat": "検索結果の要約で原文未読。正式な承認日は未確認。"
+  },
+  {
+   "id": "W-14",
+   "source_type": "websearch_secondary",
+   "statement": "アクイプタを発作時に使う場合の用法は、電子添文（2026年11月改訂第2版）で1回60mgを片頭痛発作時に服用とされている。",
+   "citation": "クリニック解説記事（いわた脳神経外科クリニック「アクイプタの頓用（発作時）の飲み方と3つの注意点」2026年12月1日）（WebSearchの検索結果要約）",
+   "locator": "https://cliniciwata.com/2026/12/01/10580/（2026-12-10検索）",
+   "caveat": "クリニックの解説記事を介した二次情報で、電子添文原本は読んでいない。同記事は、効かなくても同じ日に2錠目は飲まないこと、予防で毎日服用中の人の発作には別の薬を使うことを挙げているとされる。アクイプタ電子添文のMOHに関する記載の有無は確認できなかった。"
+  },
+  {
+   "id": "W-15",
+   "source_type": "websearch_secondary",
+   "statement": "米国のラスミジタン（REYVOW）添付文書には「Medication Overuse Headache」の警告項（5.4）があり、30日間に平均4回を超える発作の治療の安全性は確立していない旨の記載もある。",
+   "citation": "REYVOW (lasmiditan) US Prescribing Information（Lilly／DailyMed／FDA掲載）のWebSearch検索結果要約",
+   "locator": "https://pi.lilly.com/us/reyvow-uspi.pdf（2026-12-10検索）",
+   "caveat": "検索結果の要約で原文未読（引用は検索ツールによる言い換えを含む可能性がある）。要約によれば警告は、急性期片頭痛薬を月10日以上使いすぎると頭痛が悪化しうるという一般的な内容。"
+  }
+ ]
+}

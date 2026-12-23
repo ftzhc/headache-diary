@@ -1,0 +1,289 @@
+{
+ "verdicts": [
+  {
+   "id": "C01",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C02",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C03",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C04",
+   "verdict": "corrected"
+  },
+  {
+   "id": "C05",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C06",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C07",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C08",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C09",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C10",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C11",
+   "verdict": "corrected",
+   "corrected_statement": "フランスのTEMPO研究では、ふだん遅く飲んでいた患者（頭痛開始から1時間以降）42人が医師の指導で早期服用（1時間未満）に切り替えると、『3回の発作のうち2回以上で服用2時間後に痛みが消えた患者』の割合が38.1%（16人）から53.7%（22人）に上がった（p<0.05）。"
+  },
+  {
+   "id": "C12",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C13",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C14",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C15",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C16",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C17",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C18",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C19",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C20",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C21",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C22",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C23",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C24",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C25",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C26",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C27",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C28",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C29",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C30",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C31",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C32",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C33",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C34",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C35",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C36",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C37",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C38",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C39",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C40",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C41",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C42",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C43",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C44",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C45",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C46",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C47",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C48",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C49",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C50",
+   "verdict": "confirmed"
+  }
+ ],
+ "missed": [
+  {},
+  {
+   "statement": "ガイドラインは、慢性片頭痛の治療は予防療法が中心であり、急性期治療薬の使用は最小限にとどめるとしている。",
+   "citation": "頭痛の診療ガイドライン2021（医学書院）",
+   "locator": "CQ II-3-17 推奨 本p.255"
+  },
+  {
+   "statement": "ガイドラインは、突然発症した頭痛、50歳以降に発症した頭痛、頭痛パターンの変化や最近発症した新しい頭痛、進行する頭痛、発熱などの全身症状や神経症状を伴う頭痛、妊娠中・産褥期の頭痛などでは、二次性頭痛を疑って積極的な検索が必要としている。",
+   "citation": "頭痛の診療ガイドライン2021（医学書院）",
+   "locator": "CQ I-2 推奨 本p.6"
+  },
+  {
+   "statement": "ガイドラインは、片頭痛発作重積を、重度の頭痛が72時間を超えて続くものと説明している。",
+   "citation": "頭痛の診療ガイドライン2021（医学書院）",
+   "locator": "CQ II-2-12 本p.183（背景・目的）"
+  },
+  {
+   "statement": "ガイドラインは、妊娠中に治療が必要な重度の発作にはアセトアミノフェンを勧め、トリプタンは重度発作時にリスクとベネフィットを考慮して使用するとしている。",
+   "citation": "頭痛の診療ガイドライン2021（医学書院）",
+   "locator": "CQ II-2-13 推奨 本p.186"
+  },
+  {
+   "statement": "ガイドライン本文は、アスピリン（低用量を除く）を含むNSAIDsは妊娠後期は禁忌とされ、2020年にFDAが妊娠20週以降は使用を控えるよう勧告したと記載している。",
+   "citation": "頭痛の診療ガイドライン2021（医学書院）",
+   "locator": "CQ II-2-13 本p.187"
+  },
+  {},
+  {},
+  {
+   "statement": "トリプタン早期服用についての総説は、早期服用の研究には方法上の欠点があり、実臨床での不利益、特に薬剤使用過多のリスクは評価されていないとして、発作が常に急速に進行する特に重い片頭痛の患者にだけ『できるだけ早く』を勧めるべきだと提案している。",
+   "citation": "Moschiano F, et al. Neurol Sci. 2005;26 Suppl 2:s108-10.",
+   "locator": "PMID 15926006; DOI 10.1007/s10072-005-0421-x (https://doi.org/10.1007/s10072-005-0421-x)；PubMed抄録"
+  },
+  {
+   "statement": "片頭痛急性期治療の戦略についての総説は、トリプタンの早期服用には薬剤使用過多のリスクがあり、痛みが進行しない患者には適さない可能性があるとしている。",
+   "citation": "D'Amico D, et al. Neurol Sci. 2006;27 Suppl 2:S117-22.",
+   "locator": "PMID 16688614; DOI 10.1007/s10072-006-0585-z (https://doi.org/10.1007/s10072-006-0585-z)；PubMed抄録"
+  },
+  {
+   "statement": "早期治療のエビデンスを検討した総説は、早期・軽度時の服用で効果が速く持続する可能性を認めつつ、薬剤使用過多などの潜在的リスクを考慮した新たな研究が必要と結論している。",
+   "citation": "Gendolla A. Cephalalgia. 2008;28 Suppl 2:28-35.",
+   "locator": "PMID 18715330; DOI 10.1111/j.1468-2982.2008.01688.x (https://doi.org/10.1111/j.1468-2982.2008.01688.x)；PubMed抄録"
+  },
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {
+   "statement": "ガイドラインは、1つのトリプタンが無効でも別のトリプタンが有効なこともあるが、片頭痛患者の約1/3はトリプタンに反応しないとされている、と記載している。",
+   "citation": "頭痛の診療ガイドライン2021（医学書院）",
+   "locator": "CQ II-2-2 本p.143"
+  },
+  {},
+  {},
+  {},
+  {},
+  {},
+  {
+   "statement": "ガイドラインによると、ドイツ頭痛学会（2019年）は予防療法の追加基準として、定期的に72時間を超える発作がある場合や、推奨どおりのトリプタンを含む急性期治療に反応しない発作がある場合を挙げている。",
+   "citation": "頭痛の診療ガイドライン2021（医学書院）",
+   "locator": "CQ II-3-1 本p.195"
+  },
+  {},
+  {},
+  {
+   "statement": "ガイドラインの表1（急性期治療薬エビデンスサマリ）では、メトクロプラミドとドンペリドンに保険適用外を示す印（＊＊）が付いている。",
+   "citation": "頭痛の診療ガイドライン2021（医学書院）",
+   "locator": "CQ II-2-1 表1 本p.135（脚注『＊＊保険適用外である』は本p.136。ページ画像で確認）"
+  },
+  {},
+  {},
+  {},
+  {
+   "statement": "ガイドラインは、小児・思春期の片頭痛急性期治療では、いずれの薬剤も頭痛発症からできる限り早期に十分量を使用することを勧めている。",
+   "citation": "頭痛の診療ガイドライン2021（医学書院）",
+   "locator": "CQ VII-5 推奨 本p.372"
+  },
+  {},
+  {},
+  {}
+ ]
+}

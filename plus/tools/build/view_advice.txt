@@ -1,0 +1,76 @@
+/* ---------- 画面：アドバイス ---------- */
+function fmtShort(s) { const d = parseYmd(s); return (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+function advItem(c) {
+  const X = AD.text, tag = c.level === 'good' ? '' : (X.levelTags[c.level] || '');   // 「よい点」は上に見出しがあるので、しるしは付けない
+  return '<article class="adv ' + c.level + '"><h3>' + (tag ? '<span class="adv-tag">' + esc(tag) + '</span>' : '') + '<span>' + esc(c.title) + '</span></h3>'
+    + (c.facts.length ? '<div class="adv-fact"><b>' + esc(X.factLabel) + '</b>' + c.facts.map(f => '<span>' + esc(f) + '</span>').join('') + '</div>' : '')
+    + (c.tips.length ? (X.tipsLabel ? '<p class="adv-do">' + esc(X.tipsLabel) + '</p>' : '') + '<ul>' + c.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') + '</article>';
+}
+function advMedTable(an) {
+  const X = AD.text, u = esc(T.dayUnit), moh = an.moh;
+  const row = (label, days, limit, counted, names, state, note) => '<li><div class="top"><span>' + esc(label)
+    + (state && state !== 'ok' ? '<span class="st">' + esc(X.medStateTags[state] || '') + '</span>' : '') + '</span><span class="d">' + days + u + '</span></div>'
+    + '<div class="sub2">' + esc(counted && limit > 0 ? fmt(X.medTableLimit, { limit, max: limit - 1 }) + (note ? '　' + note : '') : (note || X.medTableNoLimit)) + '</div>'
+    + (names && names.length ? '<div class="sub2">' + esc(fmt(X.medTableNames, { names: names.join('、') })) + '</div>' : '') + '</li>';
+  const rows = [];
+  if (moh.items.length) {   // 薬の記録が1つもないときは、表を出さず、一文だけにする
+    AD.medClasses.concat([AD.unknownClass]).forEach(c => {
+      const it = moh.items.find(x => x.id === c.id);
+      if (it) rows.push(row(it.label, it.days, it.limit, it.counted, HDAdvice.otherNames(it), it.state, c.tableNote));
+      else if (AD.medTableAlways.indexOf(c.id) >= 0) rows.push(row(c.label, 0, c.limitDays, c.countTowardMoh, [], 'ok', c.tableNote));
+    });
+    /* 「合わせて」の行は、どの種類も単独では目安以上でないときだけ出す（単独で目安以上のときは、その種類の行のしるしで伝える）。
+       目安の計算に入れない頭痛薬（ゲパントなど）の記録があるときは、その日を入れていないことを添える */
+    const anyOver = moh.items.some(it => it.state === 'over' || it.state === 'sustained');
+    const uncounted = moh.items.some(it => !it.counted && HDAdvice.classById(it.id).acute);
+    if (moh.multi.classes >= 2 && !anyOver) rows.push(row(X.medRowMulti, moh.multi.days, moh.multi.limit, true, [], moh.multi.state, uncounted ? X.mohMultiNote : ''));
+  }
+  return '<section class="card"><h2>' + esc(fmt(X.medTableTitle, { period: an.period })) + '</h2>'
+    + (rows.length ? '<ul class="medrows">' + rows.join('') + '</ul><p class="help small">' + esc(X.medTableNote) + '</p>'
+      : '<p class="help">' + esc(fmt(X.medTableNone, { period: an.period })) + '</p>') + '</section>';
+}
+function viewAdvice() {
+  const X = AD.text, u = esc(T.dayUnit);
+  /* 計算の途中で問題が起きても、画面が真っ白にならないようにする（いつも出す説明だけを表示する） */
+  let an = null, cards = [];
+  try {
+    an = HDAdvice.analyze(data.days, todayStr(), { showMenstruation: data.settings.showMenstruation });
+    cards = an.cards;
+  } catch (e) { console.warn('advice failed', e); an = null; cards = []; }
+  let allOk = false;   // 確認用の表示（すべてのカード）に切りかえられたか
+  if (an && ui.adviceAll) { try { cards = HDAdvice.allCards(); allOk = true; } catch (e) { console.warn('advice failed', e); } }
+  const by = g => cards.filter(c => c.group === g);
+  const P = AD.periodDays, s = an ? an.summary : null;
+  const tile = (label, n, unit, prev) => '<div class="stat"><div class="k">' + esc(label) + '</div><div class="v">' + n + '<small>' + unit + '</small></div>'
+    + (prev == null ? '' : '<div class="note">' + esc(fmt(X.sumPrev, { period: P, n: prev })) + '</div>') + '</div>';
+  const noRecords = !ui.adviceAll && Object.keys(data.days).length === 0;   // まだ1日も記録がない
+  const intro = noRecords && X.introEmpty ? X.introEmpty : X.intro;
+  let h = charaRow('koala', intro) || '<p>' + esc(intro) + '</p>';
+  if (X.introNote) h += '<p class="help adv-pos">' + esc(X.introNote) + '</p>';
+  if (X.topNotice) h += '<div class="notice emergency">' + esc(X.topNotice) + '</div>';
+  const exm = DEMO && DEMO_ID ? HDExamples.find(DEMO_ID) : null;
+  if (exm) h += '<div class="notice"><b>' + esc(T.demoNote) + '：</b>' + esc(exm.title) + '<br>' + esc(exm.note) + '</div>';
+  if (ui.adviceAll && an) h += '<div class="notice">' + esc(allOk ? X.reviewNote : (X.reviewError || X.errorNote)) + '</div>';
+  if (!an) h += '<div class="notice">' + esc(X.errorNote) + '</div>';
+  if (an) h += '<section class="card"><h2>' + esc(fmt(X.summaryTitle, { period: P })) + '<span class="opt">' + fmtShort(s.from) + '〜' + fmtShort(s.to) + '</span></h2><div class="stats">'
+    + tile(X.sumRecorded, s.recorded, '／' + P + u, null) + tile(X.sumHeadache, s.headache, u, s.prev ? s.prev.headache : null) + tile(X.sumMed, s.medDays, u, s.prev ? s.prev.medDays : null)
+    + '</div>' + (!s.prev && s.recorded > 0 && X.sumPrevNone ? '<p class="help small">' + esc(fmt(X.sumPrevNone, { period: P })) + '</p>' : '') + '</section>';
+  /* 「まず確認したいこと」は、重さの順（医師に相談 → 注意 → ヒント）に並べる。同じ重さの中は、計算で出た順のまま */
+  const LV = { alert: 0, caution: 1, info: 2, good: 3 };
+  const pri = by('priority').map((c, i) => [c, i]).sort((a, b) => (LV[a[0].level] - LV[b[0].level]) || (a[1] - b[1])).map(x => x[0]);
+  const good = by('good'), pat = by('pattern');
+  if (an) h += '<section class="card"><h2>' + esc(X.priorityTitle) + '</h2>' + (pri.length ? pri.map(advItem).join('') : '<p>' + esc(X.priorityNone) + '</p>')
+    + (good.length ? '<h3 class="adv-sub">' + esc(X.goodTitle) + '</h3>' + good.map(advItem).join('') : '') + '</section>';
+  if (an) h += advMedTable(an);   // 自分の薬の日数は、共通の説明より前に出す
+  if (an) h += '<section class="card"><h2>' + esc(X.patternTitle) + '</h2>' + (pat.length ? pat.map(advItem).join('') : '<p class="help">' + esc(X.patternNone) + '</p>') + '</section>';
+  if (X.generalLead) h += '<p class="adv-lead">' + esc(X.generalLead) + '</p>';
+  h += '<section class="card"><h2>' + esc(X.medTitle) + '</h2><ul class="basic-list">' + AD.medBasics.map(b => '<li><b>' + esc(b.head) + '</b>' + esc(b.body) + '</li>').join('') + '</ul>'
+    + (AD.medNew && AD.medNew.items.length ? '<h3>' + esc(AD.medNew.title) + '</h3><ul class="tips">' + AD.medNew.items.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '') + '</section>';
+  h += '<section class="card"><h2>' + esc(X.basicTitle) + '</h2><ul class="basic-list">' + AD.basics.map(b => '<li><b>' + esc(b.head) + '</b>' + esc(b.body) + '</li>').join('') + '</ul></section>';
+  h += '<section class="card"><h2>' + esc(X.aboutTitle) + '</h2>' + AD.about.map(t => '<p>' + esc(t) + '</p>').join('')
+    + (DEMO || ui.adviceAll ? '<div class="btn-row"><button type="button" class="btn" data-action="advice-all" aria-pressed="' + ui.adviceAll + '">' + esc(ui.adviceAll ? X.reviewToggleOff : X.reviewToggleOn) + '</button></div>' : '') + '</section>';
+  /* いちばん下の注意：急ぎの受診の注意を上の赤い枠（topNotice）に出しているときは、同じ内容をくり返さない */
+  h += X.topNotice ? (N.disclaimer ? '<div class="notice">' + esc(N.disclaimer) + '</div>' : '') : noticesHtml();
+  return h;
+}
+
