@@ -1,0 +1,276 @@
+{
+ "claims": [
+  {
+   "id": "A01",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "A02",
+   "source_type": "websearch_secondary",
+   "statement": "プログラムが医療機器に当たるかは、提供者による表示・説明資料・広告等にもとづき、使用目的とリスクの程度が医療機器の定義に当たるかで判断される。",
+   "citation": "厚生労働省「プログラムの医療機器該当性に関するガイドライン」（令和5年3月31日一部改正） https://www.pmda.go.jp/files/000240233.pdf",
+   "locator": "本文（該当性判断の基本的考え方。項番号は未確認）",
+   "caveat": "検索結果の表示文であり、原文は読んでいない。別の検索要約では「広告等（口頭の演述を含む）」と表示された。不具合があっても生命・健康への影響がほとんどないもの（一般医療機器相当）は対象外とされるが、その逐語は未確認。"
+  },
+  {
+   "id": "A03",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "A04",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "A05",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "A06",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "A07",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "A08",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "A09",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "A10",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "A11",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "A12",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "A13",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "A14",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "A15",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "A16",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "A17",
+   "source_type": "websearch_secondary",
+   "statement": "プログラムの医療機器該当性の相談は厚生労働省 監視指導・麻薬対策課が受け付けており、PMDAにも「医療機器プログラム総合相談」の窓口がある。",
+   "citation": "PMDA「医療機器プログラム総合相談」 https://www.pmda.go.jp/review-services/f2f-pre/strategies/0011.html ／厚生労働省「医療機器プログラムについて」 https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000179749_00004.html",
+   "locator": "各相談案内ページ",
+   "caveat": "検索結果の要約であり、原文は読んでいない。受付方法・様式は最新の案内で確認が必要。"
+  },
+  {
+   "id": "A18",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "A19",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "B01",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "B02",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "B03",
+   "source_type": "websearch_secondary",
+   "statement": "患者が自分でダウンロードする特定の医療機関のアプリは、医療機関のウェブサイトと同じく広告規制の対象とされている。",
+   "citation": "厚生労働省「医療広告等ガイドラインに関するＱ＆Ａ」（令和8年3月30日） https://www.mhlw.go.jp/content/001683595.pdf",
+   "locator": "Q1-9",
+   "caveat": "検索結果の表示文であり、原文は読んでいない。ブラウザで開くウェブアプリへの当てはめは解釈。"
+  },
+  {
+   "id": "B04",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "B05",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "B06",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "B07",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "B08",
+   "source_type": "websearch_secondary",
+   "statement": "未承認医薬品による治療は、医療広告で広告可能な事項ではないとされている。",
+   "citation": "厚生労働省「医療広告等ガイドライン」（令和8年3月30日最終改正） https://www.mhlw.go.jp/content/10801000/001712402.pdf",
+   "locator": "広告可能事項（治療の方法）の解説（項番号は未確認）",
+   "caveat": "検索結果の表示文であり、原文は読んでいない。Q&A（Q2-14）で適応外使用は未承認医薬品等と同様に扱うとされているとの要約あり（逐語未確認）。"
+  },
+  {
+   "id": "B09",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "B10",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "B11",
+   "source_type": "websearch_secondary",
+   "statement": "医療広告では、治療効果に関する体験談や、詳細な説明のない治療前後の写真の掲載が禁止されており、比較優良広告・誇大広告も禁止類型とされている。",
+   "citation": "国民生活センターの解説（医療法施行規則第1条の9関係）／厚生労働省「医療広告規制におけるウェブサイト等の事例解説書（第6版）」 https://www.mhlw.go.jp/content/001683116.pdf",
+   "locator": "医療法施行規則第1条の9／事例解説書の見出し「最上級の比較（比較優良広告）」「科学的根拠が乏しい情報による誘導（誇大広告）」",
+   "caveat": "検索結果の表示文であり、原文は読んでいない。条文の逐語と禁止表現の例示語は確認できていない。"
+  },
+  {
+   "id": "C01",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "C02",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "C03",
+   "source_type": "websearch_secondary",
+   "statement": "薬機法第68条は、何人も、承認・認証を受けていない医薬品等の名称・製造方法・効能・効果・性能に関する広告をしてはならないと定めている。",
+   "citation": "医薬品、医療機器等の品質、有効性及び安全性の確保等に関する法律 第68条（新潟県の掲載経由）",
+   "locator": "第68条",
+   "caveat": "検索結果の表示文（条文の末尾部分）であり、法令の原文は読んでいない。"
+  },
+  {
+   "id": "C04",
+   "source_type": "websearch_secondary",
+   "statement": "医薬品等適正広告基準（平成29年9月29日 薬生発0929第4号 厚生労働省医薬・生活衛生局長通知の別紙）により、医療用医薬品は医薬関係者以外の一般人を対象とする広告を行わないものとされている。",
+   "citation": "厚生労働省「医薬品等適正広告基準」（平成29年9月29日 薬生発0929第4号）／解説及び留意事項（薬生監麻発0929第5号） https://www.mhlw.go.jp/file/06-Seisakujouhou-11120000-Iyakushokuhinkyoku/0000179263.pdf",
+   "locator": "基準 第4の5（医療用医薬品等の広告の制限）。引用は厚生労働省資料（規制改革推進会議WG 平成30年12月20日） https://www8.cao.go.jp/kisei-kaikaku/suishin/meeting/wg/iryou/20181220/181220iryo01-4.pdf",
+   "caveat": "検索結果の表示文であり、原文は読んでいない。基準第4の5の現行の逐語は確認できなかった（昭和55年通知の文言と二次資料のみ）。"
+  },
+  {
+   "id": "C05",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "C06",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "C07",
+   "source_type": "websearch_secondary",
+   "statement": "レイボー錠（ラスミジタン）の添付文書の重要な基本的注意には、急性期治療薬の服用日数が多い患者で頭痛が悪化する場合は「薬剤の使用過多による頭痛」の可能性を考慮する旨の記載がある。",
+   "citation": "レイボー錠50mg・100mg 電子添文（日本イーライリリー）。PMDA医療用医薬品情報 https://www.pmda.go.jp/PmdaSearch/iyakuDetail/530471_1190030F1024_1_03",
+   "locator": "8. 重要な基本的注意 8.2",
+   "caveat": "検索結果の表示文であり、原文は読んでいない。最新版の添付文書で要確認。製造販売業者の医療関係者向けサイトに、第II/III相試験で因果関係が否定できないMOHの報告はないとの記載があるとの検索表示もあった（未読）。"
+  },
+  {
+   "id": "C08",
+   "source_type": "websearch_secondary",
+   "statement": "レイボー錠（ラスミジタン）は2022年1月20日に「片頭痛」を効能・効果として国内製造販売承認を取得し、2022年6月8日に発売された。",
+   "citation": "第一三共・日本イーライリリー プレスリリース（2022年6月8日） https://www.daiichisankyo.co.jp/files/news/pressrelease/pdf/202206/20220608_J2.pdf",
+   "locator": "プレスリリース本文",
+   "caveat": "検索結果の要約であり、原文は読んでいない。"
+  },
+  {
+   "id": "C09",
+   "source_type": "websearch_secondary",
+   "statement": "検索結果によれば、リメゲパント（ナルティークOD錠75mg）は2025年9月19日に急性期治療と発症抑制で、アトゲパント（アクイプタ錠）は2026年2月19日に発症抑制で国内承認され、アトゲパントは2026年11月に急性期治療の効能が追加されたと報じられている。",
+   "citation": "各社プレスリリース・PMDA掲載資料（検索結果の要約。URL未特定）",
+   "locator": "検索結果の要約",
+   "caveat": "検索結果の要約であり、原文は読んでいない。承認日・効能は最新の添付文書・PMDA情報で院長が確認すること。ウブロゲパントの国内承認状況は確認できていない。"
+  },
+  {
+   "id": "D01",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "D02",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "D03",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "D04",
+   "source_type": "websearch_secondary"
+  },
+  {
+   "id": "G01",
+   "source_type": "guideline2021",
+   "statement": "頭痛の診療ガイドライン2021は、頭痛ダイアリーの目的を、患者が自分の頭痛の状況を把握し、正確な情報を効率よく医師に伝えることで適切な医療を進めることと説明している。",
+   "citation": "日本神経学会・日本頭痛学会・日本神経治療学会 監修、「頭痛の診療ガイドライン」作成委員会 編集. 頭痛の診療ガイドライン2021. 医学書院; 2021.",
+   "locator": "CQ I-10 本p.32（背景・目的）",
+   "caveat": "引用は1行分。文は次行「状況を把握し，正確な情報を効率よく医師に伝えることにより，適切な医療を推進することで」に続く。"
+  },
+  {
+   "id": "G02",
+   "source_type": "guideline2021",
+   "statement": "同ガイドラインは、頭痛ダイアリーから頭痛日数・服薬日数・治療効果などの情報が得られ、問診と組み合わせて使うことを勧めている（強い推奨、エビデンスの確実性B）。",
+   "citation": "日本神経学会・日本頭痛学会・日本神経治療学会 監修、「頭痛の診療ガイドライン」作成委員会 編集. 頭痛の診療ガイドライン2021. 医学書院; 2021.",
+   "locator": "CQ I-10 本p.32（推奨）",
+   "caveat": "推奨は診療でのダイアリー利用についてであり、アプリが患者へ助言を出すことへの推奨ではない。"
+  },
+  {
+   "id": "G03",
+   "source_type": "guideline2021"
+  },
+  {
+   "id": "G04",
+   "source_type": "guideline2021"
+  },
+  {
+   "id": "G05",
+   "source_type": "guideline2021"
+  },
+  {
+   "id": "G06",
+   "source_type": "guideline2021"
+  },
+  {
+   "id": "G07",
+   "source_type": "guideline2021"
+  },
+  {
+   "id": "G08",
+   "source_type": "guideline2021"
+  },
+  {
+   "id": "G09",
+   "source_type": "guideline2021"
+  },
+  {
+   "id": "G10",
+   "source_type": "guideline2021"
+  },
+  {
+   "id": "G11",
+   "source_type": "guideline2021"
+  },
+  {
+   "id": "G12",
+   "source_type": "guideline2021",
+   "statement": "同ガイドラインの奥付には、本書の複製権・公衆送信権などを出版社が保有する旨が記載されている。",
+   "citation": "日本神経学会・日本頭痛学会・日本神経治療学会 監修、「頭痛の診療ガイドライン」作成委員会 編集. 頭痛の診療ガイドライン2021. 医学書院; 2021.",
+   "locator": "奥付（PDF p.2。本文ページ番号なし）",
+   "caveat": "どこまでが引用として許されるか、許諾が必要かは、ここからは判断できない（著作権の専門的確認が必要）。"
+  }
+ ]
+}

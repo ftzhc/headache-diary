@@ -1,0 +1,333 @@
+{
+ "verdicts": [
+  {
+   "id": "E01",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E02",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E03",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E04",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E05",
+   "verdict": "corrected",
+   "corrected_statement": "反復性緊張型頭痛の痛みは日常的な動作により増悪せず、悪心は伴わないが、光過敏または音過敏は呈しうる（診断基準ではどちらか一方のみ可）。慢性緊張型頭痛では、軽度の悪心・光過敏・音過敏のいずれか1つを呈することがある。",
+   "corrected_citation": "「頭痛の診療ガイドライン」作成委員会 編. 頭痛の診療ガイドライン2021. 医学書院; 2021.（CQ III-1 本p.266 解説、本p.267 診断基準D）"
+  },
+  {
+   "id": "E06",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E07",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E08",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E09",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E10",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E11",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E12",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E13",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E14",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E15",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E16",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E17",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E18",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E19",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E20",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E21",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E22",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E23",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E24",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E25",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E26",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E27",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E28",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E29",
+   "verdict": "corrected",
+   "corrected_statement": "月経の時期に起こる片頭痛発作は、他の時期に比べ重度で持続時間が長く、治療抵抗性のことが多いとされる。"
+  },
+  {
+   "id": "E30",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E31",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E32",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E33",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E34",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E35",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E36",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E37",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E38",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E39",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E40",
+   "verdict": "corrected",
+   "corrected_statement": "片頭痛発作が月経と無関係にランダムに起こると仮定したシミュレーション（3周期＝3×28日、10万回の並べ替え）では、月8回以上の発作がある女性（高頻度反復性片頭痛・慢性片頭痛）がICHD-3の月経関連片頭痛の基準を偶然満たす（誤分類される）リスクは43%で、提案された基準では3%だった。"
+  },
+  {
+   "id": "E41",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E42",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E43",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E44",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E45",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E46",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E47",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E48",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E49",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E50",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E51",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E52",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E53",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E54",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E55",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E56",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E57",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E58",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E59",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E60",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E61",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E62",
+   "verdict": "corrected",
+   "corrected_statement": "片頭痛患者を対象にした頭痛アプリ（DMKG-App）の記録の解析（2つの標本：1,793人と5,840人、頭痛日の入力35日以上）で、週末に頭痛が起こりやすい患者群が全体の14～15%（反復性片頭痛では18%）にみられた。"
+  },
+  {
+   "id": "E63",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E64",
+   "verdict": "corrected"
+  },
+  {
+   "id": "E65",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E66",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "E67",
+   "verdict": "corrected"
+  }
+ ],
+ "missed": [
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {
+   "statement": "睡眠時頭痛（睡眠中にのみ起こり、目が覚める原因となる頭痛。通常は50歳以降に多い）では、画像診断で後頭蓋窩の腫瘍などの二次性頭痛を鑑別することが重要とされる。",
+   "citation": "「頭痛の診療ガイドライン」作成委員会 編. 頭痛の診療ガイドライン2021. 医学書院; 2021.",
+   "locator": "CQ V-4 本p.337-338"
+  },
+  {
+   "statement": "月経時片頭痛の新しい基準を提案した著者らは、慢性片頭痛・高頻度反復性片頭痛の女性の43%が偶然に現行基準を満たすとして、これらを提案基準の対象から除外している。",
+   "citation": "Chalmer MA et al. JAMA Netw Open. 2023;6(5):e2313235.",
+   "locator": "PMID 37184838; DOI https://doi.org/10.1001/jamanetworkopen.2023.13235 （PubMed Central の全文で確認）"
+  },
+  {},
+  {
+   "statement": "女性片頭痛患者607人の電子日記にICHD-3基準（3周期中2周期）を当てはめると、66%（403人）が月経時片頭痛の基準を満たした。",
+   "citation": "Verhagen IE et al. Cephalalgia. 2022;42(11-12):1184-1193.",
+   "locator": "PMID 35514214; DOI https://doi.org/10.1177/03331024221099031 （PubMed Central の全文で確認）"
+  },
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {
+   "statement": "AHI 5未満の対照群101人では朝の頭痛は8.9%だったのに対し、閉塞性睡眠時無呼吸症候群の患者462人では33.8%にみられた。",
+   "citation": "「頭痛の診療ガイドライン」作成委員会 編. 頭痛の診療ガイドライン2021. 医学書院; 2021.",
+   "locator": "CQ VIII-16 本p.449"
+  },
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {}
+ ]
+}

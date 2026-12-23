@@ -1,0 +1,398 @@
+{
+ "verdicts": [
+  {
+   "id": "A01",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A02",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A03",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A04",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A05",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A06",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A07",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A08",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A09",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A10",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A11",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A12",
+   "verdict": "corrected",
+   "corrected_statement": "ICHD-3β/3 では、原因薬剤を中止する前でも、その因果関係を示す根拠があれば診断ができるようになり、薬物の使用中止による改善は診断の要件ではなくなった。"
+  },
+  {
+   "id": "A13",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A14",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A15",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A16",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A17",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A18",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A19",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A20",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A21",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A22",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A23",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A24",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A25",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A26",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A27",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A28",
+   "verdict": "corrected",
+   "corrected_statement": "日本の後ろ向き研究（施設数は抄録に記載がない。著者の所属は1病院）では、MOH 疑い（probable MOH）47人のうち85.1%が配合薬（combination medications）を使用過多していた。"
+  },
+  {
+   "id": "A29",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A30",
+   "verdict": "corrected",
+   "corrected_statement": "日本の片頭痛のある成人19,590人のオンライン調査では、過去1年に医師とコミュニケーションをとったと答えた4,605人のうち、診察で市販薬の使用について話した人は14.6%だった（市販薬を月10日以上使う人では27.2%）。"
+  },
+  {
+   "id": "A31",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A32",
+   "verdict": "corrected"
+  },
+  {
+   "id": "A33",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A34",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A35",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A36",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A37",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A38",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A39",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A40",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A41",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A42",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A43",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A44",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A45",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A46",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A47",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A48",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A49",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A50",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A51",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A52",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A53",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A54",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A55",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A56",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A57",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A58",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A59",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A60",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A61",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A62",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A63",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A64",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A65",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A66",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A67",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A68",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A69",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A70",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A71",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A72",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A73",
+   "verdict": "corrected"
+  },
+  {
+   "id": "A74",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A75",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A76",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "A77",
+   "verdict": "confirmed"
+  }
+ ],
+ "missed": [
+  {
+   "statement": "ガイドラインの緊張型頭痛の治療薬一覧は、カフェイン配合の鎮痛薬を「複合鎮痛薬」として分類している。",
+   "citation": "『頭痛の診療ガイドライン2021』（日本神経学会・日本頭痛学会・日本神経治療学会 監修）",
+   "locator": "CQ III-4 本p.275 表1（同じ記載が CQ III-5 本p.278 表1 にもある。PDF p.291・p.294 を画像で確認）"
+  },
+  {
+   "statement": "同じ一覧で、アスピリン・ダイアルミネート配合（バファリン®）は NSAIDs の欄に分類されている。",
+   "citation": "『頭痛の診療ガイドライン2021』（日本神経学会・日本頭痛学会・日本神経治療学会 監修）",
+   "locator": "CQ III-4 本p.275 表1（CQ III-5 本p.278 表1 でも NSAIDs の②）"
+  },
+  {},
+  {},
+  {},
+  {
+   "statement": "ガイドラインは、アセトアミノフェンの肝障害、NSAIDs の消化管出血・腎機能障害、使用過多による頭痛を挙げ、用量・頻度・方法については検討が必要としている。",
+   "citation": "『頭痛の診療ガイドライン2021』（日本神経学会・日本頭痛学会・日本神経治療学会 監修）",
+   "locator": "CQ II-2-9 本p.173"
+  },
+  {},
+  {},
+  {},
+  {},
+  {
+   "statement": "ガイドラインは、急性期治療薬の使用過多が頭痛の慢性化の原因なのか結果なのかについては議論があるとしている。",
+   "citation": "『頭痛の診療ガイドライン2021』（日本神経学会・日本頭痛学会・日本神経治療学会 監修）",
+   "locator": "CQ VI-3 本p.353"
+  },
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {
+   "statement": "ガイドラインは、「慢性片頭痛」と「薬剤の使用過多による頭痛（MOH）」の両方の診断基準を満たす患者には、両方の診断名が与えられるとしている。",
+   "citation": "『頭痛の診療ガイドライン2021』（日本神経学会・日本頭痛学会・日本神経治療学会 監修）",
+   "locator": "CQ II-1-12 本p.122（推奨）"
+  },
+  {},
+  {
+   "statement": "小児・思春期の章（第VII章、CQ VII-1〜VII-8）には小児向けに別の MOH 日数基準を定めた記載はなく、MOH は小児・思春期の慢性連日性頭痛（CDH）が持続するハイリスク因子の一つとして挙げられている。",
+   "citation": "『頭痛の診療ガイドライン2021』（日本神経学会・日本頭痛学会・日本神経治療学会 監修）",
+   "locator": "CQ VII-6 本p.379（第VII章を MOH・使用過多・乱用・日数表現で全文検索）"
+  },
+  {},
+  {},
+  {},
+  {
+   "statement": "同資料は、離脱後に以前の薬を再開する場合の使用頻度を「月10日を超えない」と表現している。",
+   "citation": "Steiner TJ, et al. J Headache Pain. 2019;20(1):57.",
+   "locator": "PMID 31113373; DOI 10.1186/s10194-018-0899-2 (https://doi.org/10.1186/s10194-018-0899-2)；PMC6734476（Re-introducing withdrawn medication の箇条書き。PubMed で確認）"
+  },
+  {
+   "statement": "デンマーク頭痛学会のガイドラインは、MOH の基準は原理的には3ヵ月で満たされるが、頭痛が短期間で出現・悪化した場合は他の頭痛の鑑別を考えるのが妥当としている。",
+   "citation": "Schytz HW, et al. J Headache Pain. 2021;22(1):22.",
+   "locator": "PMID 33832438; DOI 10.1186/s10194-021-01228-4 (https://doi.org/10.1186/s10194-021-01228-4)；PMC8034101（PubMed で確認）"
+  },
+  {
+   "statement": "同ガイドラインは使用過多を、単純鎮痛薬（パラセタモールと NSAIDs）は月15日以上、トリプタン・複合鎮痛薬・エルゴタミン・オピオイドまたはこれらの系統の組み合わせは月10日以上を、長期（少なくとも3ヵ月）使用することと定義している。",
+   "citation": "Schytz HW, et al. J Headache Pain. 2021;22(1):22.",
+   "locator": "PMID 33832438; DOI 10.1186/s10194-021-01228-4 (https://doi.org/10.1186/s10194-021-01228-4)；PMC8034101（PubMed で確認）"
+  },
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {
+   "statement": "検索結果の要約によれば、リメゲパント（ナルティークOD錠75mg）は日本で「片頭痛発作の急性期治療及び発症抑制」の効能で承認されており、発作時に1回75mgを使う用法と、発症抑制として75mgを隔日で使う用法がある（添付文書の原文は未読）。",
+   "citation": "ナルティークOD錠75mg（リメゲパント）添付文書 2025年12月改訂 第2版、PMDA 審査報告書（いずれも WebSearch の結果の要約。原文未読）",
+   "locator": "WebSearch の結果の要約（URL は控えていない。原文未確認のため二次情報）"
+  }
+ ]
+}

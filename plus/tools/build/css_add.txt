@@ -1,0 +1,39 @@
+/* 下書きの印 */
+.draft{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;background:var(--navy);color:#fff;font-size:.75rem;font-weight:700;line-height:1.6;vertical-align:middle;white-space:nowrap}
+/* アドバイス */
+.adv{border:1px solid var(--line);border-left:5px solid var(--cyan);border-radius:10px;padding:12px 12px 8px;margin:10px 0;background:#fff}
+.adv.alert{border-left-color:var(--red)}
+.adv.caution{border-left-color:var(--navy)}
+.adv.good{background:var(--tint)}
+.adv h3{margin:0 0 6px;font-size:1.05rem;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.adv-tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.85rem;font-weight:700;line-height:1.6;background:var(--cl);color:var(--navy)}
+.adv.alert .adv-tag{background:var(--red);color:#fff}
+.adv.caution .adv-tag{background:var(--navy);color:#fff}
+.adv-fact{margin:6px 0;padding:8px 10px;background:var(--tint);border-radius:8px}
+.adv.good .adv-fact{background:#fff}
+.adv-fact b{display:block;color:var(--navy)}
+.adv-fact span{display:block}
+.adv-fact span+span{margin-top:.35em;padding-top:.35em;border-top:1px dashed var(--line)}
+.adv-do{margin:8px 0 0;font-weight:700;color:var(--navy)}
+.adv-lead{margin:18px 4px 0;color:var(--muted);font-weight:600}
+.adv ul,.tips{margin:6px 0 2px;padding-left:1.3em}
+.adv li,.tips li{margin:.4em 0}
+.adv-sub{margin:16px 0 4px}
+.medrows{list-style:none;margin:8px 0 4px;padding:0}
+.medrows li{padding:9px 0;border-bottom:1px solid var(--line)}
+.medrows li:last-child{border-bottom:0}
+.medrows .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700}
+.medrows .top>span:first-child{min-width:0}
+.medrows .top .d{color:var(--navy);white-space:nowrap}
+.medrows .sub2{color:var(--muted);font-size:.95rem}
+.medrows .st{display:inline-block;margin-left:6px;border-radius:999px;padding:0 8px;font-size:.85rem;font-weight:700;line-height:1.6;background:var(--navy);color:#fff;white-space:normal}
+.basic-list{list-style:none;margin:0;padding:0}
+.basic-list li{padding:9px 0;border-bottom:1px solid var(--line)}
+.basic-list li:last-child{border-bottom:0}
+.basic-list b{display:block;color:var(--navy)}
+.demo-pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;flex:1 1 100%;min-width:0;max-width:100%}
+.demo-pick select{flex:1 1 200px;min-width:0;width:100%}
+select{min-height:44px;font-size:1rem;border:1.5px solid var(--field);border-radius:10px;padding:6px 10px;background:#fff;color:var(--text);max-width:100%}
+.nav button span{word-break:keep-all;overflow-wrap:normal;text-align:center}
+
+.demo-unknown{flex:1 1 100%;font-weight:600}

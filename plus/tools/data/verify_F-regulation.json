@@ -1,0 +1,308 @@
+{
+ "verdicts": [
+  {
+   "id": "A01",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "A02",
+   "verdict": "corrected",
+   "corrected_statement": "医療機器に当たるかどうかは、実務上、製品の表示（ラベル）・広告での標ぼう・宣伝資料と使用目的を主な材料として判断される。また、診断・治療・予防を目的とするソフトウェアは、クラスII以上に分類される場合に医療機器として規制される（いずれもPubMed収載論文の記述で確認）。厚生労働省ガイドラインの逐語（「表示、説明資料、広告等に基づき…」）と項番号は原文未確認。",
+   "corrected_citation": "Nakata T. Med Devices (Auckl). 2026;19:642378.（PMID 42904130; PMCID PMC13682287; https://doi.org/10.2147/MDER.S642378）／Takahashi S, et al. Glob Health Med. 2026;8(3):140-147.（PMID 42368304; https://doi.org/10.35772/ghm.2026.01052 抄録のみ確認）。厚生労働省「プログラムの医療機器該当性に関するガイドライン」（https://www.pmda.go.jp/files/000240233.pdf）は検索表示文のみで原文未確認。"
+  },
+  {
+   "id": "A03",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "A04",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "A05",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "A06",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "A07",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "A08",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "A09",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "A10",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "A11",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "A12",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "A13",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "A14",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "A15",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "A16",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "A17",
+   "verdict": "corrected",
+   "corrected_statement": "プログラム医療機器（SaMD）については、DASH for SaMD戦略のもとで専任の審査部門と一元的な相談窓口が設けられている（PubMed収載論文の抄録で確認）。該当性の判断では、自治体の薬務担当が表示・広告・販売方法を最初に評価し、厚生労働省に照会したうえで結論を出す流れが報告されている（PubMed収載論文、1自治体の事例研究）。窓口の名称（厚生労働省 監視指導・麻薬対策課、PMDA「医療機器プログラム総合相談」）と受付方法は原文未確認。",
+   "corrected_citation": "Yuji K, Yuji W. Expert Rev Med Devices. 2026:1-8（電子版2026年10月29日。PMID 42907423; https://doi.org/10.1080/17434440.2026.2753843 抄録のみ確認）／Nakata T. Med Devices (Auckl). 2026;19:642378.（PMID 42904130; https://doi.org/10.2147/MDER.S642378）。PMDA・厚生労働省の相談案内ページは検索要約のみで原文未確認。"
+  },
+  {
+   "id": "A18",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "A19",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "B01",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "B02",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "B03",
+   "verdict": "corrected",
+   "corrected_statement": "医療機関のウェブサイトは、2018年施行の改正医療法により広告として規制の対象になった（PubMed収載論文で確認）。患者が自分でダウンロードする特定の医療機関のアプリも同じ扱いとするQ&A（Q1-9）の逐語と番号は原文未確認。ブラウザで開くウェブアプリへの当てはめは解釈。",
+   "corrected_citation": "Sugawara Y, et al. JMIR Med Inform. 2020;8(11):e18666.（PMID 33245281; PMCID PMC7732712; https://doi.org/10.2196/18666）／Oyama R, et al. JMIR Form Res. 2025;9:e68792.（PMID 39742456; https://doi.org/10.2196/68792）。厚生労働省Q&A（https://www.mhlw.go.jp/content/001683595.pdf）は検索表示文のみで原文未確認。"
+  },
+  {
+   "id": "B04",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "B05",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "B06",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "B07",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "B08",
+   "verdict": "corrected",
+   "corrected_statement": "医療機関のウェブサイトでは、医薬品の適応外使用を伴う自由診療について、未承認であること、入手経路、同一成分・同一性能の国内承認薬の有無、諸外国での安全性情報、医薬品副作用被害救済制度の対象外であることを明示せずに広告することが、医療広告ガイドラインで禁じられている（PubMed収載論文の記述で確認）。「未承認医薬品による治療は広告可能な事項ではない」というガイドライン本文の逐語と項番号、Q2-14は原文未確認。",
+   "corrected_citation": "Oyama R, et al. JMIR Form Res. 2025;9:e68792.（PMID 39742456; PMCID PMC11736224; https://doi.org/10.2196/68792）。厚生労働省ガイドライン本文（https://www.mhlw.go.jp/content/10801000/001712402.pdf）は検索表示文のみで原文未確認。"
+  },
+  {
+   "id": "B09",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "B10",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "B11",
+   "verdict": "corrected",
+   "corrected_statement": "医療法と医療広告ガイドラインは、医療機関のウェブサイトを含む広告で虚偽・誇大な広告を禁じており、比較により優良と示す広告や誤認させる広告も、ガイドラインに抵触しうる類型として扱われている（PubMed収載論文で確認）。治療効果に関する体験談と、詳細な説明のない治療前後の写真の禁止（医療法施行規則第1条の9）は、条文の逐語を確認できていない。",
+   "corrected_citation": "Oyama R, et al. JMIR Form Res. 2025;9:e68792.（PMID 39742456; https://doi.org/10.2196/68792）／Sugawara Y, et al. JMIR Med Inform. 2020;8(11):e18666.（PMID 33245281; https://doi.org/10.2196/18666）／Hosoya S, et al. Regen Ther. 2027;34:101209.（PMID 43150971; https://doi.org/10.1016/j.reth.2026.101209）。医療法施行規則第1条の9と事例解説書は検索表示文のみで原文未確認。"
+  },
+  {
+   "id": "C01",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "C02",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "C03",
+   "verdict": "corrected",
+   "corrected_statement": "薬機法は、承認を受けていない医療機器の広告を原則として禁じている（PubMed収載論文で確認）。第68条の逐語と、同条が医薬品・再生医療等製品にも及ぶことは、法令原文で確認できていない。",
+   "corrected_citation": "Nakata T. Med Devices (Auckl). 2026;19:642378.（PMID 42904130; PMCID PMC13682287; https://doi.org/10.2147/MDER.S642378）。薬機法第68条は検索表示文（条文の末尾のみ）で、法令原文（e-Gov）は未確認。"
+  },
+  {
+   "id": "C04",
+   "verdict": "corrected",
+   "corrected_statement": "日本の規制では、特定の医療用医薬品を一般の人に直接宣伝する広告（DTC広告）は禁じられており、特定の医薬品の宣伝を伴わない疾患啓発は禁じられていない（PubMed収載論文で確認）。根拠とされる医薬品等適正広告基準（平成29年9月29日 薬生発0929第4号）第4の5の番号と逐語は原文未確認。",
+   "corrected_citation": "Zaitsu M, et al. BMC Health Serv Res. 2018;18(1):325.（PMID 29724205; PMCID PMC5934904; https://doi.org/10.1186/s12913-018-3147-1）。厚生労働省「医薬品等適正広告基準」は検索表示文と二次資料のみで原文未確認。"
+  },
+  {
+   "id": "C05",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "C06",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "C07",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C08",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "C09",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "D01",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "D02",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "D03",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "D04",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "G01",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G02",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G03",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G04",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G05",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G06",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G07",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G08",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G09",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G10",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G11",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G12",
+   "verdict": "confirmed"
+  }
+ ],
+ "missed": [
+  {
+   "statement": "ガイドラインは、二次性頭痛を疑って積極的に検索すべき場合として15項目を挙げている（発熱を含む全身症状、意識レベルの低下を含めた神経脱落症状または機能不全、急または突然に発症する頭痛、50歳以降に発症する頭痛、頭痛パターンの変化または最近発症した新しい頭痛、妊娠中または産褥期、外傷後に発症した頭痛、鎮痛薬使用過多もしくは薬剤新規使用に伴う頭痛 など。推奨：該当なし）。背景には、以前からの一次性頭痛が悪化した場合でも二次性頭痛が併存していることがあり注意が必要、とある。",
+   "citation": "日本神経学会・日本頭痛学会・日本神経治療学会 監修、「頭痛の診療ガイドライン」作成委員会 編集. 頭痛の診療ガイドライン2021. 医学書院; 2021.",
+   "locator": "CQ I-2 本p.6（推奨）"
+  },
+  {
+   "statement": "ガイドライン自身が、診療の決定は主治医が個別に行うもので、ガイドラインは医師の裁量を拘束せず、すべての患者に適応される性質のものではないと述べている。",
+   "citation": "日本神経学会・日本頭痛学会・日本神経治療学会 監修、「頭痛の診療ガイドライン」作成委員会 編集. 頭痛の診療ガイドライン2021. 医学書院; 2021.",
+   "locator": "『頭痛の診療ガイドライン 2021』の発行について 本p.vi（PDF p.6）"
+  },
+  {
+   "statement": "MOHの診断基準（ICHD-3）にはA・Bのほかに C「ほかに最適な ICHD-3 の診断がない」があり、MOHと診断される場合は以前からある頭痛の診断と両方が与えられる。服薬日数の集計だけでは診断基準を満たすか判定できない。",
+   "citation": "日本神経学会・日本頭痛学会・日本神経治療学会 監修、「頭痛の診療ガイドライン」作成委員会 編集. 頭痛の診療ガイドライン2021. 医学書院; 2021.",
+   "locator": "CQ VI-1 本p.349（解説は本p.348）"
+  },
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {},
+  {
+   "statement": "ガイドラインの片頭痛急性期治療薬の表では、イブプロフェン・ナプロキセンなどに「保険適用外である」の印（＊＊）が、一部の薬に「保険診療における片頭痛に対する適応外使用が認められている」の印（＊）が付いている。",
+   "citation": "日本神経学会・日本頭痛学会・日本神経治療学会 監修、「頭痛の診療ガイドライン」作成委員会 編集. 頭痛の診療ガイドライン2021. 医学書院; 2021.",
+   "locator": "CQ II-2-1 表1 本p.135（凡例は本p.136）"
+  },
+  {},
+  {},
+  {
+   "statement": "ガイドラインの奥付には、大学・病院・診療所・企業などが業務上使用する目的（診療、研究活動を含む）で複製などを行うことは、使用範囲が内部的であっても私的使用に当たらず違法、との注意書きがある。",
+   "citation": "日本神経学会・日本頭痛学会・日本神経治療学会 監修、「頭痛の診療ガイドライン」作成委員会 編集. 頭痛の診療ガイドライン2021. 医学書院; 2021.",
+   "locator": "奥付（PDF p.2。本文ページ番号なし）"
+  },
+  {},
+  {},
+  {},
+  {},
+  {
+   "statement": "PubMed収載論文によれば、日本で、患者が入力したデータが糖尿病診療ガイドラインの基準内か外かに応じてメッセージを返し、基準外のときは受診相談を促すスマートフォンアプリが、医療機器としての承認取得を目指して治験（医療機器GCP省令に準拠）を行った。同論文は、日本の糖尿病関連アプリは多数あるがいずれも医療機器に分類されていない、とも述べている。",
+   "citation": "Leung N, et al. J Med Internet Res. 2024;26:e53740.",
+   "locator": "PMID 39255478; PMCID PMC11429663; DOI https://doi.org/10.2196/53740"
+  },
+  {
+   "statement": "PubMed収載論文（1自治体の開示文書10件の事例研究）によれば、医療機器該当性の判断は苦情や照会をきっかけに始まり、自治体が表示・広告・販売方法を最初に評価し、厚生労働省に照会して結論を出していた。行政指導に法的拘束力はないが、広告資料の修正や提供の停止など実務上の影響が大きかったとされる。",
+   "citation": "Nakata T. Med Devices (Auckl). 2026;19:642378.",
+   "locator": "PMID 42904130; PMCID PMC13682287; DOI https://doi.org/10.2147/MDER.S642378"
+  },
+  {
+   "statement": "PubMed収載論文（抄録）によれば、薬機法のもとで、診断・治療・予防を目的とするソフトウェアは、クラスII以上に分類される場合に医療機器として規制される。",
+   "citation": "Takahashi S, et al. Glob Health Med. 2026;8(3):140-147.",
+   "locator": "PMID 42368304; DOI https://doi.org/10.35772/ghm.2026.01052"
+  },
+  {
+   "statement": "PubMed収載論文によれば、日本の規制は、特定の薬を直接宣伝するDTC広告を禁じているが、特定の薬の直接の宣伝を伴わない疾患啓発（DTCI）は禁じていない。同論文は、疾患啓発にも広告的な効果への懸念が報告されているとしている。",
+   "citation": "Zaitsu M, et al. BMC Health Serv Res. 2018;18(1):325.",
+   "locator": "PMID 29724205; PMCID PMC5934904; DOI https://doi.org/10.1186/s12913-018-3147-1"
+  },
+  {
+   "statement": "PubMed収載論文によれば、日本の医療機関のウェブサイトは医療法と医療広告ガイドラインで規制され、虚偽・誇大な広告が禁じられている。適応外使用を伴う自由診療は、未承認であること、入手経路、同一成分・同一性能の国内承認薬の有無、諸外国での安全性情報、医薬品副作用被害救済制度の対象外であることを明示しなければ、ウェブサイトで広告できないとされている。",
+   "citation": "Oyama R, et al. JMIR Form Res. 2025;9:e68792.",
+   "locator": "PMID 39742456; PMCID PMC11736224; DOI https://doi.org/10.2196/68792"
+  },
+  {
+   "statement": "PubMed収載論文（米国での調査）によれば、頭痛アプリ29本を調べたところ、プライバシーポリシーのあるダイアリーアプリの55%（6/11）が利用者データをターゲティング広告に使うと記載しており、著者らは、頭痛アプリが第三者と情報を共有しておりプライバシー上のリスクがあると結論している。",
+   "citation": "Minen MT, et al. Headache. 2018;58(7):1014-1027.",
+   "locator": "PMID 29974470; PMCID PMC6347475; DOI https://doi.org/10.1111/head.13341"
+  }
+ ]
+}

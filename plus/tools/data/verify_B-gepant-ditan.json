@@ -1,0 +1,325 @@
+{
+ "verdicts": [
+  {
+   "id": "G-01",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G-02",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G-03",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G-04",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G-05",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G-06",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G-07",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G-08",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G-09",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G-10",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "G-11",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-01",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-02",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-03",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-04",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-05",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-06",
+   "verdict": "corrected",
+   "corrected_statement": "BHV3000-201試験の事後解析で、月6日以上の片頭痛日数がある1044人では、リメゲパント頓用（1日1錠まで）52週の間に月間片頭痛日数が平均10.9日から8.9日に減り、月あたりの平均使用錠数は第4〜8週の7.9錠から第48〜52週の7.3錠とほぼ横ばいだった（52週完了は635人・61%）。平均使用は月10日未満であり、月10日以上の頻回使用で頭痛が増えないことを示したデータではない。"
+  },
+  {
+   "id": "P-07",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-08",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-09",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-10",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-11",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-12",
+   "verdict": "corrected",
+   "corrected_statement": "同解析で、12週間の治療後に急性期治療薬の使用過多基準を満たす人の割合は、ベースラインからアトゲパント30mg1日2回群で61.9%、60mg1日1回群で52.1%減少したが、プラセボ群でも38.3%減少していた（名目p値はそれぞれ0.003、0.01）。"
+  },
+  {
+   "id": "P-13",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-14",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-15",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-16",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-17",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-18",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-19",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-20",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-21",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-22",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-23",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-24",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-25",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-26",
+   "verdict": "corrected",
+   "corrected_statement": "GLADIATOR試験（非盲検・対照なし）では、ラスミジタン頓用の1年間に、MIDAS総スコアと、MIDASの追加質問による「過去3か月の頭痛日数」（ベースライン平均15.5日/3か月、12か月時点で5.7〜6.0日減少）がベースラインより有意に改善したと報告されている。抄録の「monthly headache days」は日誌による月間頭痛日数ではなく3か月間の想起による日数である。ラスミジタンで治療した発作は1人あたり3か月に6.0回から3.4〜3.7回（月1〜2回程度）で、頻回使用下のデータではない。"
+  },
+  {
+   "id": "P-27",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-28",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-29",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-30",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "P-31",
+   "verdict": "corrected",
+   "corrected_statement": "ウブロゲパントの52週延長試験（非盲検。安全性解析対象1230人のうちウブロゲパント使用は813人〔50mg 404人、100mg 409人〕で、残り417人は通常治療群）では、21,454発作が31,968回の投与で治療され、安全性・忍容性は良好と報告された。全文にもMOH（薬剤の使用過多）の評価や記載はない。1人あたりの年間平均投与回数は38.5〜40.2回（月3回強）で、月8発作以上を治療した月があった人は72人（9%）にとどまる。"
+  },
+  {
+   "id": "P-32",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "W-01",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "W-02",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "W-03",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "W-04",
+   "verdict": "corrected",
+   "corrected_statement": "レイボーの用法・用量は、通常成人に1回100mgを片頭痛発作時に経口投与（状態に応じ1回50mgまたは200mg）で、頭痛が消失した後に再発した場合は再投与できるが、1日の総投与量は200mgを超えないこととされている（「24時間あたり」という表現は確認できていない）。",
+   "corrected_citation": "PMDA・KEGG掲載情報のWebSearch検索要約（原本未読）。裏づけとして Katsuki M, et al. Ther Adv Neurol Disord. 2025;18:17562864251381900（PMID 41084631; https://doi.org/10.1177/17562864251381900 。全文に日本の承認用法の英訳あり）"
+  },
+  {
+   "id": "W-05",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "W-06",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "W-07",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "W-08",
+   "verdict": "corrected",
+   "corrected_statement": "同CQ-10は、リメゲパントについて「薬剤の使用過多による頭痛（MOH）を誘発しにくい」という趣旨を記載しているとみられる（再検索で得た抜粋は「…MOH）を誘発しにくいことから」）。「MOHを誘発しない点がトリプタンとの相違として注目された」という文言は再検索では確認できなかった。"
+  },
+  {
+   "id": "W-09",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "W-10",
+   "verdict": "unsupported"
+  },
+  {
+   "id": "W-11",
+   "verdict": "corrected",
+   "corrected_citation": "米国FDA掲載のNURTEC ODT添付文書（accessdata.fda.gov 212728s026lbl.pdf、2025年3月版）およびPfizer掲載の添付文書のWebSearch検索要約（原文未読）"
+  },
+  {
+   "id": "W-12",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "W-13",
+   "verdict": "confirmed"
+  },
+  {
+   "id": "W-14",
+   "verdict": "corrected",
+   "corrected_statement": "アクイプタを発作時に使う場合の用法は、通常、成人に1回60mgを片頭痛発作時に経口投与とされている（PMDA掲載の医薬品リスク管理計画書の検索抜粋による。電子添文の版「2026年11月改訂第2版」は確認できていない）。",
+   "corrected_citation": "PMDA掲載 アクイプタ錠 医薬品リスク管理計画書（2026年11月提出版）のWebSearch検索抜粋（原文未読）"
+  },
+  {
+   "id": "W-15",
+   "verdict": "corrected",
+   "corrected_statement": "米国のラスミジタン（REYVOW）添付文書には、急性期片頭痛薬の使いすぎ（エルゴタミン・トリプタン・オピオイド、またはその組み合わせを月10日以上）で頭痛が悪化しうるというMOHの注意があり、30日間に平均4回を超える片頭痛発作を治療した場合の安全性は確立していない旨の記載もある（項番号5.4は再検索では確認できていない）。",
+   "corrected_citation": "REYVOW米国添付文書の内容を掲載するLillyの医療関係者向けページ（reyvow.lilly.com/hcp/dosing ほか）と添付文書転載サイトのWebSearch検索要約（原文未読）"
+  }
+ ],
+ "missed": [
+  {
+   "statement": "PubMedによると、リメゲパント長期試験（Study 201）の月6日以上サブ解析で、月あたりの平均使用錠数は7.9錠から7.3錠で、月10日未満だった（52週完了は61%）。",
+   "citation": "Johnston K, et al. J Headache Pain. 2022;23(1):10.",
+   "locator": "PMID 35038983; DOI 10.1186/s10194-021-01378-5（https://doi.org/10.1186/s10194-021-01378-5）; PMC8903552 全文 Results"
+  },
+  {
+   "statement": "PubMedによると、日本のリメゲパント第3相試験の延長期で、片頭痛特異的急性期薬（トリプタン・エルゴタミン、または非予定日のリメゲパント）を使った日は月平均1.7日だった。",
+   "citation": "Matsumori Y, et al. J Headache Pain. 2026;27(1).",
+   "locator": "PMID 41761058; DOI 10.1186/s10194-026-02290-6（https://doi.org/10.1186/s10194-026-02290-6）; PMC12961872 全文 Results"
+  },
+  {},
+  {
+   "statement": "PubMedによると、ラスミジタンの長期試験GLADIATORでは、30日あたり平均7発作以上を治療した患者は1人もいなかった。",
+   "citation": "Brandes JL, et al. Cephalalgia. 2019;39(11):1343-1357.",
+   "locator": "PMID 31433669; DOI 10.1177/0333102419864132（https://doi.org/10.1177/0333102419864132）; PMC6779019 全文 Results"
+  },
+  {
+   "statement": "PubMedによると、GLADIATORでラスミジタンにより治療した発作は1人あたり3か月に6.0回から3.4〜3.7回へ減っており、抄録の「monthly headache days」はMIDASの「過去3か月の頭痛日数」（想起）である。",
+   "citation": "Lipton RB, et al. J Headache Pain. 2020;21(1):20.",
+   "locator": "PMID 32093628; DOI 10.1186/s10194-020-01088-4（https://doi.org/10.1186/s10194-020-01088-4）; PMC7041198 全文 Discussion・Table"
+  },
+  {
+   "statement": "PubMedによると、2026年のスコーピングレビューの本文は、MOHとゲパントの関連は臨床データが限られており不明確なままで、より高頻度の使用での前向き対照試験が必要としている。",
+   "citation": "Iannone LF, et al. Headache. 2026;66(7):1628-1643.",
+   "locator": "PMID 42265882; DOI 10.1111/head.70114（https://doi.org/10.1111/head.70114）; PMC13326972 全文 MOHの節"
+  },
+  {},
+  {},
+  {
+   "statement": "PubMedによると、同じ台湾ガイドラインは、国際頭痛学会の推奨として複合鎮痛薬・トリプタンは週2日未満または月8日未満、鎮痛薬・NSAIDsは月10日未満に抑えることを紹介している（国際頭痛学会の原文は未読）。",
+   "citation": "Lau CI, et al. J Chin Med Assoc. 2026;89(11):777-785.",
+   "locator": "PMID 42723131; DOI 10.1097/JCMA.0000000000001427（https://doi.org/10.1097/JCMA.0000000000001427）; PMC13792568 全文 5.3"
+  },
+  {
+   "statement": "PubMedによると、日本のレセプト研究の著者は、ラスミジタンによるMOHがヒトで起こるかどうかは分かっていないと述べている。",
+   "citation": "Katsuki M, et al. Ther Adv Neurol Disord. 2025;18:17562864251381900.",
+   "locator": "PMID 41084631; DOI 10.1177/17562864251381900（https://doi.org/10.1177/17562864251381900）; PMC12515295 全文 Discussion"
+  },
+  {
+   "statement": "PubMedによると、同研究では処方が多いまま続く群（Cluster 1、2906人・13.7%）が、100mg錠換算で3か月あたり約80錠の処方を2年間受け続けていた（処方量であり実際の服用日数は不明）。",
+   "citation": "Katsuki M, et al. Ther Adv Neurol Disord. 2025;18:17562864251381900.",
+   "locator": "PMID 41084631; DOI 10.1177/17562864251381900（https://doi.org/10.1177/17562864251381900）; PMC12515295 全文 Results"
+  },
+  {
+   "statement": "PubMedによると、日本の承認用法ではラスミジタンは頭痛消失後に再発した場合に再投与でき、1日総量は200mgまでとされている（論文による英訳）。",
+   "citation": "Katsuki M, et al. Ther Adv Neurol Disord. 2025;18:17562864251381900.",
+   "locator": "PMID 41084631; DOI 10.1177/17562864251381900（https://doi.org/10.1177/17562864251381900）; PMC12515295 全文 Methods"
+  },
+  {
+   "statement": "PubMedによると、日本のラスミジタン市販後調査論文は、服用後少なくとも8時間は運転や機械操作を避けるという推奨が臨床的に重要としている。",
+   "citation": "Sanno N, et al. Neurol Ther. 2026;15(4):1807-1827.",
+   "locator": "PMID 42177382; DOI 10.1007/s40120-026-00966-4（https://doi.org/10.1007/s40120-026-00966-4）; PMC13396076 全文 Discussion"
+  },
+  {},
+  {
+   "statement": "ガイドライン2021掲載のICHD-3の表には、単独では乱用に当たらない複数の薬を合わせて月10日以上使う場合の区分（8.2.6）がある。",
+   "citation": "頭痛の診療ガイドライン2021 CQ VI-1 表1 薬剤の使用過多による頭痛における服薬日数（ICHD-3）",
+   "locator": "CQ VI-1 表1 本p.349"
+  },
+  {},
+  {
+   "statement": "日本頭痛学会のCGRP関連新規片頭痛治療薬ガイドライン（暫定版）CQ-10は、日本人の52週投与でMOHの報告はないが、急性期目的の服用が頻回なら治療方針を再検討するとしている。別の検索抜粋では表現は「MOHを誘発しにくい」だった（いずれも検索結果の抜粋・要約で原文未読）。",
+   "citation": "日本頭痛学会 CGRP関連新規片頭痛治療薬ガイドライン（暫定版）CQ-10「CGRP受容体拮抗薬リメゲパントを片頭痛治療においてどのように使用するか」（WebSearchの検索結果要約）",
+   "locator": "https://www.jhsnet.net/GUIDELINE/CGRP/14.pdf（2026-12-10検索、原文未読）"
+  },
+  {
+   "statement": "同ガイドラインのアトゲパントのCQは、併用する急性期治療薬の使いすぎはMOHを誘発しうるので使用頻度に留意し、急性期薬としてのリメゲパントとの併用は安全性の根拠が十分でないとしているとされる（検索ツールの要約文で、原文の正確な文言ではない可能性がある。CQ番号も未確認）。",
+   "citation": "日本頭痛学会 CGRP関連新規片頭痛治療薬ガイドライン（暫定版）アトゲパントのCQ（WebSearchの検索結果要約）",
+   "locator": "https://www.jhsnet.net/GUIDELINE/CGRP/15.pdf（2026-12-10検索、原文未読）"
+  },
+  {
+   "statement": "米国のラスミジタン添付文書のMOHの注意は、エルゴタミン・トリプタン・オピオイドまたはその組み合わせを月10日以上という数字を使っており、用法は24時間に1回までとされている（検索結果の要約で原文未読）。",
+   "citation": "REYVOW (lasmiditan) 米国添付文書の内容を掲載するLillyの医療関係者向けページ（WebSearchの検索結果要約）",
+   "locator": "https://reyvow.lilly.com/hcp/dosing（2026-12-10検索、原文未読）"
+  }
+ ]
+}
