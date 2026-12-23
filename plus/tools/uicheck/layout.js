@@ -15,7 +15,10 @@ const layoutCheck = () => {
   const nav = document.querySelector('.nav').getBoundingClientRect(); out.push('navH=' + Math.round(nav.height));
   return [...new Set(out)];
 };
-let ALL_IDS = null;
+let ALL_IDS = null, bad = 0;
+/* いまのアプリから引きついだ、わかっている所（カレンダーの日付としるし、幅600未満の「医師に見せる」の小さい注）。これ以外は「NG」にする */
+const known = (view, w, t) => /^navH=\d+$/.test(t) || (view === 'month' && /^TINY (d|mark med|mark mens):/.test(t)) || (view === 'doctor' && w < 600 && /^TINY SMALL:/.test(t));
+const check = (name, cond, detail) => { if (!cond) { bad++; console.log('NG   ' + name + (detail ? ' :: ' + detail : '')); } };
 (async () => {
   const b = await chromium.launch(); const errs = [];
   for (const font of (process.argv[3] ? [process.argv[3]] : ['default', 'fullwidth'])) for (const w of [320, 360, 375, 390, 412, 768, 1280]) {
@@ -42,17 +45,25 @@ let ALL_IDS = null;
     const uniq = [...new Set(Object.values(res))];
     const g = {}; Object.entries(res).forEach(([k, v]) => { (g[v] = g[v] || []).push(k); });
     console.log(`[${font} ${w}]`, uniq.length === 1 ? uniq[0] : Object.entries(g).map(([v, ks]) => (ks.length > 3 ? ks.length + '画面' : ks.join(',')) + ' → ' + v).join(' ／ '));
+    const un = {}; Object.entries(res).forEach(([k, v]) => v.split(' | ').filter(t => t && !known(k, w, t)).forEach(t => { (un[t] = un[t] || []).push(k); }));
+    Object.entries(un).forEach(([t, ks]) => check(`[${font} ${w}] ${t}`, false, ks.length > 3 ? ks.length + '画面' : ks.join(',')));
     await c.close();
   }
   // 素の状態（記録なし）と、今のアプリ（直下）がそのまま動くこと
   const c2 = await b.newContext({ ...devices['iPhone 12'], locale: 'ja-JP', timezoneId: 'Asia/Tokyo' }); const q = await c2.newPage();
   q.on('pageerror', e => errs.push('pageerror ' + e.message)); q.on('console', m => { if (m.type() === 'error') errs.push('console ' + m.text()); });
   await q.goto(BASE + '#advice', { waitUntil: 'networkidle' });
-  console.log('empty: cards', await q.locator('.adv').count(), '| title:', await q.title(), '| draft:', await q.locator('#draftLabel').innerText(), '| nav:', (await q.locator('.nav button').allInnerTexts()).join('/'));
+  const draft = (await q.locator('#draftLabel').count()) ? await q.locator('#draftLabel').innerText() : '（なし）', navPlus = (await q.locator('.nav button').allInnerTexts()).join('/');
+  console.log('empty: cards', await q.locator('.adv').count(), '| title:', await q.title(), '| draft:', draft, '| nav:', navPlus);
+  check('下書き版のタブに「アドバイス」がある', /アドバイス/.test(navPlus), navPlus);
   await q.screenshot({ path: `${OUT}/adv-empty-390.png`, fullPage: true });
   await q.goto(ORIGIN + '/index.html#record', { waitUntil: 'networkidle' });
-  console.log('root app: title:', await q.title(), '| nav:', (await q.locator('.nav button').allInnerTexts()).join('/'), '| draft label present:', await q.locator('#draftLabel').count());
+  const navRoot = (await q.locator('.nav button').allInnerTexts()).join('/'), rootDraft = await q.locator('#draftLabel').count();
+  console.log('root app: title:', await q.title(), '| nav:', navRoot, '| draft label present:', rootDraft);
+  check('いまのアプリに「アドバイス」のタブと下書きの印がない', !/アドバイス/.test(navRoot) && rootDraft === 0, navRoot);
   await c2.close();
   console.log('ERRORS:', errs.length ? [...new Set(errs)] : 'none');
+  console.log(bad || errs.length ? 'NG ' + (bad + errs.length) + '件' : 'すべてOK');
   await b.close();
+  process.exit(bad || errs.length ? 1 : 0);
 })().catch(e => { console.error('FAILED', e); process.exit(1); });

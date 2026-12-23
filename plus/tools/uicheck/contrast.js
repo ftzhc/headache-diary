@@ -20,14 +20,17 @@ const check = () => {
   });
   return out;
 };
+let bad = 0; const show = (name, r) => { bad += Object.keys(r).length; console.log(name, JSON.stringify(r)); Object.entries(r).forEach(([k, v]) => console.log('NG   ' + name + ' :: ' + k + ' → ' + v)); };
 (async () => {
   const b = await chromium.launch();
   const c = await b.newContext({ viewport: { width: 390, height: 800 }, locale: 'ja-JP', timezoneId: 'Asia/Tokyo' });
   const p = await c.newPage();
   for (const url of ['?demo#advice', '?demo=moh-tsuzuku#advice', '?demo=kikinikui#advice', '?demo=gepant-12#advice', '?demo=ochitsuite-iru#advice', '?demo#record', '?demo#month', '?demo#doctor', '?demo#settings']) {
     await p.goto(BASE + url, { waitUntil: 'networkidle' });
-    if (url === '?demo#advice') { const r0 = await p.evaluate(check); console.log(url, JSON.stringify(r0)); await p.click('[data-action="advice-all"]'); console.log(url + ' (all)', JSON.stringify(await p.evaluate(check))); continue; }
-    console.log(url, JSON.stringify(await p.evaluate(check)));
+    if (url === '?demo#advice') { show(url, await p.evaluate(check)); await p.click('[data-action="advice-all"]'); show(url + ' (all)', await p.evaluate(check)); continue; }
+    show(url, await p.evaluate(check));
   }
+  console.log(bad ? 'NG ' + bad + '件' : 'すべてOK');
   await b.close();
+  process.exit(bad ? 1 : 0);
 })().catch(e => { console.error('FAILED', e); process.exit(1); });
